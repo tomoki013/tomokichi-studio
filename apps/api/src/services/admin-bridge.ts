@@ -162,21 +162,25 @@ export interface MirroredSupportMessage {
  * `sendReply` still refuses a thread with nowhere to write back to.
  *
  * Idempotent at the far end on the request id, so a client that retries a lost
- * response does not make a second ticket.
+ * response does not make a second ticket — and gets the same receipt id back.
  *
- * @returns whether the message is now recorded. False is a 502 to the sender.
+ * @returns the recorded message, `null` when it is not recorded (a 502 to the
+ * sender). `receiptId` is absent only if the platform did not send one. The receipt id is what the platform's
+ * receipt mail quotes as 受付ID and threads a reply on; it is *not* the
+ * caller's request id, so a form that shows a number must show this one.
  */
 export async function recordSupportMessage(
   env: AdminBridgeBindings,
   message: MirroredSupportMessage,
-): Promise<boolean> {
+): Promise<{ receiptId?: string } | null> {
   if (!env.INQUIRY) {
     console.log(JSON.stringify({ event: "admin_bridge.unavailable", what: "support" }));
-    return false;
+    return null;
   }
   const inquiry = createInquiryClient(env.INQUIRY);
+  let receiptId: string | undefined;
 
-  return await attempt("support", async () => {
+  const recorded = await attempt("support", async () => {
     const result = await inquiry.createContact({
       projectSlug: message.appSlug === "other" ? undefined : message.appSlug,
       // The request id the form minted. The platform keys the ticket on it,
@@ -195,6 +199,8 @@ export async function recordSupportMessage(
       );
       return false;
     }
+    receiptId = result.value.receiptId || undefined;
     return true;
   });
+  return recorded ? { receiptId } : null;
 }

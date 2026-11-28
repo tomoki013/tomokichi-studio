@@ -19,6 +19,8 @@ import { supportCopy } from "../lib/support-copy";
 
 interface ApiResponse {
   requestId?: unknown;
+  /** The 受付ID the platform's receipt mail quotes. Not the request id. */
+  receiptId?: unknown;
   code?: unknown;
   fields?: Record<string, unknown>;
 }
@@ -272,7 +274,11 @@ function initializeSupportForm(root: HTMLElement): void {
         setStatus("success");
         form.hidden = true;
         success.hidden = false;
-        receipt.textContent = requestId;
+        // Show the number the receipt mail will quote, so the screen and the
+        // mail agree. An API that predates `receiptId` falls back to the
+        // request id it has always shown.
+        receipt.textContent =
+          typeof data.receiptId === "string" && data.receiptId ? data.receiptId : requestId;
         success.focus();
       } else {
         // A Turnstile token is spent once it has been checked, so anything
