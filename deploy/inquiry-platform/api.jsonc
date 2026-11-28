@@ -78,8 +78,31 @@
           "relations": true
         }
       },
+      // Remeet. Inquiries come only from the in-app form (POST /api/v1/support,
+      // app "remeet"); an address is sent only when the person asked for a
+      // reply. Remeet has no mailbox of its own (no APP_MAIL_ROUTES entry), so
+      // a fresh mail never lands here: `newFromEmail` stays off. Replies to
+      // our mail still thread in (`inbound`), screenshots included.
+      // Reports need `attachments` for the evidence image (30-day expiry) and
+      // `receipt`/`reply`/`inbound` for the optional reporter address. No
+      // `sla` on reports: the platform evaluates SLA for inquiries only.
       "b39dd1ed-0efa-4db1-b2a1-5f41e99dbc0f": {
         "inquiryShare": true,
+        "inquiry": {
+          "reply": true,
+          "receipt": true,
+          "inbound": true,
+          "attachments": true,
+          "drafts": true,
+          "templates": true,
+          "signature": true,
+          "notifyEmail": true,
+          "notifyPush": true,
+          "sla": true,
+          "assignment": true,
+          "classification": true,
+          "relations": true
+        },
         "report": {
           "reply": true,
           "receipt": true,

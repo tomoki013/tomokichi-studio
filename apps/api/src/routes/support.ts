@@ -258,6 +258,13 @@ export function registerSupportRoute(
     }
 
     logResult(request, 200, startedAt);
-    return c.json({ ok: true, requestId: request.requestId }, 200, corsHeaders(c));
+    // `receiptId` is the 受付ID the platform's receipt mail quotes. A form
+    // that shows the sender a number shows this one; `requestId` stays the
+    // echo the caller checks its own request against.
+    return c.json(
+      { ok: true, requestId: request.requestId, receiptId: recorded.receiptId },
+      200,
+      corsHeaders(c),
+    );
   });
 }

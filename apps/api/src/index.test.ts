@@ -14,7 +14,10 @@ import type { SupportBindings, SupportEmail } from "./support/types";
  * and the "no email" tests read.
  */
 function fakeCore(
-  result: unknown = { ok: true, value: { ticketNumber: "1", status: "OPEN", duplicate: false } },
+  result: unknown = {
+    ok: true,
+    value: { ticketNumber: "1", receiptId: "thread-abc", status: "OPEN", duplicate: false },
+  },
 ) {
   const submitContact = vi.fn().mockResolvedValue(result);
   return { core: { submitContact }, submitContact };
@@ -84,6 +87,18 @@ function post(
 }
 
 describe("POST /api/v1/support", () => {
+  // The platform's receipt mail quotes the thread id as 受付ID, not the
+  // caller's request id. A form showing a number must be able to show that one.
+  it("returns the platform's receipt id beside the echoed request id", async () => {
+    const response = await post(validRequest);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      ok: true,
+      requestId: validRequest.requestId,
+      receiptId: "thread-abc",
+    });
+  });
+
   it("accepts apps from the shared brand registry and hands the slug to Admin", async () => {
     const { core, submitContact } = fakeCore();
     const response = await post({ ...validRequest, app: "yohaku" }, { env: { INQUIRY: core } });
@@ -238,7 +253,11 @@ describe("POST /api/v1/support", () => {
       const { core, submitContact } = fakeCore();
       const response = await post(validRequest, { env: { INQUIRY: core } });
       expect(response.status).toBe(200);
-      expect(await response.json()).toEqual({ ok: true, requestId: validRequest.requestId });
+      expect(await response.json()).toEqual({
+        ok: true,
+        requestId: validRequest.requestId,
+        receiptId: "thread-abc",
+      });
       expect(submitContact).toHaveBeenCalledTimes(1);
       const [input] = submitContact.mock.calls[0] as [Record<string, unknown>];
       expect(input.idempotencyKey).toBe(validRequest.requestId);
