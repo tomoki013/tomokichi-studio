@@ -813,7 +813,7 @@ export function privacySections(ja: boolean): [string, string][] {
         ],
         [
           "12. 通報時に取得する情報",
-          "本アプリの共有機能で作成された内容（本文・写真）は、通常、運営者へ送信されません。端末とiCloudのあいだでのみやり取りされます。\n\n利用者が共有相手のコンテンツについて「通報する」を実行した場合に限り、確認のため次の情報を運営者が受領します。\n\n・通報対象コンテンツの本文\n・通報対象コンテンツに添付された画像\n・通報の理由および利用者が任意で入力した説明\n・通報ID、コンテンツID、再会ID、投稿者および通報者の端末識別子\n・アプリのバージョン、ビルド番号、OSバージョン、言語設定\n\n利用目的は、不適切な利用への対応、安全の確保およびお問い合わせ対応です。\n\n通報に添付された画像は、確認のため非公開のストレージ（Cloudflare R2）に保存し、原則として30日以内に自動的に削除します。\n\n通報の記録およびその他の関連情報は、不正利用への対応、安全の確保、紛争への対応その他必要な目的のため、必要な期間保存する場合があります。",
+          "本アプリの共有機能で作成された内容（本文・写真）は、通常、運営者へ送信されません。端末とiCloudのあいだでのみやり取りされます。\n\n利用者が共有相手のコンテンツについて「通報する」を実行した場合に限り、確認のため次の情報を運営者が受領します。\n\n・通報対象コンテンツの本文\n・通報対象コンテンツに添付された画像\n・通報の理由および利用者が任意で入力した説明\n・利用者が任意で入力したメールアドレス（受付と対応についての連絡に使用します）\n・通報ID、コンテンツID、再会ID、投稿者および通報者の端末識別子\n・アプリのバージョン、ビルド番号、OSバージョン、言語設定\n\n利用目的は、不適切な利用への対応、安全の確保およびお問い合わせ対応です。\n\n通報に添付された画像は、確認のため非公開のストレージ（Cloudflare R2）に保存し、原則として30日以内に自動的に削除します。\n\n通報の記録およびその他の関連情報は、不正利用への対応、安全の確保、紛争への対応その他必要な目的のため、必要な期間保存する場合があります。",
         ],
         [
           "13. 未成年者の利用",
@@ -872,7 +872,7 @@ export function privacySections(ja: boolean): [string, string][] {
         ],
         [
           "12. Information obtained from reports",
-          "Content created through sharing (text and photos) is not sent to the operator during ordinary use. It stays between the device and iCloud.\n\nOnly when you tap Report on a partner’s content does the operator receive, for review:\n\n・The reported text\n・Any image attached to that content\n・The reason and an optional explanation you type\n・Report id, content id, reunion id, and device identifiers for the author and the reporter\n・App version, build number, OS version, and language\n\nThe purpose is responding to misuse, keeping people safe, and handling support.\n\nReported images are stored in private storage (Cloudflare R2) for review and are deleted automatically within 30 days in principle.\n\nReport records and related information may be kept as needed for misuse response, safety, disputes, and similar purposes.",
+          "Content created through sharing (text and photos) is not sent to the operator during ordinary use. It stays between the device and iCloud.\n\nOnly when you tap Report on a partner’s content does the operator receive, for review:\n\n・The reported text\n・Any image attached to that content\n・The reason and an optional explanation you type\n・An email address, if you choose to enter one (used only to acknowledge the report and contact you about it)\n・Report id, content id, reunion id, and device identifiers for the author and the reporter\n・App version, build number, OS version, and language\n\nThe purpose is responding to misuse, keeping people safe, and handling support.\n\nReported images are stored in private storage (Cloudflare R2) for review and are deleted automatically within 30 days in principle.\n\nReport records and related information may be kept as needed for misuse response, safety, disputes, and similar purposes.",
         ],
         [
           "13. Minors",

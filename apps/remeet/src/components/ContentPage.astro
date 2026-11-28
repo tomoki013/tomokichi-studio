@@ -35,9 +35,16 @@ const features = featureList(ja);
 const guides = guideList(ja);
 const faqs = faqList(ja);
 const legalSections = page === "privacy" ? privacySections(ja) : page === "terms" ? termsSections(ja) : [];
-const legalDate = ja
-  ? "制定日：2026年7月24日／最終更新日：2026年8月29日"
-  : "Effective date: July 24, 2026 / Last updated: August 29, 2026";
+// Each document carries its own date: a change to one is not a change to the
+// other, and the app's offline copy (LegalDocumentView) shows them apart.
+const legalDate =
+  page === "privacy"
+    ? ja
+      ? "制定日：2026年7月24日／最終更新日：2026年11月28日"
+      : "Effective date: July 24, 2026 / Last updated: November 28, 2026"
+    : ja
+      ? "制定日：2026年7月24日／最終更新日：2026年8月29日"
+      : "Effective date: July 24, 2026 / Last updated: August 29, 2026";
 
 const faqCategories = ja
   ? [["all", "すべて"], ["start", "はじめての方へ"], ["feature", "機能について"], ["data", "データについて"], ["other", "その他"]]
