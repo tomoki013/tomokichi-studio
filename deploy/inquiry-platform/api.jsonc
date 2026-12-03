@@ -174,7 +174,7 @@
         "supportUrl": "https://zakkary.app/contact",
         "inquiryReceiptNumberAt": "end",
         "ticketNumberReceipt": true,
-        "discordWebhookBinding": "DISCORD_WEBHOOK_ZAKKARY",
+        "discordBotBinding": "DISCORD_BOT_ZAKKARY",
         "replyCcSupport": true,
         "logo": {
           "url": "https://zakkary.app/images/zakkary-app-icon.jpg",
@@ -207,6 +207,7 @@
   },
 
   "services": [
+    { "binding": "DISCORD_BOT_ZAKKARY", "service": "product-request-hub-api", "entrypoint": "InquiryNotifications" },
     { "binding": "REMEET_MODERATION", "service": "tomokichi-api", "entrypoint": "RemeetModeration" }
   ],
 
