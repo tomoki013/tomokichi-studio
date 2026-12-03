@@ -175,6 +175,7 @@
         "inquiryReceiptNumberAt": "end",
         "ticketNumberReceipt": true,
         "discordWebhookBinding": "DISCORD_WEBHOOK_ZAKKARY",
+        "replyCcSupport": true,
         "logo": {
           "url": "https://zakkary.app/images/zakkary-app-icon.jpg",
           "alt": "Zakkary"
