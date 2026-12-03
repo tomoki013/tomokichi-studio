@@ -149,11 +149,9 @@
           "signature": true,
           "attachments": true,
           "notifyEmail": true,
-          "notifyPush": true,
           "sla": true,
           "assignment": true,
-          "classification": true,
-          "relations": true
+          "classification": true
         },
         "report": {
           "reply": true,
@@ -164,10 +162,8 @@
           "templates": true,
           "signature": true,
           "notifyEmail": true,
-          "notifyPush": true,
           "assignment": true,
-          "classification": true,
-          "relations": true
+          "classification": true
         }
       }
     },
@@ -176,6 +172,10 @@
         "apiKeyBinding": "MAIL_API_KEY_ZAKKARY",
         "defaultSignature": "Zakkary運営事務局\nカスタマーサポート\nhttps://zakkary.app\nsupport@zakkary.app",
         "supportUrl": "https://zakkary.app/contact",
+        "inquiryReceiptNumberAt": "end",
+        "ticketNumberReceipt": true,
+        "discordWebhookBinding": "DISCORD_WEBHOOK_ZAKKARY",
+        "replyCcSupport": true,
         "logo": {
           "url": "https://zakkary.app/images/zakkary-app-icon.jpg",
           "alt": "Zakkary"
