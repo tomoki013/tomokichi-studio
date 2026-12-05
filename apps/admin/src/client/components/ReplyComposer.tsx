@@ -7,8 +7,8 @@ import type {
 } from "@inquiry-platform/core";
 import { replySubjectFor } from "@inquiry-platform/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "../lib/api";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { api, query } from "../lib/api";
 import { useSession } from "../lib/session";
 import { Dialog } from "./Dialog";
 import { Button, inputClass } from "./primitives";
@@ -17,6 +17,20 @@ type Mode = "reply" | "note";
 type DraftState = "idle" | "saving" | "saved" | "failed";
 
 const DRAFT_DEBOUNCE_MS = 800;
+const SUBJECT_LIMIT = 200;
+
+interface InquiryReplyPreview {
+  from: string;
+  to: string[];
+  cc: string[];
+  subject: string;
+  subjectEditable: boolean;
+  reply: boolean;
+  drafts: boolean;
+  templates: boolean;
+  signature: boolean;
+  mailConfigured: boolean;
+}
 
 /**
  * Writing back.
@@ -51,6 +65,7 @@ export function ReplyComposer({
   sendOptions?: React.ReactNode;
 }) {
   const client = useQueryClient();
+  const subjectHintId = useId();
   const [mode, setMode] = useState<Mode>(thread.requesterEmail ? "reply" : "note");
   const [body, setBody] = useState("");
   const [note, setNote] = useState("");
@@ -58,16 +73,7 @@ export function ReplyComposer({
   const [pendingTemplate, setPendingTemplate] = useState<(AppliedTemplate & { id: string }) | null>(
     null,
   );
-  /**
-   * The template the operator inserted, if any.
-   *
-   * Kept so the send can name it. Only its **id** goes to the server, which
-   * looks the subject up itself — the browser still never says what a reply's
-   * subject is; it says which template was used and the subject is derived
-   * there. Editing the inserted text does not clear it, because a reply is
-   * normally a template with the specifics filled in, and dropping the subject
-   * on the first keystroke would take it away exactly when it is wanted.
-   */
+  const [editedSubject, setEditedSubject] = useState<string | null>(null);
   const [appliedTemplate, setAppliedTemplate] = useState<{ id: string; subject: string } | null>(
     null,
   );
@@ -82,15 +88,34 @@ export function ReplyComposer({
   const idempotencyKey = useRef(crypto.randomUUID());
   const loadedDraftFor = useRef<string | null>(null);
 
+  const isReport = Boolean(thread.reportId);
+  const hasReplyAddress = Boolean(thread.requesterEmail);
+  const basePath = `/api/support/threads/${thread.id}`;
+  const preview = useQuery({
+    queryKey: ["reply-preview", thread.id, appliedTemplate?.id],
+    queryFn: () =>
+      api.get<InquiryReplyPreview>(
+        `${basePath}/reply-preview${query({ templateId: appliedTemplate?.id })}`,
+      ),
+    enabled: hasReplyAddress && !isReport,
+    placeholderData: (previous) => previous,
+  });
+  const draftEnabled = hasReplyAddress && (isReport || preview.data?.drafts === true);
+  const templatesEnabled = hasReplyAddress && (isReport || preview.data?.templates === true);
+  const signatureEnabled = isReport || preview.data?.signature === true;
+  const sendConfigured = isReport ? mailConfigured : preview.data?.mailConfigured;
+  const replyEnabled = isReport || preview.data?.reply === true;
+
   const draft = useQuery({
     queryKey: ["support-draft", thread.id],
-    queryFn: () => api.get<SupportDraft | null>(`/api/support/threads/${thread.id}/draft`),
+    queryFn: () => api.get<SupportDraft | null>(`${basePath}/draft`),
+    enabled: draftEnabled,
   });
 
   const settings = useQuery({
     queryKey: ["mail-settings"],
     queryFn: () => api.get<AppMailSettings[]>("/api/support/mail-settings"),
-    enabled: Boolean(thread.requesterEmail),
+    enabled: hasReplyAddress && signatureEnabled,
   });
   const profile = useSession().data?.profile;
   const signature =
@@ -99,13 +124,21 @@ export function ReplyComposer({
     profile?.defaultSignature.trim() ||
     "";
 
-  // Mirrors how Core picks the reply-all Cc: everybody on the person's latest
-  // mail except them and us. Core decides; this only previews it.
-  const cc = replyAllPreview(thread, profile?.replyFromAddress);
+  const cc = isReport
+    ? replyAllPreview(thread, profile?.replyFromAddress)
+    : (preview.data?.cc ?? []);
+  const defaultSubject = isReport
+    ? (appliedTemplate?.subject ?? replySubjectFor(thread))
+    : (preview.data?.subject ?? "");
+  const subject = editedSubject ?? defaultSubject;
+  const subjectInvalid =
+    editedSubject !== null &&
+    (!subject.trim() || subject.trim().length > SUBJECT_LIMIT || /[\r\n]/.test(subject));
   const closing = profile?.replyClosing?.trim() ?? "";
 
   const templates = useQuery({
     queryKey: ["reply-templates", thread.appId ?? "default"],
+    enabled: templatesEnabled,
     queryFn: () =>
       api.get<ReplyTemplate[]>(
         `/api/support/templates${thread.appId ? `?forAppId=${thread.appId}` : ""}`,
@@ -115,10 +148,10 @@ export function ReplyComposer({
   // Restore once per thread. Not on every fetch: a background refetch must not
   // overwrite what somebody is in the middle of typing.
   useEffect(() => {
-    if (draft.data === undefined || loadedDraftFor.current === thread.id) return;
+    if (!draftEnabled || draft.data === undefined || loadedDraftFor.current === thread.id) return;
     loadedDraftFor.current = thread.id;
-    setBody(draft.data?.bodyText ?? "");
-  }, [draft.data, thread.id]);
+    setBody((current) => current || draft.data?.bodyText || "");
+  }, [draftEnabled, draft.data, thread.id]);
 
   const saveDraft = useMutation({
     mutationFn: (bodyText: string) =>
@@ -135,13 +168,13 @@ export function ReplyComposer({
 
   /** Debounced, so a paragraph of typing is one write rather than forty. */
   useEffect(() => {
-    if (loadedDraftFor.current !== thread.id || sending) return;
+    if (!draftEnabled || loadedDraftFor.current !== thread.id || sending) return;
     if (body === (draft.data?.bodyText ?? "")) return;
     const timer = setTimeout(() => {
       draftWrite.current = saveRef.current.mutateAsync(body).catch(() => undefined);
     }, DRAFT_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [body, thread.id, draft.data?.bodyText, sending]);
+  }, [body, thread.id, draft.data?.bodyText, draftEnabled, sending]);
 
   const applyTemplate = useCallback(
     async (templateId: string) => {
@@ -165,6 +198,7 @@ export function ReplyComposer({
     idempotencyKey.current = crypto.randomUUID();
     setBody("");
     setAppliedTemplate(null);
+    setEditedSubject(null);
     setSelectedTemplateId("");
     setDraftState("idle");
     loadedDraftFor.current = thread.id;
@@ -172,6 +206,7 @@ export function ReplyComposer({
     setSendError(null);
     client.setQueryData(["support-thread", thread.id], updated);
     void client.invalidateQueries({ queryKey: ["support-draft", thread.id] });
+    void client.invalidateQueries({ queryKey: ["reply-preview", thread.id] });
     void client.invalidateQueries({ queryKey: ["support-threads"] });
     void client.invalidateQueries({ queryKey: ["dashboard"] });
     void client.invalidateQueries({ queryKey: ["tickets"] });
@@ -183,7 +218,7 @@ export function ReplyComposer({
     onSettled: () => setSending(false),
     mutationFn: async (reopenIfResolved: boolean) => {
       await draftWrite.current;
-      await saveRef.current.mutateAsync(body);
+      if (draftEnabled) await saveRef.current.mutateAsync(body);
       const path = thread.reportId
         ? `/api/reports/${thread.reportId}/reply`
         : `/api/support/threads/${thread.id}/reply`;
@@ -192,6 +227,11 @@ export function ReplyComposer({
         idempotencyKey: idempotencyKey.current,
         reopenIfResolved,
         templateId: appliedTemplate?.id,
+        ...(preview.data?.subjectEditable &&
+        editedSubject !== null &&
+        editedSubject.trim() !== defaultSubject
+          ? { subject: editedSubject.trim() }
+          : {}),
       });
     },
     onSuccess: onSent,
@@ -223,9 +263,16 @@ export function ReplyComposer({
   // Nothing to reply to. The app forms only ask for an address when somebody
   // wants an answer, so a thread can legitimately arrive with nowhere to send
   // one — the message is still here to be read, and 運営メモ still works.
-  const hasReplyAddress = Boolean(thread.requesterEmail);
   const canSend =
-    mailConfigured && hasReplyAddress && !isSpam && body.trim().length > 0 && !send.isPending;
+    replyEnabled &&
+    sendConfigured &&
+    hasReplyAddress &&
+    !isSpam &&
+    !subjectInvalid &&
+    !preview.isPlaceholderData &&
+    !preview.isError &&
+    body.trim().length > 0 &&
+    !send.isPending;
 
   return (
     <section className="rounded-lg border border-line bg-surface p-5">
@@ -251,33 +298,70 @@ export function ReplyComposer({
       {mode === "reply" && hasReplyAddress ? (
         <>
           <dl className="mb-4 grid gap-x-6 gap-y-1 text-xs sm:grid-cols-3">
-            <Meta label="宛先">{thread.requesterEmail ?? "返信先なし"}</Meta>
-            {cc.length > 0 && <Meta label="CC（全員に返信）">{cc.join(", ")}</Meta>}
-            <Meta label="差出人">{profile?.replyFromAddress ?? ""}</Meta>
-            <Meta label="件名">{appliedTemplate?.subject ?? replySubjectFor(thread)}</Meta>
+            <Meta label="宛先">{preview.data?.to.join(", ") ?? thread.requesterEmail}</Meta>
+            {cc.length > 0 && <Meta label="CC">{cc.join(", ")}</Meta>}
+            <Meta label="差出人">{preview.data?.from ?? profile?.replyFromAddress ?? ""}</Meta>
           </dl>
-
-          <div className="mb-3">
-            <label className="block max-w-sm">
-              <span className="mb-1 block text-xs font-medium text-ink-soft">定型文を選択</span>
-              <select
-                className={inputClass}
-                value={pendingTemplate?.id ?? selectedTemplateId}
-                onChange={(event) => void applyTemplate(event.target.value)}
+          {preview.data?.subjectEditable ? (
+            <div className="mb-3">
+              <label className="block">
+                <span className="mb-1 block text-xs font-medium text-ink-soft">件名</span>
+                <input
+                  className={inputClass}
+                  value={subject}
+                  maxLength={SUBJECT_LIMIT}
+                  aria-invalid={subjectInvalid}
+                  aria-describedby={subjectHintId}
+                  onChange={(event) => setEditedSubject(event.target.value)}
+                />
+              </label>
+              <p
+                id={subjectHintId}
+                className={`mt-1 text-xs ${subjectInvalid ? "text-danger" : "text-ink-faint"}`}
               >
-                <option value="">選択してください</option>
-                {(templates.data ?? []).map((template) => (
-                  <option key={template.id} value={template.id}>
-                    {template.appSlug ? `[${template.appSlug}] ` : ""}
-                    {template.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {(templates.data ?? []).length === 0 ? (
-              <p className="mt-1 text-xs text-ink-faint">登録された定型文がありません。</p>
-            ) : null}
-          </div>
+                {subjectInvalid
+                  ? "件名を1〜200文字で入力してください。"
+                  : "チケット番号は送信時に自動で付きます。"}
+              </p>
+            </div>
+          ) : defaultSubject ? (
+            <dl className="mb-3 text-xs">
+              <Meta label="件名">{defaultSubject}</Meta>
+            </dl>
+          ) : null}
+
+          {templatesEnabled && (
+            <div className="mb-3">
+              <label className="block max-w-sm">
+                <span className="mb-1 block text-xs font-medium text-ink-soft">定型文を選択</span>
+                <select
+                  className={inputClass}
+                  value={pendingTemplate?.id ?? selectedTemplateId}
+                  onChange={(event) => {
+                    setSendError(null);
+                    void applyTemplate(event.target.value).catch((error: unknown) =>
+                      setSendError(
+                        error instanceof Error ? error.message : "定型文を読み込めませんでした。",
+                      ),
+                    );
+                  }}
+                >
+                  <option value="">選択してください</option>
+                  {(templates.data ?? [])
+                    .filter((template) => !template.key.startsWith("inquiry_receipt"))
+                    .map((template) => (
+                      <option key={template.id} value={template.id}>
+                        {template.appSlug ? `[${template.appSlug}] ` : ""}
+                        {template.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              {(templates.data ?? []).length === 0 ? (
+                <p className="mt-1 text-xs text-ink-faint">登録された定型文がありません。</p>
+              ) : null}
+            </div>
+          )}
 
           <label className="block">
             <span className="sr-only">返信本文</span>
@@ -289,15 +373,17 @@ export function ReplyComposer({
             />
           </label>
 
-          <div className="mt-4 border-l-2 border-accent pl-4">
-            <p className="mb-2 text-xs text-ink-faint">
-              送信時に自動挿入される{closing ? "結びと" : ""}署名
-            </p>
-            {closing && !body.trimEnd().endsWith(closing) ? (
-              <p className="mb-3 text-xs whitespace-pre-wrap text-ink-soft">{closing}</p>
-            ) : null}
-            <p className="text-xs whitespace-pre-wrap text-ink-soft">{signature}</p>
-          </div>
+          {signatureEnabled && (
+            <div className="mt-4 border-l-2 border-accent pl-4">
+              <p className="mb-2 text-xs text-ink-faint">
+                送信時に自動挿入される{closing ? "結びと" : ""}署名
+              </p>
+              {closing && !body.trimEnd().endsWith(closing) ? (
+                <p className="mb-3 text-xs whitespace-pre-wrap text-ink-soft">{closing}</p>
+              ) : null}
+              <p className="text-xs whitespace-pre-wrap text-ink-soft">{signature}</p>
+            </div>
+          )}
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <p aria-live="polite" className="text-xs text-ink-faint">
@@ -315,7 +401,7 @@ export function ReplyComposer({
                 variant="primary"
                 disabled={!canSend}
                 title={
-                  !mailConfigured
+                  sendConfigured === false
                     ? "メール送信機能が設定されていません"
                     : !hasReplyAddress
                       ? "返信先のアドレスがありません"
@@ -335,7 +421,15 @@ export function ReplyComposer({
             </div>
           </div>
 
-          {!mailConfigured ? (
+          {!isReport && preview.isError ? (
+            <p role="alert" className="mt-2 text-xs text-danger">
+              返信情報を読み込めませんでした。
+            </p>
+          ) : null}
+          {preview.data?.reply === false ? (
+            <p className="mt-2 text-xs text-warn">この受付先ではメール返信が無効です。</p>
+          ) : null}
+          {sendConfigured === false ? (
             <p className="mt-2 text-xs text-warn">メール送信機能が設定されていません。</p>
           ) : null}
           {!hasReplyAddress ? (

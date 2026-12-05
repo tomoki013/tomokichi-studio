@@ -43,6 +43,20 @@ function stubFetch(overrides: Record<string, unknown> = {}): void {
         headers: { "Content-Type": "application/json" },
       });
 
+    if (url.includes("/reply-preview")) {
+      return json({
+        from: "Studio <support@tmkch.io>",
+        to: [thread.requesterEmail],
+        cc: ["support@tmkch.io"],
+        subject: "Re: アプリで共有できません [TK-000123]",
+        subjectEditable: true,
+        reply: true,
+        drafts: overrides.drafts ?? true,
+        templates: overrides.templatesEnabled ?? true,
+        signature: true,
+        mailConfigured: overrides.mailConfigured ?? true,
+      });
+    }
     if (url.endsWith("/draft") && method === "GET") {
       return json(
         draftBody === null ? null : { threadId: thread.id, bodyText: draftBody, updatedAt: "" },
@@ -132,16 +146,21 @@ describe("drafts", () => {
     renderComposer(<ReplyComposer thread={thread} mailConfigured />);
 
     await waitFor(() => {
-      expect(screen.getByRole("textbox")).toHaveValue("前回の続きです");
+      expect(screen.getByRole("textbox", { name: "返信本文" })).toHaveValue("前回の続きです");
     });
   });
 
   it("autosave after typing stops, not on every keystroke", async () => {
     const user = userEvent.setup();
     renderComposer(<ReplyComposer thread={thread} mailConfigured />);
-    await waitFor(() => expect(screen.getByRole("textbox")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "返信本文" })).toBeInTheDocument(),
+    );
 
-    await user.type(screen.getByRole("textbox"), "ご連絡ありがとうございます");
+    await user.type(
+      screen.getByRole("textbox", { name: "返信本文" }),
+      "ご連絡ありがとうございます",
+    );
 
     await waitFor(
       () => {
@@ -166,7 +185,7 @@ describe("templates", () => {
     await user.selectOptions(screen.getByRole("combobox"), "tpl-1");
 
     await waitFor(() => {
-      expect(screen.getByRole("textbox")).toHaveValue("定型文の本文");
+      expect(screen.getByRole("textbox", { name: "返信本文" })).toHaveValue("定型文の本文");
       expect(screen.getByRole("combobox")).toHaveValue("tpl-1");
     });
   });
@@ -177,18 +196,22 @@ describe("templates", () => {
     const user = userEvent.setup();
     draftBody = "書きかけの返信";
     renderComposer(<ReplyComposer thread={thread} mailConfigured />);
-    await waitFor(() => expect(screen.getByRole("textbox")).toHaveValue("書きかけの返信"));
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "返信本文" })).toHaveValue("書きかけの返信"),
+    );
     await screen.findByRole("option", { name: "一般返信" });
 
     await user.selectOptions(screen.getByRole("combobox"), "tpl-1");
 
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toBeInTheDocument();
-    expect(screen.getByRole("textbox")).toHaveValue("書きかけの返信");
+    expect(screen.getByRole("textbox", { name: "返信本文" })).toHaveValue("書きかけの返信");
 
     await user.click(screen.getByRole("button", { name: "末尾に追加" }));
     await waitFor(() => {
-      expect(screen.getByRole("textbox")).toHaveValue("書きかけの返信\n\n定型文の本文");
+      expect(screen.getByRole("textbox", { name: "返信本文" })).toHaveValue(
+        "書きかけの返信\n\n定型文の本文",
+      );
       expect(screen.getByRole("combobox")).toHaveValue("tpl-1");
     });
   });
@@ -197,7 +220,9 @@ describe("templates", () => {
     const user = userEvent.setup();
     draftBody = "書きかけの返信";
     renderComposer(<ReplyComposer thread={thread} mailConfigured />);
-    await waitFor(() => expect(screen.getByRole("textbox")).toHaveValue("書きかけの返信"));
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "返信本文" })).toHaveValue("書きかけの返信"),
+    );
     await screen.findByRole("option", { name: "一般返信" });
 
     await user.selectOptions(screen.getByRole("combobox"), "tpl-1");
@@ -206,17 +231,20 @@ describe("templates", () => {
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(screen.getByRole("combobox")).toHaveValue("");
-    expect(screen.getByRole("textbox")).toHaveValue("書きかけの返信");
+    expect(screen.getByRole("textbox", { name: "返信本文" })).toHaveValue("書きかけの返信");
   });
 });
 
 describe("sending", () => {
   it("is disabled, with a reason, when no provider is configured", async () => {
+    stubFetch({ mailConfigured: false });
     renderComposer(<ReplyComposer thread={thread} mailConfigured={false} />);
-    await waitFor(() => expect(screen.getByRole("textbox")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "返信本文" })).toBeInTheDocument(),
+    );
 
     expect(screen.getByRole("button", { name: "送信" })).toBeDisabled();
-    expect(screen.getByText("メール送信機能が設定されていません。")).toBeInTheDocument();
+    expect(await screen.findByText("メール送信機能が設定されていません。")).toBeInTheDocument();
   });
 
   /**
@@ -230,35 +258,41 @@ describe("sending", () => {
     renderComposer(
       <ReplyComposer thread={{ ...thread, requesterEmail: undefined }} mailConfigured />,
     );
-    await waitFor(() => expect(screen.getByRole("textbox")).toBeInTheDocument());
+    await screen.findByRole("textbox", { name: "運営メモ" });
 
     expect(screen.queryByRole("button", { name: "送信" })).not.toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: "返信" })).not.toBeInTheDocument();
     expect(screen.getByText("返信先メールアドレスなし")).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "運営メモ" })).toHaveAttribute("aria-selected", "true");
 
-    await user.type(screen.getByRole("textbox"), "返信不要の報告");
+    await user.type(screen.getByRole("textbox", { name: "運営メモ" }), "返信不要の報告");
     expect(screen.getByRole("button", { name: "メモを追加" })).toBeEnabled();
   });
 
   it("is disabled for a thread marked spam", async () => {
     renderComposer(<ReplyComposer thread={{ ...thread, status: "spam" }} mailConfigured />);
-    await waitFor(() => expect(screen.getByRole("textbox")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "返信本文" })).toBeInTheDocument(),
+    );
     expect(screen.getByRole("button", { name: "送信" })).toBeDisabled();
   });
 
   it("is disabled while the body is empty", async () => {
     renderComposer(<ReplyComposer thread={thread} mailConfigured />);
-    await waitFor(() => expect(screen.getByRole("textbox")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "返信本文" })).toBeInTheDocument(),
+    );
     expect(screen.getByRole("button", { name: "送信" })).toBeDisabled();
   });
 
   it("sends one request carrying one idempotency key", async () => {
     const user = userEvent.setup();
     renderComposer(<ReplyComposer thread={thread} mailConfigured />);
-    await waitFor(() => expect(screen.getByRole("textbox")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "返信本文" })).toBeInTheDocument(),
+    );
 
-    await user.type(screen.getByRole("textbox"), "返信します");
+    await user.type(screen.getByRole("textbox", { name: "返信本文" }), "返信します");
     await user.click(screen.getByRole("button", { name: "送信" }));
 
     await waitFor(() => {
@@ -268,17 +302,42 @@ describe("sending", () => {
     const body = send?.body as { bodyText: string; idempotencyKey: string };
     expect(body.bodyText).toBe("返信します");
     expect(body.idempotencyKey).toMatch(/^[0-9a-f-]{36}$/);
-    // The browser never says who the mail goes to.
+    // An unedited reply uses the platform envelope.
     expect(Object.keys(body)).not.toContain("to");
     expect(Object.keys(body)).not.toContain("subject");
+  });
+
+  it("shows the platform's CC and sends the edited subject with drafts disabled", async () => {
+    const user = userEvent.setup();
+    stubFetch({ drafts: false, templatesEnabled: false });
+    renderComposer(<ReplyComposer thread={thread} mailConfigured />);
+
+    const subject = await screen.findByRole("textbox", { name: "件名" });
+    expect(subject).toHaveValue("Re: アプリで共有できません [TK-000123]");
+    expect(screen.getByText("support@tmkch.io")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    await user.clear(subject);
+    await user.type(screen.getByRole("textbox", { name: "返信本文" }), "返信します");
+    expect(screen.getByRole("button", { name: "送信" })).toBeDisabled();
+    await user.type(subject, "確認結果のご案内");
+    await user.click(screen.getByRole("button", { name: "送信" }));
+
+    await waitFor(() =>
+      expect(calls.find((call) => call.url.endsWith("/reply"))?.body).toMatchObject({
+        subject: "確認結果のご案内",
+      }),
+    );
+    expect(calls.some((call) => call.url.endsWith("/draft"))).toBe(false);
   });
 
   it("asks before reopening a resolved thread", async () => {
     const user = userEvent.setup();
     renderComposer(<ReplyComposer thread={{ ...thread, status: "resolved" }} mailConfigured />);
-    await waitFor(() => expect(screen.getByRole("textbox")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "返信本文" })).toBeInTheDocument(),
+    );
 
-    await user.type(screen.getByRole("textbox"), "追加のご案内です");
+    await user.type(screen.getByRole("textbox", { name: "返信本文" }), "追加のご案内です");
     await user.click(screen.getByRole("button", { name: "送信" }));
 
     await screen.findByRole("dialog");
