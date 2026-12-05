@@ -10,7 +10,7 @@ Studio・Remeet・Colorvia・Yohaku の問い合わせは、受付アドレス `
 
 - Studio の共有フォームと受付メールを使います。メールからの新規起票は共有受付先に割り当て、アプリ別の問い合わせではフォーム受付と既存チケットへのメール返信を使います。アプリ内通報は Remeet で受け付けます。
 - 一次受付メールは旅行日記と同じ本文構成で、サイト名と署名を Studio の表記に合わせています。初回のみ `inquiry_receipt_studio` の seed が必要です。
-- この変更の反映には問い合わせ基盤の Gateway と Core の対応版が必要です。対応版のタグを `deploy/inquiry-platform/release.json` に指定し、seed の内容を確認してから Core → Gateway → Studio 管理画面の順で反映します。
+- この変更は問い合わせ基盤 v0.18.0 を使います。一次受付テンプレートを登録してから Core → Gateway → Studio 管理画面の順で反映します。
 
 ## v0.16.0: 返信を自分の受付アドレスにも CC
 
