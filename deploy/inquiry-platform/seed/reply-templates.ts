@@ -11,7 +11,7 @@ import type { ReplyTemplateCategory } from "@inquiry-platform/core";
  * The house rules these are written to, which are worth keeping next to the
  * text they govern:
  *
- * - A person reads and sends every reply. None of this is automatic.
+ * - A person reads and sends every manual reply.
  * - Nothing unverified is stated as fact.
  * - No release date is promised for anything not already shipped.
  * - A report is never contradicted — see `expected_behavior`, which explains
@@ -61,6 +61,25 @@ const GREETING = [
 const CLOSING = "今後とも{{appName}}ならびにTomokichi Studioをよろしくお願いいたします。";
 
 export const seedReplyTemplates: ReplyTemplateSeed[] = [
+  {
+    key: "inquiry_receipt_studio",
+    name: "自動受付メール",
+    subject: "",
+    category: "acknowledgement",
+    sortOrder: 1,
+    includeSignature: true,
+    body: [
+      "Tomokichi Studioにお問い合わせいただき、ありがとうございます。",
+      "お問い合わせを受け付けました。",
+      "",
+      "受付番号: {{ticketNumber}}",
+      "",
+      "内容を確認のうえ、必要に応じて返信いたします。",
+      "営業・勧誘などのご連絡を含め、内容によっては返信を差し控える場合がございます。あらかじめご了承ください。",
+      "",
+      "※本メールは、お問い合わせの受付をお知らせする自動送信メールです。",
+    ].join("\n"),
+  },
   {
     key: "studio_general",
     subject: "お問い合わせいただいた件について",

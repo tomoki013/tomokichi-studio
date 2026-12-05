@@ -28,6 +28,7 @@
     "ADMIN_ORIGIN": "https://admin.tmkch.io",
     "ENVIRONMENT": "production",
     "ENABLE_INQUIRY_MCP": "true",
+    "ALLOW_INQUIRY_REPLY_SUBJECT": "true",
     "INQUIRY_SHARE_PROJECTS": {
       "tomokichi-diary": "INQUIRY_SHARE_DIARY",
       "zakkary": "INQUIRY_SHARE_ZAKKARY"

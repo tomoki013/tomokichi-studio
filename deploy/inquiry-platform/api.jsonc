@@ -56,9 +56,46 @@
     // their own adapter: project slug → Service Binding name (below).
     "SIGNED_MODERATION": { "remeet": "REMEET_MODERATION" },
     "PROJECT_FEATURES": {
-      "6318d8fb-fbb8-4238-a900-37104bf36bfe": { "inquiryShare": true },
-      "a2f8b694-f378-44fc-bdf8-0180382e1420": { "inquiryShare": true },
-      // Studio's general contact form and signed moderation use separate domains.
+      // Colorvia and Yohaku use the shared support address and do not receive app reports.
+      "6318d8fb-fbb8-4238-a900-37104bf36bfe": {
+        "inquiryShare": true,
+        "inquiry": {
+          "reply": true,
+          "receipt": true,
+          "inbound": true,
+          "attachments": true,
+          "drafts": true,
+          "templates": true,
+          "signature": true,
+          "notifyEmail": true,
+          "notifyPush": true,
+          "sla": true,
+          "assignment": true,
+          "classification": true,
+          "relations": true
+        },
+        "report": { "enabled": false }
+      },
+      "a2f8b694-f378-44fc-bdf8-0180382e1420": {
+        "inquiryShare": true,
+        "inquiry": {
+          "reply": true,
+          "receipt": true,
+          "inbound": true,
+          "attachments": true,
+          "drafts": true,
+          "templates": true,
+          "signature": true,
+          "notifyEmail": true,
+          "notifyPush": true,
+          "sla": true,
+          "assignment": true,
+          "classification": true,
+          "relations": true
+        },
+        "report": { "enabled": false }
+      },
+      // The general form and shared mailbox belong to Studio. Reports belong to Remeet.
       "studio": {
         "inquiryShare": true,
         "inquiry": {
@@ -76,7 +113,8 @@
           "assignment": true,
           "classification": true,
           "relations": true
-        }
+        },
+        "report": { "enabled": false }
       },
       // Remeet. Inquiries come only from the in-app form (POST /api/v1/support,
       // app "remeet"); an address is sent only when the person asked for a
@@ -167,7 +205,41 @@
         }
       }
     },
+    "DEFAULT_MAIL_PROJECT_ID": "studio",
     "PROJECT_MAIL_PROVIDERS": {
+      // Studio and its apps share the verified deployment sender and mailbox.
+      "studio": {
+        "apiKeyBinding": "MAIL_API_KEY",
+        "replyCcSupport": "inquiry",
+        "inquiryReceiptTemplate": "inquiry_receipt_studio",
+        "ticketNumberReceipt": true,
+        "inquiryReceiptNumberAt": "end",
+        "replyTicketNumberAt": "end"
+      },
+      "6318d8fb-fbb8-4238-a900-37104bf36bfe": {
+        "apiKeyBinding": "MAIL_API_KEY",
+        "replyCcSupport": "inquiry",
+        "inquiryReceiptTemplate": "inquiry_receipt_studio",
+        "ticketNumberReceipt": true,
+        "inquiryReceiptNumberAt": "end",
+        "replyTicketNumberAt": "end"
+      },
+      "a2f8b694-f378-44fc-bdf8-0180382e1420": {
+        "apiKeyBinding": "MAIL_API_KEY",
+        "replyCcSupport": "inquiry",
+        "inquiryReceiptTemplate": "inquiry_receipt_studio",
+        "ticketNumberReceipt": true,
+        "inquiryReceiptNumberAt": "end",
+        "replyTicketNumberAt": "end"
+      },
+      "b39dd1ed-0efa-4db1-b2a1-5f41e99dbc0f": {
+        "apiKeyBinding": "MAIL_API_KEY",
+        "replyCcSupport": "inquiry",
+        "inquiryReceiptTemplate": "inquiry_receipt_studio",
+        "ticketNumberReceipt": true,
+        "inquiryReceiptNumberAt": "end",
+        "replyTicketNumberAt": "end"
+      },
       "d33ca505-5b51-43ac-98d6-f58a5ce71f6b": {
         "apiKeyBinding": "MAIL_API_KEY_ZAKKARY",
         "defaultSignature": "Zakkary運営事務局\nカスタマーサポート\nhttps://zakkary.app\nsupport@zakkary.app",
@@ -207,7 +279,11 @@
   },
 
   "services": [
-    { "binding": "DISCORD_BOT_ZAKKARY", "service": "product-request-hub-api", "entrypoint": "InquiryNotifications" },
+    {
+      "binding": "DISCORD_BOT_ZAKKARY",
+      "service": "product-request-hub-api",
+      "entrypoint": "InquiryNotifications"
+    },
     { "binding": "REMEET_MODERATION", "service": "tomokichi-api", "entrypoint": "RemeetModeration" }
   ],
 

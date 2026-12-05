@@ -4,6 +4,14 @@
 
 お問い合わせ・通報・運営 API（`admin.tmkch.io`）は、公開 OSS の [tomoki013/inquiry-platform](https://github.com/tomoki013/inquiry-platform) を Tomokichi の設定でデプロイしたものです。基盤は API とセキュリティの共通部分だけを提供し、Studio の管理画面 UI はこの Repository の `apps/admin` にあります。基盤には Tomokichi 固有の値は無く、それらはすべてこの Repository に置いています（ADR-023）。
 
+## Studio の問い合わせ返信
+
+Studio・Remeet・Colorvia・Yohaku の問い合わせは、受付アドレス `support@tmkch.io` を受付メールと手動返信の CC に追加します。どちらのメールも件名の末尾に `[TK-…]` が入り、手動返信の件名は送信前に編集できます。
+
+- Studio の共有フォームと受付メールを使います。メールからの新規起票は共有受付先に割り当て、アプリ別の問い合わせではフォーム受付と既存チケットへのメール返信を使います。アプリ内通報は Remeet で受け付けます。
+- 一次受付メールは旅行日記と同じ本文構成で、サイト名と署名を Studio の表記に合わせています。初回のみ `inquiry_receipt_studio` の seed が必要です。
+- この変更の反映には問い合わせ基盤の Gateway と Core の対応版が必要です。対応版のタグを `deploy/inquiry-platform/release.json` に指定し、seed の内容を確認してから Core → Gateway → Studio 管理画面の順で反映します。
+
 ## v0.16.0: 返信を自分の受付アドレスにも CC
 
 - メール配信設定（`api.jsonc` の Project ごとの route）の `replyCcSupport: true` で、管理画面からの返信と自動の受付メールすべての CC に、その Project の `supportEmail` を入れる。Diary は `contact@tomokichidiary.com`。
