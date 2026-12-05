@@ -186,3 +186,10 @@ private 保存済み DB では seed 全体を実行すると暗号化済み noti
 Diary の署名のメールアドレスは contact@tomokichidiary.com。左罫線はサイトの --accent-line と同じ #c9927d（signatureAccentColor）を使う。既存の署名本文はメールアドレスだけを置き換え、名前やサイト URL は保持する。
 
 Diary の返信差出人は PROJECT_MAIL_PROVIDERS の supportEmail でも contact@tomokichidiary.com に固定する。管理画面の返信は一次受付の実際の Message-ID を参照する。Diary API が /webhooks/resend で email.sent の署名を検証し、Intake に ID のみを登録する。requireVerifiedReplyParent は true で、確認できていない親メールに対して新規会話で送信しない。署名鍵のセットアップは Diary の docs/OPERATIONS.md を参照。
+
+
+### 共用 D1 の通知ゲートウェイ
+
+問い合わせ Core の `NOTIFICATION_JOBS` が配信 Queue のプロデューサーです。公開通知 Worker がその Queue を受信し、Core の `NotificationGateway` へ Service Binding で委任します。Telegram のトークンと Webhook シークレットは Core の `NOTIFICATION_TELEGRAM_BOT_TOKEN` と `NOTIFICATION_TELEGRAM_WEBHOOK_SECRET` に登録します。
+
+通知テーブルは共用 D1 の `notification_hub_*` に置きます。通知側の `shared-migrations` は `notification_hub_migrations` の履歴で管理します。初回は両方のマイグレーションを適用してから Core と通知ゲートウェイの順に反映します。サービス追加は通知側の `service-register` で既存のスラッグに対して行います。
