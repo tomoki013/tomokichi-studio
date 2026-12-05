@@ -253,7 +253,11 @@
           "alt": "Zakkary"
         },
         // Zakkary's own report receipt (edited in Zakkary's admin). v0.6.0+.
-        "reportReceiptTemplate": "zakkary_report_receipt"
+        "reportReceiptTemplate": "zakkary_report_receipt",
+        // A reply to a business customer may come from a team address
+        // (tech@ / sales@) or a person's own address, with that address's
+        // signature. Zakkary chooses; Core accepts only this domain. v0.19.0+.
+        "senderDomains": ["zakkary.app"]
       },
       "894c3155-a5ef-42c9-a356-ad97186cf8e4": {
         // Diary replies use their own Resend key and address. The closing is
