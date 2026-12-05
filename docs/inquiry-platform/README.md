@@ -4,6 +4,13 @@
 
 お問い合わせ・通報・運営 API（`admin.tmkch.io`）は、公開 OSS の [tomoki013/inquiry-platform](https://github.com/tomoki013/inquiry-platform) を Tomokichi の設定でデプロイしたものです。基盤は API とセキュリティの共通部分だけを提供し、Studio の管理画面 UI はこの Repository の `apps/admin` にあります。基盤には Tomokichi 固有の値は無く、それらはすべてこの Repository に置いています（ADR-023）。
 
+## v0.19.0: 返信の差出人と署名を Project のアドレスから選ぶ
+
+- `OperatorReply.from` / `signature` で、Project が許可したアドレスから、そのアドレスの署名で返信できる。許可は `api.jsonc` の Project の route の `senderAddresses`（完全一致）か `senderDomains`（ドメイン）。並べていない Project は何も変わらない。
+- Zakkary の route に `senderDomains: ["zakkary.app"]` を足した。企業・店舗への返信を tech@ / sales@ / 個人アドレスから送れる（Zakkary 側の `SUPPORT_SENDER_IDENTITIES_ENABLED` で有効）。お客様への返信は従来どおり support@。
+- `mail-ingress.jsonc` に tech@zakkary.app / sales@zakkary.app を Zakkary として追加（Email Routing の Worker ルールも追加済み）。部署アドレス宛ての返事も同じチケットに入る。
+- migration・SDK の変更は無い（SDK の型は増えたが、Studio の SDK は v0.12.0 のまま）。デプロイは `deploy api`（mail-ingress は設定変更のみで反映済み）。
+
 ## Studio の問い合わせ返信
 
 Studio・Remeet・Colorvia・Yohaku の問い合わせは、受付アドレス `support@tmkch.io` を受付メールと手動返信の CC に追加します。どちらのメールも件名の末尾に `[TK-…]` が入り、手動返信の件名は送信前に編集できます。
