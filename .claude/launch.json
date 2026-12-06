@@ -46,7 +46,7 @@
     {
       "name": "api",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@tomokichi/api", "exec", "wrangler", "dev", "--port", "8797"],
+      "runtimeArgs": ["--filter", "@tomokichi/api", "exec", "cf", "dev", "--port", "8797"],
       "port": 8797
     },
     {
@@ -56,16 +56,10 @@
         "--filter",
         "@tomokichi/admin",
         "exec",
-        "wrangler",
+        "cf-wrangler",
         "dev",
         "--port",
-        "8790",
-        "-c",
-        "wrangler.jsonc",
-        "-c",
-        "../../.cache/inquiry-platform/v0.9.1/apps/admin/wrangler.deployment.jsonc",
-        "-c",
-        "../../.cache/inquiry-platform/v0.9.1/apps/api/wrangler.deployment.jsonc"
+        "8790"
       ],
       "port": 8790
     },

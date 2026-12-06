@@ -81,9 +81,10 @@
 
 - **Source**: `deploy.yml` コメント、README Cloudflare deployment。
 
-## ADR-016 wrangler をルートに置かない
+## ADR-016 Cloudflare の操作は cf CLI（2026-12 改定）
 
-- **Decision**: 各アプリの devDependency。`pnpm -w cf` は api を対象に実行。
+- **Decision**: 直接叩く CLI は `cf`。ルートと各 Worker アプリの devDependency。設定は各アプリの `cloudflare.config.ts`。Astro / Vite アプリは cf がまだビルドできないため `cf-wrangler build && cf deploy --prebuilt`。wrangler は cf が委譲するビルドのためだけに残す。cf に無い操作（D1 export）だけ wrangler を直接使う。
+- **Previously**: wrangler を各アプリにだけ置き、`pnpm -w cf` が api の wrangler を呼んでいた。
 - **Source**: README Cloudflare CLI。
 
 ## ADR-017 AI 学習クローラは `packages/app-site/src/seo.ts` の `aiTraining` 1 か所で `allow`
@@ -138,4 +139,4 @@
 | 監視が無い | **Reason unknown**（優先度の問題と推定）。監査 §7 |
 | `mail-ingress` が DKIM/SPF を見ない | **Reason unknown**。監査 §10 |
 | docs が英語（`operations-tickets.md`）と日本語（`admin-report-workflow.md`）で混在 | Reason unknown。今後は日本語本文 + 英語識別子 |
-| `apps/review` を yohaku の wrangler で deploy | Current implementation suggests 一時的な間借り。`package.json` `deploy:review` |
+| `apps/review` をルートの cf で deploy | workspace package を持たない（README 参照）。`package.json` `deploy:review` |

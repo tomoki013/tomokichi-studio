@@ -1,10 +1,10 @@
-import { cloudflareTest } from "@cloudflare/vitest-pool-workers";
+import { cloudflareTest } from "@cloudflare/vitest-plugin";
 import { defineConfig } from "vitest/config";
 
 /**
  * A stand-in for the inquiry platform.
  *
- * `wrangler.jsonc` binds `INQUIRY` to `tomokichi-admin-core`, and workerd
+ * `cloudflare.config.ts` binds `INQUIRY` to `tomokichi-admin-core`, and workerd
  * refuses to start at all when a Service Binding names a Worker that is not
  * defined — so without something here every test in this Worker fails before a
  * single assertion runs.
@@ -31,9 +31,7 @@ const adminCoreStub = {
 export default defineConfig({
   plugins: [
     cloudflareTest({
-      wrangler: {
-        configPath: "./wrangler.jsonc",
-      },
+      config: true,
       miniflare: {
         workers: [adminCoreStub],
       },

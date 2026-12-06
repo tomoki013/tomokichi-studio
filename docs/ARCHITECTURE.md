@@ -1,6 +1,6 @@
 # Architecture — Tomokichi Studio (tmkch.io)
 
-最終更新: 2026-09-26。コードと `wrangler.jsonc` で確認。詳細は各所に既にある文書（`README.md`、`docs/app-brand-sites.md`）へリンクする。
+最終更新: 2026-09-26。コードと `wrangler.jsonc` で確認（2026-12 に各アプリの `cloudflare.config.ts` へ移行）。詳細は各所に既にある文書（`README.md`、`docs/app-brand-sites.md`）へリンクする。
 
 ## 1. System overview
 
@@ -74,7 +74,7 @@ apps/<brand> ──▶ packages/app-site
 - **D1 `REMEET_INVITES_DB`**（api）: `migrations/0001〜0009`。招待、通報、モデレーション決定。
 - **R2 `REMEET_REPORTS_BUCKET`**（api）: 通報の証跡と outbox。
 - 基盤の D1 `tomokichi-admin` / R2 `tomokichi-admin-files` は基盤の Core が持つ。設定は `deploy/inquiry-platform/api.jsonc`。
-- ローカル: `wrangler dev` の Miniflare。テストは `cloudflare:test` の D1 に実 migration。
+- ローカル: `cf dev`（api）/ `cf-wrangler dev`（ビルド済みサイト）の Miniflare。テストは `cloudflare:test` の D1 に実 migration。
 
 ## 7. External services
 

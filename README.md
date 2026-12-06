@@ -100,16 +100,14 @@ has something to ask. Turn both on together: a site key without a secret means
 a widget that verifies nothing, and a secret without a site key rejects every
 real sender.
 
-The widget can be created from the CLI. `wrangler` is a dependency of each app
-rather than the workspace root, so `pnpm -w cf` is the way to reach it — it runs
-wrangler against the API Worker, which is where every secret here lives:
+The widget can be created from the Cloudflare CLI (`cf`, see below):
 
 ```bash
-pnpm -w cf turnstile widget create "tmkch.io support" --domain tmkch.io --mode managed
+pnpm -w cf turnstile widgets create --name "tmkch.io support" --domains tmkch.io --widget-mode managed
 ```
 
-Run `wrangler login` first: an older token predates the Turnstile scope, and
-`pnpm -w cf whoami` names any scope that is missing.
+Run `pnpm -w cf auth login` first: an older login predates the Turnstile scope,
+and `pnpm -w cf auth scopes turnstile` shows what the current one grants.
 
 The apps carry a shared key instead, sent as `X-Support-Client`, because they
 have no browser to challenge. Without it Turnstile would be decorative —
@@ -117,26 +115,27 @@ anything could claim `source: "remeet-ios"` and skip the token. Set it in the
 apps first, then here:
 
 ```bash
-openssl rand -hex 24 | pnpm -w cf secret put SUPPORT_CLIENT_KEY
+# prompts for the value; use the same key the apps were built with
+pnpm -w cf workers secrets update SUPPORT_CLIENT_KEY --worker tomokichi-api --type secret_text
 ```
 
 ## Cloudflare CLI
 
-`wrangler` is installed per app, not at the workspace root, so a bare
-`wrangler` — or `pnpm exec wrangler` from the root — finds nothing. Use:
+Every Cloudflare command goes through `cf` (Cloudflare's CLI). It is a
+devDependency of the workspace root and of each Worker app, so `pnpm -w cf`
+works from anywhere:
 
 ```bash
-pnpm -w cf whoami
+pnpm -w cf auth whoami
+pnpm -w cf workers versions list --worker tomokichi-main
 ```
 
-`-w` reaches the root script, so this works from any app directory as well as
-from the root. It runs against `apps/api`, which is the right target for every
-secret in this setup and harmless for account-level commands like `turnstile`
-and `whoami`. To drive a different Worker, filter it directly:
-
-```bash
-pnpm --filter @tomokichi/main exec wrangler versions list
-```
+Commands that build or deploy read the `cloudflare.config.ts` of the directory
+they run in, so run them through the app: `pnpm --filter @tomokichi/main run
+deploy`. cf cannot build Astro or Vite apps itself yet, so their `deploy` script
+bundles with `cf-wrangler build` (wrangler's build adapter for cf) and uploads
+with `cf deploy --prebuilt`; `wrangler.config.ts` next to each config holds
+those build settings. wrangler stays installed only for that delegated build.
 
 ## Documentation
 
@@ -191,12 +190,12 @@ pnpm check:seo
 
 ## Cloudflare deployment
 
-各アプリは専用のWrangler設定を持つCloudflare Workers Static Assetsとして個別にデプロイできます。
+各アプリは専用の `cloudflare.config.ts`（cf CLI）を持つCloudflare Workers Static Assetsとして個別にデプロイできます。
 
-- `apps/main/wrangler.jsonc` → `tomokichi-main`
-- `apps/remeet/wrangler.jsonc` → `tomokichi-remeet`
-- `apps/tripory/wrangler.jsonc` → `tomokichi-tripory`
-- `apps/api/wrangler.jsonc` → `tomokichi-api`
+- `apps/main/cloudflare.config.ts` → `tomokichi-main`
+- `apps/remeet/cloudflare.config.ts` → `tomokichi-remeet`
+- `apps/tripory/cloudflare.config.ts` → `tomokichi-tripory`
+- `apps/api/cloudflare.config.ts` → `tomokichi-api`
 
 GitHub ActionsのRepository secretsに `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` を設定し、Repository variable `CLOUDFLARE_DEPLOY_ENABLED=true` を設定してください。Cloudflareの設定前はデプロイjobが自動的にskipされるため、CIを赤くしません。
 

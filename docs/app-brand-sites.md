@@ -164,14 +164,12 @@ engine or an assistant nothing.
 
 Brand sites hosted by the shared `asset-cache-worker` can opt into Universal
 Links without adding an app-specific Worker. Add these values to the site's
-`wrangler.jsonc`:
+`cloudflare.config.ts` (`worker.env`):
 
-```jsonc
-"vars": {
-  "APPLE_APP_ID": "<Apple Team ID>.<bundle identifier>",
-  "APP_STORE_URL": "https://apps.apple.com/app/id<store id>",
-  "UNIVERSAL_LINK_PATHS": "[\"/open\"]"
-}
+```ts
+APPLE_APP_ID: bindings.text("<Apple Team ID>.<bundle identifier>"),
+APP_STORE_URL: bindings.text("https://apps.apple.com/app/id<store id>"),
+UNIVERSAL_LINK_PATHS: bindings.text('["/open"]'),
 ```
 
 The Worker then serves `/.well-known/apple-app-site-association` directly as

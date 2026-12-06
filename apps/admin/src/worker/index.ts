@@ -11,7 +11,7 @@
  * Cloudflare Access sits in front of the hostname; the bundle carries no data
  * and every byte of data comes through the gateway's gate.
  */
-type Env = Pick<CloudflareBindings, "ASSETS" | "GATEWAY">;
+type Env = Pick<Cloudflare.Env, "ASSETS" | "GATEWAY">;
 
 const CSP = [
   "default-src 'self'",

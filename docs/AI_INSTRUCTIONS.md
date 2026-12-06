@@ -19,7 +19,7 @@ tmkch.io 配下のブランドサイト群と公開 API（`tomokichi-api`）を 
 - `apps/api` の `INQUIRY` binding は基盤の `Intake` entrypoint にだけ向ける。`AdminCore` に bind しない。サポートフォームにアプリを足したら `props.projects` にも足す（`inquiry-binding.test.ts`）。
 - 通報の削除・解除は署名経路（基盤 → `RemeetModeration` prepare → Mac → complete）だけ。
 - migration は `apps/api/migrations/000N_*.sql` を追記のみ。
-- 秘密は `wrangler secret`。`.dev.vars` は gitignore。
+- 秘密は `cf workers secrets update`。`.dev.vars` は gitignore。
 - ブランドサイトは `AppSiteShell.astro` / `AppHeroChrome.astro` を使う。別のシェルを作らない（`AGENTS.md`）。
 
 ## Naming / Directory
@@ -37,11 +37,11 @@ tmkch.io 配下のブランドサイト群と公開 API（`tomokichi-api`）を 
 ## Security
 
 - ログに本文・件名・メールアドレス・IP を出さない。基盤のエラーはコードだけ。
-- 公開 API の新経路には Rate Limiting binding を付ける（`apps/api/wrangler.jsonc`）。
+- 公開 API の新経路には Rate Limiting binding を付ける（`apps/api/cloudflare.config.ts`）。
 
 ## Do not
 
-- ルートで `wrangler` を実行しようとしない（`pnpm -w cf …`）。
+- Cloudflare の操作は `cf`（`pnpm -w cf …`）。`wrangler` を直接実行しない（例外: cf に無い `d1 export`）。
 - `pnpm ci` は pnpm 11 の組込み clean-install で、`package.json` の `ci` スクリプトを **隠す**。全検査は `pnpm run ci`。
 - `SUPPORT_CLIENT_KEY` / `REMEET_INVITE_CLIENT_KEY` をアプリより先に強制しない。
 - `tomokichi-admin-*` / `tomokichi-mail-ingress` をこの Repository からデプロイしない（inquiry-platform の担当）。

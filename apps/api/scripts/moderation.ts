@@ -208,7 +208,9 @@ function keygen(): void {
   console.log(`  REMEET_MODERATION_KEYS: "${keyID}:${rawBytes.toString("base64")}"`);
   console.log("");
   console.log("And set on the Worker:");
-  console.log(`  wrangler secret put REMEET_MODERATION_KEY_ID   # ${keyID}`);
+  console.log(
+    `  pnpm -w cf workers secrets update REMEET_MODERATION_KEY_ID --worker tomokichi-api --type secret_text   # ${keyID}`,
+  );
 }
 
 // MARK: API

@@ -11,8 +11,8 @@
 | mise | 推奨 | `mise install`。タスク: `mise run dev`（全アプリ + API）、`mise run create-app-site` |
 | Turborepo | devDependency | `pnpm dev/build/check/test` は `turbo run` |
 | Biome | devDependency | `pnpm fix` / `pnpm lint` / `pnpm format`（Prettier は使わない） |
-| wrangler | **各アプリの devDependency**。ルートには無い | `pnpm -w cf …`（api を対象に実行）か `pnpm --filter <app> exec wrangler …` |
-| Cloudflare アカウント | deploy する人だけ | `wrangler login`（Turnstile scope が要る。`pnpm -w cf whoami` で確認） |
+| cf（Cloudflare CLI） | ルートと各 Worker アプリの devDependency | `pnpm -w cf …`。設定は各アプリの `cloudflare.config.ts`。wrangler は cf が委譲するビルド用に各アプリに残る（直接は叩かない） |
+| Cloudflare アカウント | deploy する人だけ | `pnpm -w cf auth login`（Turnstile scope が要る。`pnpm -w cf auth whoami` で確認） |
 
 ## Setup
 
@@ -23,15 +23,15 @@ pnpm install
 pnpm run ci        # biome ci + check + test + build + check:links + check:seo（ローカル = CI の内容）
 ```
 
-問い合わせ・通報を受け付ける経路（`apps/api` → 基盤）をローカルで試すときは、`INQUIRY` binding の先として inquiry-platform の `apps/api` を `wrangler dev` で起動する（同 Repository の README）。この Repository のテストは binding を stub で置き換えるので、基盤を起動しなくても通る。
+問い合わせ・通報を受け付ける経路（`apps/api` → 基盤）をローカルで試すときは、`INQUIRY` binding の先として inquiry-platform の `apps/api` を dev server で起動する（同 Repository の README）。この Repository のテストは binding を stub で置き換えるので、基盤を起動しなくても通る。
 
 ## Environment
 
 | 場所 | 変数 | 種類 |
 |---|---|---|
-| `apps/api/wrangler.jsonc` | `MAIN_SITE_ORIGIN`, `MAIN_SITE_WORKERS_ORIGIN`, `SUPPORT_*_EMAIL`, cron `17 3 * * *`（招待掃除 + manifest 期限警告）と `*/5 * * * *`（通報 outbox） | vars |
-| `apps/api` secrets | `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `SUPPORT_CLIENT_KEY`, `REMEET_INVITE_CLIENT_KEY`, … | `pnpm -w cf secret put <NAME>` |
-| `apps/api/wrangler.jsonc` `services` | `INQUIRY`（基盤の `Intake`、`props` で Project を限定） | Service Binding |
+| `apps/api/cloudflare.config.ts` | `MAIN_SITE_ORIGIN`, `MAIN_SITE_WORKERS_ORIGIN`, `SUPPORT_*_EMAIL`, cron `17 3 * * *`（招待掃除 + manifest 期限警告）と `*/5 * * * *`（通報 outbox） | vars |
+| `apps/api` secrets | `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `SUPPORT_CLIENT_KEY`, `REMEET_INVITE_CLIENT_KEY`, … | `pnpm -w cf workers secrets update <NAME> --worker tomokichi-api --type secret_text` |
+| `apps/api/cloudflare.config.ts` `INQUIRY` | `INQUIRY`（基盤の `Intake`、`props` で Project を限定） | Service Binding |
 | GitHub | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`（secrets）、`CLOUDFLARE_DEPLOY_ENABLED`, `PUBLIC_TURNSTILE_SITE_KEY`（variables） | Actions |
 
 ブランドサイトは環境変数を持たない（`PUBLIC_TURNSTILE_SITE_KEY` のみビルド時）。
@@ -50,7 +50,7 @@ pnpm --filter @tomokichi/api dev          # :8787
 
 ```bash
 pnpm build                                # turbo（依存順）
-pnpm build:review                         # apps/review（yohaku の wrangler で deploy する特殊経路）
+pnpm build:review                         # apps/review（package を持たず、ルートの cf で deploy する特殊経路）
 ```
 
 ## Debug
@@ -66,19 +66,19 @@ pnpm build:review                         # apps/review（yohaku の wrangler �
 
 ```bash
 pnpm run ci                  # 全部
-pnpm check                   # 型 + wrangler types
+pnpm check                   # 型 + cf workers types
 pnpm test                    # vitest（api は cloudflare:test の D1）
 pnpm fix                     # biome --write
 pnpm check:links / check:seo
 pnpm create:app-site         # 新ブランドサイトの雛形
-pnpm -w cf whoami            # wrangler（api を対象）
+pnpm -w cf auth whoami       # Cloudflare CLI
 ```
 
 ## Troubleshooting
 
 | 症状 | 対処 |
 |---|---|
-| `wrangler: command not found` | ルートに無い。`pnpm -w cf …` か `pnpm --filter <app> exec wrangler …` |
+| `cf: command not found` | グローバルには無い。`pnpm -w cf …` か `pnpm --filter <app> exec cf …` |
 | 通報・問い合わせが運営 UI / API client に出ない | api の `INQUIRY` binding / outbox（5 分 cron）。`admin_bridge.failed` / `*_rejected` の `code` を検索（`FORBIDDEN` なら binding の `props.projects` に漏れ） |
 | 基盤 API の不具合 | inquiry-platform 側（同 Repository `docs/operations/`） |
 | 運営 UI / BFF の不具合 | Studio の画面は `apps/admin`、他 Project の画面はその Project |
