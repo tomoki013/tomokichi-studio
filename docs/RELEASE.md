@@ -18,7 +18,7 @@
 
 ```bash
 pnpm run ci                      # biome + check + test + build + links + seo
-pnpm --filter @tomokichi/api build         # wrangler deploy --dry-run（bindings を確認）
+pnpm --filter @tomokichi/api build         # cf deploy --dry-run（bindings を確認）
 ```
 
 ## Test（出す前）
@@ -43,7 +43,7 @@ push main → CI（変更アプリだけ）→ 成功 → Deploy (workflow_run)
 
 ```
 1. 本番 D1 を export（private）し、現行 Worker の version id を控える
-2. api の migration → pnpm --filter @tomokichi/api exec wrangler d1 migrations apply <db> --remote
+2. api の migration → pnpm --filter @tomokichi/api exec cf d1 migrations apply <database id> --dir migrations
 3. api を deploy
 4. 件数・外部キーを本番で比較、未認証エンドポイントの挙動を確認
 5. アプリ側（Remeet）の対応版を配布
@@ -56,7 +56,7 @@ push main → CI（変更アプリだけ）→ 成功 → Deploy (workflow_run)
 
 | 対象 | 方法 |
 |---|---|
-| Worker | `pnpm --filter <app> exec wrangler rollback`（前の version）または前のコミットで `Deploy → Run workflow` |
+| Worker | `pnpm -w cf workers versions list --worker <name>` で前の version を確認し `pnpm -w cf workers deployments create --worker <name> --strategy percentage --versions '[{"version_id":"<id>","percentage":100}]'`、または前のコミットで `Deploy → Run workflow` |
 | D1（追加のみの migration） | 戻さない。新しい表・列は放置しても旧コードは動く |
 | D1（データ） | Time Travel（30 日）。ただし **新しいデータが入った後に古い export を戻すとそれを失う**（forward fix を優先） |
 | モデレーション manifest | 新しい revision を署名して公開（古い revision は api が拒否） |

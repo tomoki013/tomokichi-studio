@@ -18,7 +18,7 @@
 ## Secret handling
 
 - リポジトリに秘密は無い。`.dev.vars` は gitignore（`.dev.vars.example` のみ）。
-- Worker secrets は `wrangler secret put`。一覧は [DEVELOPMENT.md](DEVELOPMENT.md) Environment。
+- Worker secrets は `cf workers secrets update`。一覧は [DEVELOPMENT.md](DEVELOPMENT.md) Environment。
 - **モデレーションの秘密鍵は Mac の Keychain だけ**（service `remeet-moderation` / `-dev`）。公開鍵は Remeet の `project.yml`。Worker・CI・D1 のどこにも無い。ローテーションは Remeet 側で新旧 2 鍵を積んだビルドを出してから。
 - `SUPPORT_CLIENT_KEY` / `REMEET_INVITE_CLIENT_KEY` はアプリのバイナリに入る「フィルタ」。**アプリを先に更新してから API に設定**（README Support form）。
 

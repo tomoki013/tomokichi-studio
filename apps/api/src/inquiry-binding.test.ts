@@ -1,26 +1,18 @@
 import { describe, expect, it } from "vitest";
-import wranglerSource from "../wrangler.jsonc?raw";
+import config from "../cloudflare.config";
 import { supportApps } from "./support/types";
 
-/** `wrangler.jsonc` without its comments. No trailing commas are used there. */
-function wranglerConfig(): {
-  services: { binding: string; entrypoint?: string; props?: Record<string, unknown> }[];
-} {
-  const withoutComments = wranglerSource.replace(
-    /("(?:[^"\\]|\\.)*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,
-    (_, s) => s ?? "",
-  );
-  return JSON.parse(withoutComments);
-}
+type WorkerBinding = { type: string; exportName?: string; props?: Record<string, unknown> };
+const services = Object.values(config.worker.env as Record<string, WorkerBinding>).filter(
+  (binding) => binding.type === "worker",
+);
 
 describe("INQUIRY binding", () => {
-  const binding = wranglerConfig().services.find((service) => service.binding === "INQUIRY");
+  const binding = config.worker.env.INQUIRY as WorkerBinding;
 
   it("reaches the platform's intake door, never the whole of it", () => {
-    expect(binding?.entrypoint).toBe("Intake");
-    expect(wranglerConfig().services.some((service) => service.entrypoint === "AdminCore")).toBe(
-      false,
-    );
+    expect(binding?.exportName).toBe("Intake");
+    expect(services.some((service) => service.exportName === "AdminCore")).toBe(false);
   });
 
   it("is granted every app the support form offers, and Remeet for reports", () => {

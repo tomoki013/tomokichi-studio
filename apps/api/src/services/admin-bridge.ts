@@ -9,7 +9,7 @@ import { createInquiryClient, type IntakeBinding } from "@inquiry-platform/sdk";
  *
  * `INQUIRY` is bound to the platform's `Intake` entrypoint, which can submit
  * contacts, reports and evidence and nothing else. Which projects this Worker
- * may submit for is fixed in the binding's `props` (`wrangler.jsonc`).
+ * may submit for is fixed in the binding's `props` (`cloudflare.config.ts`).
  */
 export interface AdminBridgeBindings {
   INQUIRY?: IntakeBinding;

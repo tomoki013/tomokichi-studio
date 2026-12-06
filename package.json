@@ -11,7 +11,7 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "build:review": "node apps/review/scripts/build.mjs",
-    "cf": "pnpm --filter @tomokichi/api exec wrangler",
+    "cf": "cf",
     "check": "turbo run check",
     "check:links": "node scripts/check-static-links.mjs",
     "check:seo": "node scripts/check-seo.mjs",
@@ -22,7 +22,7 @@
     "deploy:colorvia": "pnpm --filter @tomokichi/colorvia run deploy",
     "deploy:main": "pnpm --filter @tomokichi/main run deploy",
     "deploy:remeet": "pnpm --filter @tomokichi/remeet run deploy",
-    "deploy:review": "pnpm build:review && pnpm --filter @tomokichi/yohaku exec wrangler deploy --config ../../apps/review/wrangler.jsonc",
+    "deploy:review": "pnpm build:review && cd apps/review && cf-wrangler build && cf deploy --prebuilt",
     "deploy:tripory": "pnpm --filter @tomokichi/tripory run deploy",
     "deploy:yohaku": "pnpm --filter @tomokichi/yohaku run deploy",
     "fix": "biome check --write .",
@@ -33,7 +33,9 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.14",
+    "cf": "1.0.0-rc.7",
     "turbo": "^2.11.4",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.171.0"
   }
 }

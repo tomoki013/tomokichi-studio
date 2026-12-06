@@ -17,7 +17,7 @@
 | API 疎通 | `curl https://api.tmkch.io/api/v1/health` → `{"ok":true}` | 障害時 |
 | manifest 期限 | 30 日前から日次メール（api の cron `17 3 * * *`） | 届いたら |
 | 通報 outbox の滞留 | api cron `*/5 * * * *` が再送。滞留は Logs の `admin_bridge.failed` | 週次 |
-| Deploy | GitHub Actions Deploy の履歴、`wrangler versions list` | リリース時 |
+| Deploy | GitHub Actions Deploy の履歴、`pnpm -w cf workers versions list --worker <name>` | リリース時 |
 
 ## Logging
 
@@ -27,7 +27,7 @@
 ## Backup
 
 - **Core D1**（問い合わせ・通報）: inquiry-platform 側。
-- **api D1**: 同様に `wrangler d1 export`（招待・通報・モデレーション決定）。
+- **api D1**: 同様に `pnpm --filter @tomokichi/api exec wrangler d1 export remeet-invites --remote --output <private path>`（cf に export が無いため唯一 wrangler を直接使う。招待・通報・モデレーション決定）。
 - **R2**: 証跡は `expired_at` で消える設計。バックアップしない。
 - **署名鍵**: Mac の Keychain。失っても新鍵でローテーション可能（Remeet 側で 2 鍵ビルド）。
 - **Cloudflare 設定**（Rate Limiting、Turnstile widget）: ダッシュボードのみ。README の Support form 節で再現できる。Access・Email Routing は inquiry-platform `apps/api/README.md`。

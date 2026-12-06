@@ -15,7 +15,7 @@ export default defineConfig({
     },
   },
   build: {
-    // What `wrangler deploy` uploads as static assets.
+    // What `cf deploy` uploads as static assets (via wrangler.config.ts).
     outDir: "dist",
     emptyOutDir: true,
   },

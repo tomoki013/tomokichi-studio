@@ -50,7 +50,8 @@ followed by `pnpm deploy`. It is left empty until then on purpose: that URL
 button to nothing.
 
 ```bash
-openssl rand -hex 24 | pnpm exec wrangler secret put INVITE_CLIENT_KEY   # must match the API's
+# must match the API's REMEET_INVITE_CLIENT_KEY; prompts for the value
+pnpm exec cf workers secrets update INVITE_CLIENT_KEY --worker tomokichi-remeet --type secret_text
 ```
 
 ### The preview picture

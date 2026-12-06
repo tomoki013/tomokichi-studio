@@ -4,7 +4,7 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "types": ["./worker-configuration.d.ts", "vite/client"],
+    "types": ["./.cloudflare/types/index.d.ts", "vite/client"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noEmit": true,
@@ -16,5 +16,5 @@
       "@inquiry-platform/sdk": ["./node_modules/@inquiry-platform/sdk/src/index.ts"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "worker-configuration.d.ts", "vite.config.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", ".cloudflare/types/index.d.ts", "vite.config.ts"]
 }

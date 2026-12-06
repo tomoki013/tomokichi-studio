@@ -7,7 +7,7 @@
  * booting wasm, and what lets `scripts/preview-og.mjs` render the variants to
  * look at.
  */
-// Data modules, declared in wrangler.jsonc. Committed by
+// Data modules, declared in wrangler.config.ts. Committed by
 // `scripts/build-og-fonts.mjs`; see it for why the Japanese face is a subset.
 // Each `@ts-expect-error` sits directly above the import it covers, so import
 // sorting cannot separate them.
