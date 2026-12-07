@@ -3,7 +3,7 @@
 運用者向け通知のハブ。問い合わせ基盤（Core）は `NOTIFICATION_HUB` バインディング（`tomokichi-notification#EventPublisher`、publisher `support-core`）でイベントを渡すだけで、配信・再試行・Telegram/Discord の Bot は通知基盤が持つ。専用 D1 `tomokichi-notification` を使う。
 
 - Telegram: 全体の運用者向け（`/v1/telegram/webhook`）
-- Discord: Zakkary サーバー。問い合わせ通知（配信先 `discord-zakkary` → `#問い合わせ通知`）、分析レポート（zakkary-analytics が `DiscordMessages` で `#分析レポート` へ）、`/analytics`・`/ops`（zakkary-analytics へ中継）。設定は `discord.json`
+- Discord: Zakkary サーバー。問い合わせ通知と既存チケットへの返信（配信先 `discord-zakkary` → `#問い合わせ通知`。返信は inquiry-platform v0.23.0 から）、分析レポート（zakkary-analytics が `DiscordMessages` で `#分析レポート` へ）、`/analytics`・`/ops`（zakkary-analytics へ中継）。設定は `discord.json`
 
 ```bash
 node deploy/notification/run.mjs check     # dry-run
