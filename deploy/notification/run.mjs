@@ -8,6 +8,7 @@
 //   node deploy/notification/run.mjs copy-from-core     one-off: hub rows from tomokichi-admin
 //   node deploy/notification/run.mjs settings           Zakkary's Discord destination and route
 //   node deploy/notification/run.mjs admin <command…>   the hub's own CLI (`pnpm admin --remote`)
+//   NAME=… node deploy/notification/run.mjs secret NAME  (use telegram-secrets.sh / discord-secret.sh)
 //
 // release.json pins the hub's commit. It is cloned into
 // .cache/tomokichi-notification/<commit> once and reused.
@@ -35,7 +36,7 @@ const env = {
   NOTIFICATION_D1_ID: "87c530c8-7de8-447d-9ea2-651b2d0ae1fa",
   NOTIFICATION_QUEUE: "tomokichi-notification-jobs",
   NOTIFICATION_DISCORD_CONFIG: join(here, "discord.json"),
-  NOTIFICATION_SERVICES: JSON.stringify({ ANALYTICS: "zakkary-analytics" }),
+  NOTIFICATION_SERVICES: JSON.stringify({ ANALYTICS: "zakkary-analytics#DiscordCommands" }),
 };
 
 function run(cwd, bin, args, options = {}) {
@@ -140,6 +141,34 @@ switch (command) {
       join(here, "settings/routing.zakkary-discord.json"),
     ]);
     break;
+  case "secret": {
+    // The value comes from the environment (see the *-secrets.sh scripts), never argv of the caller.
+    const [name] = rest;
+    if (
+      !["TELEGRAM_BOT_TOKEN", "TELEGRAM_WEBHOOK_SECRET", "DISCORD_BOT_TOKEN"].includes(name) ||
+      !env[name]
+    ) {
+      console.error("Usage: NAME=value node deploy/notification/run.mjs secret <NAME>");
+      process.exit(1);
+    }
+    cf(
+      [
+        "workers",
+        "secrets",
+        "update",
+        name,
+        "--worker",
+        env.NOTIFICATION_WORKER_NAME,
+        "--type",
+        "secret_text",
+        "--text",
+        env[name],
+      ],
+      { stdio: ["ignore", "ignore", "inherit"] },
+    );
+    console.log(`${name} set`);
+    break;
+  }
   case "admin":
     admin(rest);
     break;

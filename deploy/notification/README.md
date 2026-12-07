@@ -13,13 +13,17 @@ node deploy/notification/run.mjs admin status
 
 Secret（Worker `tomokichi-notification`）: `TELEGRAM_BOT_TOKEN`、`TELEGRAM_WEBHOOK_SECRET`、`DISCORD_BOT_TOKEN`。
 
-## 2026-12 の切り替え手順（Core 内蔵 → 単独、PRH の Bot → 通知基盤）
+## 2026-12 の切り替え手順（Core 内蔵 → 単独）
 
-1. D1 作成とマイグレーション（済）: `tomokichi-notification`（`87c530c8-…`）。
-2. Secret を登録する（値はプロンプトで入力）。Telegram の Webhook シークレットは新しく作り、手順 6 で登録し直す。Discord の Token は Developer Portal の Bot で再発行してよい（PRH は廃止するため）。
-3. Core の `notification_hub_*` を写す: `node deploy/notification/run.mjs copy-from-core`（何度実行しても重複しない）。
-4. Zakkary の Discord 配信先とルート: `node deploy/notification/run.mjs settings`。
-5. Core を `NOTIFICATION_HUB` 経由に切り替えてデプロイし、続けて通知基盤をデプロイする（Core が先。通知基盤が出るまでの発行は Core の配送ジョブが再試行する）。
-6. Telegram の Webhook を登録し直す: `TELEGRAM_BOT_TOKEN=… TELEGRAM_WEBHOOK_SECRET=… node deploy/notification/run.mjs admin telegram-setup https://tomokichi-notification.tomoki-ttttt.workers.dev`。
-7. 次の Cron（1 分以内）で Discord のコマンドと Interactions Endpoint が通知基盤へ移る。`admin status` と Discord の `/ops` で確認し、zakkary-analytics をデプロイする。
-8. PRH（`product-request-hub-api` / `-web`、D1 `product-request-hub`）を削除する。
+1. D1 作成・マイグレーション・Core からのコピー・Zakkary の配信先とルート（済）。
+2. `deploy/notification/telegram-secrets.sh`: Telegram の Token を聞いて、Webhook シークレットを作り、両方を Worker に入れて Webhook を登録し直す。
+3. Core を `NOTIFICATION_HUB` 経由に切り替えてデプロイし、続けて通知基盤をデプロイする。
+
+## Discord Bot（新規作成、別手順）
+
+PRH の Bot は引き継がない。新しいアプリを作る。
+
+1. Developer Portal で New Application → Bot → Reset Token。
+2. OAuth2 → URL Generator で `bot` と `applications.commands`、権限は View Channels・Send Messages・Change Nickname。その URL で Zakkary サーバーに招待し、`#問い合わせ通知`・`#分析レポート` に Bot の閲覧・送信を許可する。
+3. `deploy/notification/discord-secret.sh` で Token を入れる。1 分以内に通知基盤がコマンドと Interactions Endpoint を登録する。zakkary-analytics は通知基盤の検証を信頼して `DiscordCommands` で受けるので、Discord の鍵は要らない。
+4. zakkary-analytics をデプロイし、PRH を削除する。
