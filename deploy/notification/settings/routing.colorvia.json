@@ -1,0 +1,7 @@
+{
+  "label": "Colorvia",
+  "service": "colorvia",
+  "event": "*",
+  "destination": "diary-telegram",
+  "enabled": true
+}

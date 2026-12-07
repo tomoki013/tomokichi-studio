@@ -1,0 +1,7 @@
+{
+  "label": "Remeet",
+  "service": "remeet",
+  "event": "*",
+  "destination": "diary-telegram",
+  "enabled": true
+}

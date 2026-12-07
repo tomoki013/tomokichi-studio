@@ -128,6 +128,12 @@ switch (command) {
     copyFromCore();
     break;
   case "settings":
+    // Studio apps other than tmkch-io: inquiries to Telegram (added 2026-12-07;
+    // tmkch-io, tomokichi-diary and zakkary were copied from Core).
+    for (const service of ["remeet", "colorvia", "yohaku"]) {
+      admin(["config-put", "services", service, join(here, `settings/services.${service}.json`)]);
+      admin(["config-put", "routing", service, join(here, `settings/routing.${service}.json`)]);
+    }
     admin([
       "config-put",
       "providers",
