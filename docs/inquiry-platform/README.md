@@ -105,7 +105,7 @@ Studio・Remeet・Colorvia・Yohaku の問い合わせは、受付アドレス `
 | `deploy/inquiry-platform/seed.ts`, `seed/` | アプリ・定型文・署名、`studio` service と既定値 |
 | `deploy/inquiry-platform/run.mjs` | 指定 tag を `.cache/inquiry-platform/<tag>` に取得し、基盤の `scripts/deploy.mjs` を実行 |
 
-Secret（`HASH_PEPPER`、`MAIL_API_KEY`、`MAIL_API_KEY_ZAKKARY`、`MAIL_API_KEY_TOMOKICHI_DIARY`、`NOTIFICATION_EMAIL`、`VAPID_PRIVATE_KEY`、`SUPPORT_FORWARD_EMAIL`）は各 Worker に設定し、Repository には置かない。
+Secret（`HASH_PEPPER`、`MAIL_API_KEY`、`MAIL_API_KEY_ZAKKARY`、`MAIL_API_KEY_TOMOKICHI_DIARY`、`NOTIFICATION_EMAIL`、`SUPPORT_FORWARD_EMAIL`）は各 Worker に設定し、Repository には置かない。
 
 Diary の管理画面返信は `contact@tomokichidiary.com` から送り、Web のお問い合わせ通知は Diary API から `noreply@tomokichidiary.com` で送る。どちらも Resend のドメイン送信キーを使い、Core と Diary API の各 Worker に `MAIL_API_KEY_TOMOKICHI_DIARY` を Secret として設定する。`contact@` 宛ての受信メールは Cloudflare Email Routing から `tomokichi-mail-ingress` へ渡し、このファイルの `APP_MAIL_ROUTES` が Diary の Project に割り当てる。`noreply@` は送信専用。通常のフォーム通知はチケット番号と管理画面リンクだけで、基盤に登録できなかった場合だけお問い合わせ本文を固定受信箱へ送る。
 

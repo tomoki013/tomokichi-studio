@@ -43,7 +43,6 @@ export default {
       notificationEmail: "tomokichidiary@gmail.com",
       // The blog mails every contact to that inbox itself (and files a copy
       // here), so the platform's "new ticket" mail would be a second one.
-      // Push still goes. inquiry-platform v0.3.3+.
       notifyByEmail: false,
       // A customer receipt starts the email conversation; the project route
       // quotes its body and copies the private operator recipient.
