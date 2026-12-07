@@ -4,6 +4,12 @@
 
 お問い合わせ・通報・運営 API（`admin.tmkch.io`）は、公開 OSS の [tomoki013/inquiry-platform](https://github.com/tomoki013/inquiry-platform) を Tomokichi の設定でデプロイしたものです。基盤は API とセキュリティの共通部分だけを提供し、Studio の管理画面 UI はこの Repository の `apps/admin` にあります。基盤には Tomokichi 固有の値は無く、それらはすべてこの Repository に置いています（ADR-023）。
 
+## v0.20.2: Discord の投稿先が無い間の通知を残す（2026-12-07）
+
+- v0.20.1 に inquiry-platform #50 だけを足した版（`release/v0.20.x` ブランチ）。Project の Discord Bot が `waiting_for_channel` を返したとき、通知を完了扱いで捨てず `DISCORD_CHANNEL_UNAVAILABLE` で再試行し、使い切ったら配送処理画面に残す。
+- v0.21.x は cf CLI 用の `*.config.ts` への設定移行と外部メール（migration 0026〜0030）を含むため、今回は上げていない。
+- migration・SDK・設定の変更は無い。デプロイは `deploy api` のみ。ロールバックは `release.json` を `v0.20.1` に戻して `deploy api`。
+
 ## v0.19.0: 返信の差出人と署名を Project のアドレスから選ぶ
 
 - `OperatorReply.from` / `signature` で、Project が許可したアドレスから、そのアドレスの署名で返信できる。許可は `api.jsonc` の Project の route の `senderAddresses`（完全一致）か `senderDomains`（ドメイン）。並べていない Project は何も変わらない。
