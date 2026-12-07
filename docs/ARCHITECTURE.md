@@ -8,7 +8,7 @@ Tomokichi Studio は「小さなアプリの集まり」を 1 つの monorepo �
 
 | 種類 | Worker | 何であるか |
 |---|---|---|
-| **ブランドサイト**（Astro 静的） | `tomokichi-main`（tmkch.io）、`tomokichi-remeet`、`tomokichi-tripory`、`tomokichi-colorvia`、`tomokichi-yohaku`、`tomokichi-quiet-solitaire`、`review` | 各アプリの LP・法務文書・FAQ・更新情報。`packages/app-site` の共通シェル |
+| **ブランドサイト**（Astro 静的） | `tomokichi-main`（tmkch.io）、`tomokichi-remeet`、`tomokichi-tripory`、`tomokichi-colorvia`、`tomokichi-yohaku`、`tomokichi-quiet-solitaire`、`tomokichi-pictole`、`review` | 各アプリの LP・法務文書・FAQ・更新情報。`packages/app-site` の共通シェル |
 | **公開 API**（Hono） | `tomokichi-api`（api.tmkch.io） | お問い合わせ・通報の受付口、Remeet の招待・モデレーション manifest |
 
 お問い合わせ・通報・返信・通知・運営 API（`admin.tmkch.io`）は **問い合わせ基盤 [tomoki013/inquiry-platform](https://github.com/tomoki013/inquiry-platform)**（public OSS）にあり、Worker `tomokichi-admin-core` / `tomokichi-admin-web` / `tomokichi-mail-ingress` もそこからデプロイする（ADR-022 / ADR-023）。管理画面 UI は基盤に含めず、この Repository の `apps/admin`（Worker `tomokichi-admin`）が `admin.tmkch.io` で配信し、`/api/*` を Service Binding で Gateway に渡す。Tomokichi Studio は基盤を使う Project の 1 つ。

@@ -10,6 +10,7 @@ Tomokichiの小さなアプリをまとめたpnpm + Turborepo monorepoです。
 - Colorvia: `https://colorvia.tmkch.io`
 - Yohaku: `https://yohaku.tmkch.io`
 - Quiet Solitaire: `https://solitaire.tmkch.io`
+- Pictole: `https://pictole.tmkch.io`
 - Support API v1: `https://api.tmkch.io/api/v1/support`
 - Remeet Invite API v1: `https://api.tmkch.io/remeet/v1/invites`
 
@@ -204,7 +205,7 @@ GitHub ActionsのRepository secretsに `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_AC
 ```
 CI (成功)
  └─ 変更アプリ判定
-      └─ main / remeet / tripory / colorvia / yohaku / quiet-solitaire / api
+      └─ main / remeet / tripory / colorvia / yohaku / quiet-solitaire / pictole / api
 ```
 
 問い合わせ・通報基盤の 3 Worker はこの workflow に含まれません。手元から `pnpm deploy:inquiry` でデプロイします（[docs/inquiry-platform/README.md](docs/inquiry-platform/README.md)）。

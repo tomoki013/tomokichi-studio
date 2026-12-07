@@ -32,7 +32,7 @@ pnpm --filter @tomokichi/api build         # cf deploy --dry-run（bindings を�
 
 ```
 push main → CI（変更アプリだけ）→ 成功 → Deploy (workflow_run)
-   affected-apps.json を読み → main/remeet/tripory/colorvia/yohaku/quiet-solitaire/api を並列
+   affected-apps.json を読み → main/remeet/tripory/colorvia/yohaku/quiet-solitaire/pictole/api を並列
 ```
 
 - 手動: Actions → Deploy → Run workflow → `apps: all` か `main,api`。

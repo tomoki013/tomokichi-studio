@@ -51,7 +51,7 @@ jobs:
           RUN_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          all='["main","remeet","tripory","colorvia","yohaku","quiet-solitaire","api"]'
+          all='["main","remeet","tripory","colorvia","yohaku","quiet-solitaire","pictole","api"]'
           if [ "$EVENT" = "workflow_run" ]; then
             apps=$(cat affected-apps.json)
             sha="$RUN_SHA"
@@ -123,6 +123,16 @@ jobs:
     with:
       app: quiet-solitaire
       build-filter: "@tomokichi/quiet-solitaire"
+      ref: ${{ needs.affected.outputs.sha }}
+    secrets: inherit
+
+  pictole:
+    needs: affected
+    if: vars.CLOUDFLARE_DEPLOY_ENABLED == 'true' && contains(fromJSON(needs.affected.outputs.apps), 'pictole')
+    uses: ./.github/workflows/deploy-worker.yml
+    with:
+      app: pictole
+      build-filter: "@tomokichi/pictole"
       ref: ${{ needs.affected.outputs.sha }}
     secrets: inherit
 

@@ -1,0 +1,13 @@
+---
+import ContentPage from "../components/ContentPage.astro";
+import { type Page, pages } from "../lib/content";
+import "../styles/global.css";
+
+export function getStaticPaths() {
+  return pages.map((page) => ({ params: { page } }));
+}
+
+const { page } = Astro.params as { page: Page };
+---
+
+<ContentPage lang="en" page={page} />

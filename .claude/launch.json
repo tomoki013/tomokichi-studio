@@ -38,6 +38,12 @@
       "port": 4328
     },
     {
+      "name": "pictole",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@tomokichi/pictole", "dev"],
+      "port": 4331
+    },
+    {
       "name": "doodle",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "@tomokichi/doodle", "dev"],

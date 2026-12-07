@@ -1,0 +1,93 @@
+---
+import AppUpdatesPage from "@tomokichi/app-site/AppUpdatesPage.astro";
+import { OPERATOR } from "@tomokichi/app-site/operator";
+import { supportUrl } from "@tomokichi/app-site/urls";
+import {
+  descriptions,
+  faqs as faqList,
+  legalDates,
+  type Page,
+  pick,
+  privacySections,
+  subtitles,
+  termsSections,
+  titles,
+} from "../lib/content";
+import AppShell from "./AppShell.astro";
+
+const { lang, page } = Astro.props as { lang: "ja" | "en"; page: Page };
+const ja = lang === "ja";
+const contactHref = supportUrl("pictole", lang);
+const title = pick(ja, titles[page]);
+const description = pick(ja, descriptions[page]);
+const subtitle = pick(ja, subtitles[page]);
+const legal = page === "privacy" ? privacySections(ja) : page === "terms" ? termsSections(ja) : [];
+const faqs = faqList(ja);
+---
+
+<AppShell lang={lang} title={title} page={page} description={description}>
+  <section class:list={["content-page", `content-${page}`]}>
+    <header class="content-hero">
+      <p class="eyebrow">{page.toUpperCase()}</p>
+      <h1>{title}</h1>
+      <p class="content-lead">{subtitle}</p>
+      {(page === "privacy" || page === "terms") && (
+        <div class="legal-dates">
+          <p>{ja ? `制定日：${legalDates.effective[0]}` : `Effective date: ${legalDates.effective[1]}`}</p>
+          <p>{ja ? `最終更新日：${legalDates.updated[0]}` : `Last updated: ${legalDates.updated[1]}`}</p>
+        </div>
+      )}
+    </header>
+
+    {page === "support" && (
+      <div class="support-page">
+        <section class="contact-card" data-reveal aria-labelledby="contact-title">
+          <h2 id="contact-title">{ja ? "お問い合わせ" : "Contact us"}</h2>
+          <p>
+            {ja
+              ? "不具合のご報告やご質問は、共通サポートフォームからお送りください（アプリは「Pictole」が選択された状態で開きます）。メールでも受け付けています。"
+              : "For bug reports and questions, please use the shared support form (it opens with Pictole selected). Email works too."}
+          </p>
+          <div class="contact-actions">
+            <a class="contact-primary" href={contactHref} target="_blank" rel="noopener noreferrer">
+              {ja ? "サポートフォームを開く" : "Open the support form"} <span aria-hidden="true">↗</span>
+            </a>
+            <a class="text-link" href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
+          </div>
+          <p class="contact-hint">
+            {ja
+              ? "不具合の場合は、お使いの端末（iPhone／iPad の機種）、iOSのバージョン、アプリのバージョン、起きたことと手順を添えていただけると、早く確認できます。"
+              : "For a bug, it helps to include your device model (iPhone or iPad), iOS version, app version, and what happened and how."}
+          </p>
+        </section>
+
+        <section class="faq" aria-labelledby="faq-title">
+          <h2 id="faq-title" data-reveal>{ja ? "よくある質問" : "Frequently asked questions"}</h2>
+          <div class="faq-list">
+            {faqs.map(([q, a], i) => (
+              <details open={i === 0} data-reveal>
+                <summary>{q}</summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </div>
+    )}
+
+    {page === "updates" && <AppUpdatesPage lang={lang} appName="Pictole" />}
+
+    {(page === "privacy" || page === "terms") && (
+      <article class="legal-copy">
+        {legal.map(([heading, body]) => (
+          <section data-reveal>
+            <h2>{heading}</h2>
+            {body.split("\n\n").map((para) => (
+              <p>{para.split("\n").map((line) => <>{line}<br /></>)}</p>
+            ))}
+          </section>
+        ))}
+      </article>
+    )}
+  </section>
+</AppShell>
