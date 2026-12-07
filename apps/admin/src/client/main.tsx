@@ -56,8 +56,7 @@ createRoot(document.getElementById("root") as HTMLElement).render(
   </StrictMode>,
 );
 
-// Installable and push-capable; asks for nothing. Permission is requested
-// only from the notification settings screen, by a button.
+// Installable; asks for nothing.
 window.addEventListener("load", () => void registerServiceWorker());
 
 function NotFound() {

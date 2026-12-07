@@ -86,7 +86,7 @@ apps/<brand> ──▶ packages/app-site
 | 運営 Mac の署名サービス | モデレーション manifest の Ed25519 署名 | Keychain。Worker には公開鍵のみ |
 | App Store Connect（MCP） | リリース同期・審査 | 別リポジトリ（Remeet） |
 
-Access・Email Routing・受付/返信/新着通知のメール・Web Push は基盤側（inquiry-platform `docs/security/overview.md`）。
+Access・Email Routing・受付/返信/新着通知のメールは基盤側、Telegram・Discord は通知基盤（tomokichi-notification）（inquiry-platform `docs/security/overview.md`）。
 
 ## 8. CI / Deploy
 

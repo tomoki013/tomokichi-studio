@@ -5,47 +5,17 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { NotificationSettings } from "./NotificationSettings";
 
-/*
- * The one rule about permission prompts: they happen when the person presses
- * the button, and not before. The fake `Notification` below records every
- * call to `requestPermission`; rendering the screen must leave it at zero.
- */
-
-let posted: Array<{ path: string; body: unknown }>;
-let requestPermission: ReturnType<typeof vi.fn>;
-let subscribe: ReturnType<typeof vi.fn>;
-
-const overview = {
-  pushPublicKey: "BPUBLIC",
-  emailConfigured: true,
-  settings: { inquiryPush: true, reportPush: true, emailEnabled: true },
-  devices: [{ id: "d1", deviceName: "iPhone", createdAt: "2026-09-21T00:00:00.000Z" }],
-};
+let sent: Array<{ path: string; body: unknown }>;
+let overview: { emailConfigured: boolean; settings: { emailEnabled: boolean } };
 
 beforeEach(() => {
-  posted = [];
-  requestPermission = vi.fn().mockResolvedValue("granted");
-  subscribe = vi.fn().mockResolvedValue({
-    endpoint: "https://push.example/new",
-    toJSON: () => ({ endpoint: "https://push.example/new", keys: { p256dh: "p", auth: "a" } }),
-  });
-  vi.stubGlobal("Notification", { permission: "default", requestPermission });
-  vi.stubGlobal("PushManager", function PushManager() {});
-  Object.defineProperty(navigator, "serviceWorker", {
-    configurable: true,
-    value: {
-      register: vi.fn().mockResolvedValue({
-        pushManager: { getSubscription: vi.fn().mockResolvedValue(null), subscribe },
-      }),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    },
-  });
+  sent = [];
+  overview = { emailConfigured: true, settings: { emailEnabled: true } };
   vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input), "https://admin.example.invalid");
     if (init?.method && init.method !== "GET") {
-      posted.push({ path: url.pathname, body: init.body ? JSON.parse(String(init.body)) : null });
-      return new Response(JSON.stringify({ ok: true, data: { id: "d2" } }));
+      sent.push({ path: url.pathname, body: init.body ? JSON.parse(String(init.body)) : null });
+      return new Response(JSON.stringify({ ok: true, data: { emailEnabled: false } }));
     }
     return new Response(JSON.stringify({ ok: true, data: overview }));
   });
@@ -64,46 +34,15 @@ function mount() {
   );
 }
 
-it("asks for permission only when the button is pressed, then registers this device", async () => {
+it("saves the mail setting", async () => {
   mount();
-  const button = await screen.findByRole("button", { name: "Push通知を有効にする" });
-  expect(requestPermission).not.toHaveBeenCalled();
-  expect(subscribe).not.toHaveBeenCalled();
-
-  await userEvent.setup().click(button);
-
-  await waitFor(() => expect(posted).toHaveLength(1));
-  expect(requestPermission).toHaveBeenCalledTimes(1);
-  expect(posted[0]?.path).toBe("/api/notifications/push/subscriptions");
-  expect(posted[0]?.body).toMatchObject({
-    endpoint: "https://push.example/new",
-    keys: { p256dh: "p", auth: "a" },
-  });
-  expect(await screen.findByRole("status")).toHaveTextContent("この端末を登録しました");
+  await userEvent.setup().click(await screen.findByRole("checkbox", { name: /メールで知らせる/ }));
+  await waitFor(() => expect(sent).toHaveLength(1));
+  expect(sent[0]).toEqual({ path: "/api/notifications/settings", body: { emailEnabled: false } });
 });
 
-it("shows the devices by name and never by endpoint, and saves a toggle", async () => {
+it("says when the environment has no mail recipient", async () => {
+  overview = { emailConfigured: false, settings: { emailEnabled: true } };
   mount();
-  expect(await screen.findByText("iPhone")).toBeInTheDocument();
-  expect(document.body.textContent).not.toContain("push.example");
-
-  await userEvent.setup().click(screen.getByRole("checkbox", { name: /通報通知/ }));
-  await waitFor(() => expect(posted).toHaveLength(1));
-  expect(posted[0]).toEqual({
-    path: "/api/notifications/settings",
-    body: { inquiryPush: true, reportPush: false, emailEnabled: true },
-  });
-  expect(requestPermission).not.toHaveBeenCalled();
-});
-
-it("explains rather than prompts when the environment has no push keys", async () => {
-  vi.stubGlobal(
-    "fetch",
-    async () =>
-      new Response(JSON.stringify({ ok: true, data: { ...overview, pushPublicKey: undefined } })),
-  );
-  mount();
-  expect(await screen.findByText(/Push通知が設定されていません/)).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Push通知を有効にする" })).toBeNull();
-  expect(requestPermission).not.toHaveBeenCalled();
+  expect(await screen.findByText(/宛先が設定されていません/)).toBeInTheDocument();
 });

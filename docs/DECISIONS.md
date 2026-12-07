@@ -102,7 +102,7 @@
 - **Consequences**: `ADMIN_CORE` 無しでは問い合わせ・通報を受け付けない（502）。運営は内容を必ず管理画面で読む。受信メール（`mail-ingress`）の Gmail 転送は今回の対象外で残っている。
 - **Source**: `docs/support-notifications.md`、`admin-bridge.ts` `recordSupportMessage` コメント。
 
-## ADR-020 Web Push は `web-push` npm ではなく Web Crypto で自前実装
+## ADR-020 Web Push は `web-push` npm ではなく Web Crypto で自前実装（2026-12 廃止: inquiry-platform v0.22.0 で Web Push を削除）
 
 - **Context**: Core は Cloudflare Workers。`web-push` は Node の `crypto.createECDH` / `hkdfSync` に依存する。
 - **Decision**: `packages/admin-push` に RFC 8291 + RFC 8292 を `crypto.subtle` だけで実装。RFC 8291 Appendix A のベクタをテストで照合。VAPID 秘密鍵は Core の secret、公開鍵は var。
