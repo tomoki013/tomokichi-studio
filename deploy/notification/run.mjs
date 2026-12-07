@@ -140,6 +140,12 @@ switch (command) {
       "zakkary-discord",
       join(here, "settings/routing.zakkary-discord.json"),
     ]);
+    admin([
+      "config-put",
+      "routing",
+      "zakkary-discord-replies",
+      join(here, "settings/routing.zakkary-discord-replies.json"),
+    ]);
     break;
   case "secret": {
     // The value comes from the environment (see the *-secrets.sh scripts), never argv of the caller.
