@@ -1,0 +1,7 @@
+{
+  "label": "Yohaku",
+  "service": "yohaku",
+  "event": "*",
+  "destination": "diary-telegram",
+  "enabled": true
+}

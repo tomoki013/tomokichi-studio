@@ -262,6 +262,8 @@ describe("POST /api/v1/support", () => {
       const [input] = submitContact.mock.calls[0] as [Record<string, unknown>];
       expect(input.idempotencyKey).toBe(validRequest.requestId);
       expect(input.email).toBe("user@example.com");
+      expect(input.subject).toMatch(/^.+（.+）$/);
+      expect(input.subject).not.toContain(validRequest.requestId);
       expect(fetchSpy).not.toHaveBeenCalled();
     } finally {
       fetchSpy.mockRestore();

@@ -1,4 +1,5 @@
 import { createInquiryClient, type IntakeBinding } from "@inquiry-platform/sdk";
+import { appBrand } from "@tomokichi/app-site/apps";
 
 /**
  * Reports are delivered through the durable report outbox; support messages
@@ -132,6 +133,24 @@ export async function mirrorReport(
   }
 }
 
+const categoryLabels: Record<string, string> = {
+  question: "ご質問",
+  bug: "不具合のご報告",
+  feature: "ご要望",
+  other: "その他",
+};
+
+/**
+ * The ticket's subject: what the operator's list shows and what the receipt's
+ * subject quotes (「お問い合わせを受け付けました: Remeet（ご質問） [TK-…]」).
+ * The form has no subject field, so it is the app and the kind; never the
+ * request id, which means nothing to either reader.
+ */
+export function supportSubject(appSlug: string | undefined, category: string): string {
+  const app = (appSlug && appBrand(appSlug)?.name) || "Tomokichi Studio";
+  return `${app}（${categoryLabels[category] ?? categoryLabels.other}）`;
+}
+
 export interface MirroredSupportMessage {
   requestId: string;
   appSlug?: string;
@@ -186,7 +205,7 @@ export async function recordSupportMessage(
       // The request id the form minted. The platform keys the ticket on it,
       // so a client retrying a lost response does not make a second one.
       idempotencyKey: message.requestId,
-      subject: `[${message.category}] ${message.requestId}`,
+      subject: supportSubject(message.appSlug, message.category),
       message: message.message,
       email: message.requesterEmail,
       // Only what the person typed into the name field. Never inferred.

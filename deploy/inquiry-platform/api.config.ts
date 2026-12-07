@@ -185,6 +185,8 @@ export default ({ bindings, defineConfig, triggers }) =>
             apiKeyBinding: "MAIL_API_KEY",
             replyCcSupport: "inquiry",
             inquiryReceiptTemplate: "inquiry_receipt_studio",
+            // The receipt ends at the template; 以上、よろしく… is for replies. v0.24.0+.
+            receiptClosing: false,
             ticketNumberReceipt: true,
             inquiryReceiptNumberAt: "end",
             replyTicketNumberAt: "end",
@@ -193,6 +195,8 @@ export default ({ bindings, defineConfig, triggers }) =>
             apiKeyBinding: "MAIL_API_KEY",
             replyCcSupport: "inquiry",
             inquiryReceiptTemplate: "inquiry_receipt_studio",
+            // The receipt ends at the template; 以上、よろしく… is for replies. v0.24.0+.
+            receiptClosing: false,
             ticketNumberReceipt: true,
             inquiryReceiptNumberAt: "end",
             replyTicketNumberAt: "end",
@@ -201,6 +205,8 @@ export default ({ bindings, defineConfig, triggers }) =>
             apiKeyBinding: "MAIL_API_KEY",
             replyCcSupport: "inquiry",
             inquiryReceiptTemplate: "inquiry_receipt_studio",
+            // The receipt ends at the template; 以上、よろしく… is for replies. v0.24.0+.
+            receiptClosing: false,
             ticketNumberReceipt: true,
             inquiryReceiptNumberAt: "end",
             replyTicketNumberAt: "end",
@@ -209,6 +215,8 @@ export default ({ bindings, defineConfig, triggers }) =>
             apiKeyBinding: "MAIL_API_KEY",
             replyCcSupport: "inquiry",
             inquiryReceiptTemplate: "inquiry_receipt_studio",
+            // The receipt ends at the template; 以上、よろしく… is for replies. v0.24.0+.
+            receiptClosing: false,
             ticketNumberReceipt: true,
             inquiryReceiptNumberAt: "end",
             replyTicketNumberAt: "end",

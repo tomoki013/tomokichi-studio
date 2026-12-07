@@ -41,9 +41,11 @@ export default {
       supportEmail: "contact@tomokichidiary.com",
       fromName: "ともきちの旅行日記",
       notificationEmail: "tomokichidiary@gmail.com",
-      // The blog mails every contact to that inbox itself (and files a copy
-      // here), so the platform's "new ticket" mail would be a second one.
-      notifyByEmail: false,
+      // The platform sends the "new ticket" alert, in the same form as the
+      // Studio's, from the blog's own domain (its Resend key is scoped to it).
+      // The blog mails the inbox itself only when filing here failed.
+      noreplyEmail: "noreply@tomokichidiary.com",
+      notifyByEmail: true,
       // A customer receipt starts the email conversation; the project route
       // quotes its body and copies the private operator recipient.
       inquiryReceipt: true,
