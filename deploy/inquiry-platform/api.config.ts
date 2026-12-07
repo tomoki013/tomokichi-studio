@@ -13,7 +13,6 @@ export default ({ bindings, defineConfig, triggers }) =>
       observability: { enabled: true, traces: { enabled: false } },
       env: {
         PII_REQUIRED: bindings.text("true"),
-        NOTIFICATION_PUBLISHER: bindings.text("support-core"),
         SUPPORT_EMAIL: bindings.text("support@tmkch.io"),
         SUPPORT_FROM_NAME: bindings.text("Tomokichi Studio Support"),
         NOREPLY_EMAIL: bindings.text("notification@tmkch.io"),
@@ -231,7 +230,6 @@ export default ({ bindings, defineConfig, triggers }) =>
             supportUrl: "https://zakkary.app/contact",
             inquiryReceiptNumberAt: "end",
             ticketNumberReceipt: true,
-            discordBotBinding: "DISCORD_BOT_ZAKKARY",
             replyCcSupport: true,
             logo: {
               url: "https://zakkary.app/images/zakkary-app-icon.jpg",
@@ -276,15 +274,17 @@ export default ({ bindings, defineConfig, triggers }) =>
           "894c3155-a5ef-42c9-a356-ad97186cf8e4":
             "https://admin.tomokichidiary.com/#/inquiries/mail",
         }),
-        DISCORD_BOT_ZAKKARY: bindings.worker({
-          worker: "product-request-hub-api",
-          exportName: "InquiryNotifications",
-        }),
         REMEET_MODERATION: bindings.worker({
           worker: "tomokichi-api",
           exportName: "RemeetModeration",
         }),
-        NOTIFICATION_JOBS: bindings.queue({ name: "tomokichi-notification-jobs" }),
+        // Operator notifications (Telegram, Discord) are the hub's job: Core only publishes
+        // events. See deploy/notification.
+        NOTIFICATION_HUB: bindings.worker({
+          worker: "tomokichi-notification",
+          exportName: "EventPublisher",
+          props: { publisher: "support-core" },
+        }),
         DB: bindings.d1({ name: "tomokichi-admin", id: "303d025d-51a8-4a90-9a19-97a08d715ec3" }),
         PRIVATE_FILES: bindings.r2({ name: "tomokichi-admin-files" }),
       },
