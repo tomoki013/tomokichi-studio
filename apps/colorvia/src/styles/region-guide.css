@@ -12,7 +12,10 @@
 
 .region-guide-heading h1 {
   margin: 8px 0 0;
-  font: 400 clamp(32px, 5vw, 52px) / 1.35 Georgia, "Yu Mincho", serif;
+  font:
+    400 clamp(32px, 5vw, 52px) / 1.35 Georgia,
+    "Yu Mincho",
+    serif;
   letter-spacing: 0.01em;
 }
 
@@ -100,7 +103,10 @@
 .region-guide-sources > h2,
 .region-guide-app-cta > h2 {
   margin: 0;
-  font: 400 clamp(24px, 3vw, 32px) / 1.45 Georgia, "Yu Mincho", serif;
+  font:
+    400 clamp(24px, 3vw, 32px) / 1.45 Georgia,
+    "Yu Mincho",
+    serif;
 }
 
 .region-guide-section p,
