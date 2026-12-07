@@ -274,7 +274,7 @@ export const notSeededCategories: ReplyTemplateCategory[] = [
 
 /**
  * The deployment-wide signature, appended only when sending. Kept identical to
- * `BRANDING.defaultSignature` in `deploy/inquiry-platform/api.jsonc`, which is the
+ * `BRANDING.defaultSignature` in `deploy/inquiry-platform/api.config.ts`, which is the
  * fallback when this row does not exist.
  */
 export const seedSignature = [

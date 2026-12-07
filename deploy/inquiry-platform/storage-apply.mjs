@@ -2,7 +2,7 @@
 // Each reviewed file is imported atomically, including its migration marker.
 // File import avoids D1's 100KB inline-query limit for prepare migrations.
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,7 +23,21 @@ if (action !== "verify" && (action !== "apply" || !phases[phase]))
   throw new Error("Usage: storage-apply.mjs verify | apply <preflight|prepare|copy|cutover|seal>");
 const cwd = resolve(checkout, "apps/api");
 const config = "wrangler.deployment.jsonc";
-copyFileSync(join(here, "api.jsonc"), join(cwd, config));
+// Wrangler's file import needs a Wrangler config. Only the D1 binding matters,
+// so it is written from the same values as api.config.ts.
+writeFileSync(
+  join(cwd, config),
+  JSON.stringify({
+    name: "tomokichi-admin-core",
+    d1_databases: [
+      {
+        binding: "DB",
+        database_name: "tomokichi-admin",
+        database_id: "303d025d-51a8-4a90-9a19-97a08d715ec3",
+      },
+    ],
+  }),
+);
 function wrangler(args) {
   const result = spawnSync(
     "pnpm",

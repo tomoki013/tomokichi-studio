@@ -1,14 +1,23 @@
 # inquiry-platform の Tomokichi 環境
 
-最終更新: 2026-11-21。
+最終更新: 2026-12-07。
 
 お問い合わせ・通報・運営 API（`admin.tmkch.io`）は、公開 OSS の [tomoki013/inquiry-platform](https://github.com/tomoki013/inquiry-platform) を Tomokichi の設定でデプロイしたものです。基盤は API とセキュリティの共通部分だけを提供し、Studio の管理画面 UI はこの Repository の `apps/admin` にあります。基盤には Tomokichi 固有の値は無く、それらはすべてこの Repository に置いています（ADR-023）。
+
+## 設定を cf 形式へ移行（2026-12-07）
+
+- `deploy/inquiry-platform/{api,admin,mail-ingress}.config.ts` を追加し、`*.jsonc` を削除した。値は jsonc から機械的に移した。jsonc に無く本番にだけあった変数は、本番の現行 version から足した。
+  - Core（`cb358b3e`）: `EXTERNAL_MAIL_IDENTITIES`・`EXTERNAL_MAIL_OPERATORS`・`EXTERNAL_MAIL_RETENTION_DAYS`・`EXTERNAL_MAIL_REVIEW_URLS`
+  - Gateway: `EXTERNAL_MAIL_CONSOLES`
+  - mail-ingress: `MAIL_IMPORT_TRUST_CLOUDFLARE_MX`
+- `pnpm deploy:inquiry check` の dry-run で、3 Worker の変数・bindings が本番と一致することを確かめた。Secret（`MAIL_IMPORT_ROUTES` など）は Worker に残り、設定ファイルには書かない。
+- `storage-apply.mjs`（完了済みの専用表移行）は、Wrangler の file import 用に D1 binding だけの設定を書き出す。
 
 ## v0.21.2: Discord の投稿先が無い間の通知を残す（2026-12-07 反映）
 
 - inquiry-platform #50。Project の Discord Bot が `waiting_for_channel` を返したとき、通知を完了扱いで捨てず `DISCORD_CHANNEL_UNAVAILABLE` で再試行し、使い切ったら配送処理画面に残す。
 - **本番の Core は 2026-12-07 に、この Repository の外の設定で v0.21.1（外部メール、migration 0026〜0030 適用済み）が出ていた。** そのため v0.21.2 は、本番で動いていた版と変数・bindings が全文一致することを確かめた設定から `deploy api` 相当（Core のみ）で出した。反映後 `cb358b3e-8881-436b-b0df-1a6f0fdff03e`、切り戻し先 `99e06094-e1e9-4a8a-8b9e-137614e0ef56`（v0.21.1）。
-- **未対応**: v0.21.x は `deploy/inquiry-platform/*.config.ts`（cf 形式）を要求し、本番の `EXTERNAL_MAIL_*` 変数もまだこの Repository に無い。設定を移すまで `pnpm deploy:inquiry` は使えない（`check` が jsonc を拒否して止まる）。移す前に Core を出し直すと外部メールが消える。
+- 設定は上記「設定を cf 形式へ移行」で Repository に入った。
 
 ## v0.19.0: 返信の差出人と署名を Project のアドレスから選ぶ
 
@@ -89,10 +98,10 @@ Studio・Remeet・Colorvia・Yohaku の問い合わせは、受付アドレス `
 | パス | 何か |
 |---|---|
 | `apps/api/package.json` の `@inquiry-platform/sdk` | 使う release tag（例 `#v0.2.0`）。SDK とデプロイする Worker の版をこの 1 行で決める |
-| `deploy/inquiry-platform/api.jsonc` | Core（`tomokichi-admin-core`）。D1 `tomokichi-admin`、R2 `tomokichi-admin-files`、アドレス、`BRANDING`、`SIGNED_MODERATION`、Project ごとのメール配信設定（Diary のロゴ・結び・Resend key を含む） |
-| `deploy/inquiry-platform/admin.jsonc` | API Gateway（`tomokichi-admin-web`、Access の JWT 検証）。route を持たず、`apps/admin` から Service Binding で呼ばれる。UI の assets は設定しない |
+| `deploy/inquiry-platform/api.config.ts` | Core（`tomokichi-admin-core`）。D1 `tomokichi-admin`、R2 `tomokichi-admin-files`、アドレス、`BRANDING`、`SIGNED_MODERATION`、Project ごとのメール配信設定（Diary のロゴ・結び・Resend key を含む） |
+| `deploy/inquiry-platform/admin.config.ts` | API Gateway（`tomokichi-admin-web`、Access の JWT 検証）。route を持たず、`apps/admin` から Service Binding で呼ばれる。UI の assets は設定しない |
 | `apps/admin` | Studio の運営画面（Worker `tomokichi-admin`、`admin.tmkch.io`）。React SPA を配信し、`/api/*` をそのまま Gateway へ渡す |
-| `deploy/inquiry-platform/mail-ingress.jsonc` | 受信メール（`tomokichi-mail-ingress`）。`contact@tomokichidiary.com` は `tomokichi-diary` のチケットに保存 |
+| `deploy/inquiry-platform/mail-ingress.config.ts` | 受信メール（`tomokichi-mail-ingress`）。`contact@tomokichidiary.com` は `tomokichi-diary` のチケットに保存 |
 | `deploy/inquiry-platform/seed.ts`, `seed/` | アプリ・定型文・署名、`studio` service と既定値 |
 | `deploy/inquiry-platform/run.mjs` | 指定 tag を `.cache/inquiry-platform/<tag>` に取得し、基盤の `scripts/deploy.mjs` を実行 |
 
@@ -125,7 +134,7 @@ pnpm deploy:inquiry deploy all            # api → admin → mail-ingress
 
 `admin.tmkch.io` は Worker `tomokichi-admin`（`apps/admin`）が持つ。Access application はこの hostname に付いたまま。`/api/*` は Service Binding `GATEWAY` で `tomokichi-admin-web` へ request をそのまま渡すので、Access の JWT（`Cf-Access-Jwt-Assertion` / cookie）と `Origin: https://admin.tmkch.io` が Gateway に届き、認証・権限・CSRF は従来どおり Gateway が判定する。それ以外は `dist/` の SPA（deep link は `index.html`）に CSP などの header を付けて返す。UI は inquiry-platform v0.1.0 の画面を基にしている。
 
-表示範囲: Studio のブランド（Remeet・Colorvia・Yohaku と、アプリ指定なしの問い合わせが入る `tmkch-io` service）だけ。`admin.jsonc` の `ADMIN_CORE` binding の `props.scope.services` で指定し、inquiry-platform v0.4.0 以降の Core が一覧・件数・ダッシュボード・監査を絞り、範囲外の Ticket・通報・問い合わせ・アプリは `NOT_FOUND` にする（Zakkary・ともきちの旅行日記はそれぞれの管理画面で扱う）。新しい Studio アプリを登録したら slug をこの配列に足す。通知（メール・Push）は範囲と無関係にデプロイ単位のまま。
+表示範囲: Studio のブランド（Remeet・Colorvia・Yohaku と、アプリ指定なしの問い合わせが入る `tmkch-io` service）だけ。`admin.config.ts` の `ADMIN_CORE` binding の `props.scope.services` で指定し、inquiry-platform v0.4.0 以降の Core が一覧・件数・ダッシュボード・監査を絞り、範囲外の Ticket・通報・問い合わせ・アプリは `NOT_FOUND` にする（Zakkary・ともきちの旅行日記はそれぞれの管理画面で扱う）。新しい Studio アプリを登録したら slug をこの配列に足す。通知（メール・Push）は範囲と無関係にデプロイ単位のまま。
 
 デプロイ（Owner が手元で、この順）:
 

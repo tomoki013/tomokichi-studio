@@ -21,7 +21,7 @@ export default defineConfig({
     },
     domains: ["admin.tmkch.io"],
     env: {
-      // inquiry-platform's API gateway (deploy/inquiry-platform/admin.jsonc).
+      // inquiry-platform's API gateway (deploy/inquiry-platform/admin.config.ts).
       // It has no route of its own; this binding is how it is reached.
       GATEWAY: bindings.worker({
         worker: "tomokichi-admin-web",
