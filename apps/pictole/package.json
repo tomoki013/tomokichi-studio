@@ -1,0 +1,24 @@
+{
+  "name": "@tomokichi/pictole",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --port 4331 --force",
+    "build": "astro build",
+    "check": "astro check",
+    "preview": "astro preview",
+    "deploy": "pnpm build && cf-wrangler build && cf deploy --prebuilt"
+  },
+  "dependencies": {
+    "@tomokichi/app-site": "workspace:*",
+    "astro": "^7.3.5",
+    "sharp": "^0.35.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "cf": "1.0.0-rc.7",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.171.0"
+  }
+}

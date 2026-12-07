@@ -34,6 +34,10 @@ export const SITE_ORIGINS = {
       public: "https://solitaire.tmkch.io",
       workers: "https://tomokichi-quiet-solitaire.tomoki-ttttt.workers.dev",
     },
+    pictole: {
+      public: "https://pictole.tmkch.io",
+      workers: "https://tomokichi-pictole.tomoki-ttttt.workers.dev",
+    },
   },
 } as const;
 

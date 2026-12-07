@@ -312,6 +312,9 @@ img {
   background: linear-gradient(180deg, #f7f1e6, #e3d6c2);
   box-shadow: 0 1px 0 rgb(0 0 0 / 12%);
 }
+.app-icon.pictole {
+  background: linear-gradient(160deg, #f6f1e8, #e9a7a5 60%, #9a6a3e);
+}
 .app-icon.rough-board {
   background: linear-gradient(160deg, #f7f7f5, #e8e8e4 55%, #d6d6d0);
 }
@@ -564,6 +567,11 @@ a.app-card:hover,
 .app-card[data-product="quiet-solitaire"] .preview-pane,
 .app-card[data-product="quiet-solitaire"] .card-visual-fallback {
   background: radial-gradient(circle at 50% 40%, rgb(47 107 79 / 22%), transparent 55%), #e7efe8;
+}
+.app-card[data-product="pictole"] .card-visual,
+.app-card[data-product="pictole"] .preview-pane,
+.app-card[data-product="pictole"] .card-visual-fallback {
+  background: radial-gradient(circle at 50% 40%, rgb(233 167 165 / 24%), transparent 55%), #f3ece0;
 }
 .app-card[data-product="rough-board"] .card-visual,
 .app-card[data-product="rough-board"] .preview-pane,

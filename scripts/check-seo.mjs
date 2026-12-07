@@ -19,7 +19,15 @@ const workspaceRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
  * subdomain is held to the same structural rules, but is only warned about a
  * missing share image — inventing artwork for it is not this script's job.
  */
-const PUBLISHED = new Set(["main", "colorvia", "remeet", "tripory", "yohaku", "quiet-solitaire"]);
+const PUBLISHED = new Set([
+  "main",
+  "colorvia",
+  "remeet",
+  "tripory",
+  "yohaku",
+  "quiet-solitaire",
+  "pictole",
+]);
 // Not sites at all: the operator console is behind Cloudflare Access and sends
 // `noindex` on every response, so there is nothing for a crawler to find.
 const PRIVATE = new Set(["admin"]);

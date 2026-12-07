@@ -1,0 +1,170 @@
+---
+import AppSiteShell from "@tomokichi/app-site/AppSiteShell.astro";
+import { appSiteUrl, mainSiteUrl, supportUrl } from "@tomokichi/app-site/urls";
+
+type Locale = "ja" | "en";
+const { lang, title, page = "", routePath = page, description, jsonLd = "", noindex = false } = Astro.props as {
+  lang: Locale;
+  title: string;
+  page?: string;
+  /** Route used for canonical and hreflang, when it differs from `page`. */
+  routePath?: string;
+  description?: string;
+  jsonLd?: string;
+  noindex?: boolean;
+};
+const ja = lang === "ja";
+const base = ja ? "/ja" : "";
+const href = (slug: string) => `${base}/${slug}`.replaceAll("//", "/");
+const jaPageHref = `/ja/${routePath}`.replace(/\/$/, "") || "/ja";
+const enPageHref = `/${routePath}`.replace(/\/$/, "") || "/";
+const contactHref = supportUrl("pictole", lang);
+const storeLabel = ja ? "App Storeで近日公開" : "Coming soon on the App Store";
+
+const nav = [
+  { slug: "how", label: ja ? "遊び方" : "How it works", href: `${base}/#how` },
+  { slug: "screens", label: ja ? "画面" : "Screens", href: `${base}/#screens` },
+  { slug: "support", label: ja ? "サポート" : "Support", href: href("support") },
+];
+
+const footerColumns = ja
+  ? [
+      {
+        title: "プロダクト",
+        links: [
+          { label: "Pictoleについて", href: ja ? "/ja" : "/" },
+          { label: "遊び方", href: `${base}/#how` },
+          { label: "アップデート情報", href: href("updates") },
+        ],
+      },
+      {
+        title: "サポート",
+        links: [
+          { label: "よくある質問", href: href("support") },
+          { label: "お問い合わせ", href: contactHref, external: true },
+        ],
+      },
+      {
+        title: "規約",
+        links: [
+          { label: "プライバシーポリシー", href: href("privacy") },
+          { label: "利用規約", href: href("terms") },
+          { label: "特定商取引法に基づく表記", href: href("commercial-transactions") },
+        ],
+      },
+      {
+        title: "運営者情報",
+        links: [
+          { label: "運営サイト", href: mainSiteUrl("ja"), external: true },
+          { label: "ほかのアプリ", href: mainSiteUrl("ja", "/products"), external: true },
+        ],
+      },
+    ]
+  : [
+      {
+        title: "Product",
+        links: [
+          { label: "About Pictole", href: "/" },
+          { label: "How it works", href: "/#how" },
+          { label: "App updates", href: href("updates") },
+        ],
+      },
+      {
+        title: "Support",
+        links: [
+          { label: "FAQ", href: href("support") },
+          { label: "Contact", href: contactHref, external: true },
+        ],
+      },
+      {
+        title: "Legal",
+        links: [
+          { label: "Privacy Policy", href: href("privacy") },
+          { label: "Terms of Service", href: href("terms") },
+          { label: "Commercial Transactions", href: href("commercial-transactions") },
+        ],
+      },
+      {
+        title: "Operator",
+        links: [
+          { label: "Operator site", href: mainSiteUrl("en"), external: true },
+          { label: "Other apps", href: mainSiteUrl("en", "/products"), external: true },
+        ],
+      },
+    ];
+
+const mobileFooterLinks = [
+  { label: ja ? "サポート" : "Support", href: href("support") },
+  { label: ja ? "お問い合わせ" : "Contact", href: contactHref, external: true },
+  { label: ja ? "プライバシーポリシー" : "Privacy Policy", href: href("privacy") },
+  { label: ja ? "利用規約" : "Terms of Service", href: href("terms") },
+  { label: ja ? "運営サイト" : "Operator site", href: mainSiteUrl(lang), external: true },
+];
+
+const metaDescription =
+  description ??
+  (ja
+    ? "Pictoleは、iPhone・iPad向けの写真ジグソーパズルです。完成した写真は端末内で立体の箱庭（シャドーボックス）になります。無料・広告なし・データは端末内だけ。"
+    : "Pictole is a photo jigsaw puzzle for iPhone and iPad. Each finished photo becomes a 3D shadow box, made on your device. Free, no ads, and your data never leaves the device.");
+---
+
+<AppSiteShell
+  lang={lang}
+  title={title}
+  description={metaDescription}
+  page={page}
+  brand="Pictole"
+  tagline={ja ? "写真をパズルにして、手のひらの箱庭に。" : "Turn a photo into a puzzle, then a shadow box."}
+  ogImage="/assets/og.png"
+  siteUrl={appSiteUrl("pictole")}
+  homeHref={ja ? "/ja" : "/"}
+  jaPageHref={jaPageHref}
+  enPageHref={enPageHref}
+  nav={nav}
+  footerColumns={footerColumns}
+  mobileFooterLinks={mobileFooterLinks}
+  appStoreLabel={storeLabel}
+  appStoreHref=""
+  appStoreComingSoon
+  logoImage="/assets/pictole-icon.png"
+  menuLabel={ja ? "メニュー" : "Menu"}
+  menuCloseLabel={ja ? "メニューを閉じる" : "Close menu"}
+  themeColor="#f3ece0"
+  pageClass="pictole-page"
+  jsonLd={jsonLd}
+  noindex={noindex}
+>
+  <slot />
+  <script is:inline>
+    (() => {
+      const initReveal = () => {
+        const items = document.querySelectorAll("[data-reveal]");
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+          items.forEach((item) => {
+            item.classList.add("is-visible");
+          });
+          return;
+        }
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.01, rootMargin: "0px 0px -7% 0px" },
+        );
+        items.forEach((item, index) => {
+          if (item.classList.contains("is-visible")) return;
+          item.classList.add("reveal-item");
+          item.style.setProperty("--reveal-delay", `${(index % 6) * 45}ms`);
+          observer.observe(item);
+        });
+      };
+      document.addEventListener("astro:page-load", initReveal);
+      initReveal();
+    })();
+  </script>
+</AppSiteShell>

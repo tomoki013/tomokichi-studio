@@ -64,6 +64,7 @@ export default defineConfig({
             "colorvia",
             "yohaku",
             "quiet-solitaire",
+            "pictole",
             "soonish",
             "tana",
             "rough-board",

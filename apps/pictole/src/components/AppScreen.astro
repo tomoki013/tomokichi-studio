@@ -1,0 +1,82 @@
+---
+/**
+ * A real Pictole screen inside the shared device frame.
+ *
+ * Unretouched iPhone 17 Pro Max simulator captures (1320x2868) imported with
+ * `scripts/import-app-screenshots.mjs`. The app's interface is Japanese only,
+ * so both locales of this site show the same `ja-*` captures; the English alt
+ * text says so rather than pretending to describe an English UI.
+ */
+import { Image } from "astro:assets";
+import PhoneFrame from "@tomokichi/app-site/PhoneFrame.astro";
+
+export type Screen = "home" | "create" | "play" | "complete" | "garden";
+type Size = "xs" | "sm" | "md" | "lg" | "xl";
+
+const {
+  screen = "home",
+  lang,
+  size = "md",
+  label = "",
+  priority = false,
+  class: className = "",
+} = Astro.props as {
+  screen?: Screen;
+  lang: "ja" | "en";
+  size?: Size;
+  label?: string;
+  priority?: boolean;
+  class?: string;
+};
+
+const ja = lang === "ja";
+
+const alts: Record<Screen, [string, string]> = {
+  home: [
+    "Pictoleのホーム画面。「写真からパズルをつくる」ボタン、サンプル写真の一覧、わたしの箱庭が並んでいる",
+    "Pictole's home screen (Japanese interface): a button to make a puzzle from a photo, bundled sample photos, and the Garden",
+  ],
+  create: [
+    "パズルをつくる画面。写真のプレビューと、9・16・25ピースの難易度、ピースの回転の切り替えがある",
+    "The puzzle setup screen (Japanese interface): a photo preview, 9-, 16-, and 25-piece options, and the piece-rotation toggle",
+  ],
+  play: [
+    "パズルのプレイ画面。木枠の盤面にピースがはまり、下にまだ置いていないピースとヒントボタンがある",
+    "Playing a puzzle (Japanese interface): pieces fitting into a wooden board, the remaining pieces below, and a hint button",
+  ],
+  complete: [
+    "完成画面。写真が立体の木製シャドーボックスになり、タイム・ピース数・ヒント数とガーデンに飾るボタンが表示されている",
+    "The completion screen (Japanese interface): the photo as a 3D wooden shadow box, with time, piece count, hints, and a button to place it in the Garden",
+  ],
+  garden: [
+    "ホーム画面の「わたしの箱庭」に、完成したシャドーボックスが飾られている",
+    "The Garden on the home screen (Japanese interface), with a finished shadow box on display",
+  ],
+};
+
+const screens = import.meta.glob<{ default: ImageMetadata }>("../assets/screens/*.webp", {
+  eager: true,
+});
+const key = `../assets/screens/ja-${screen}.webp`;
+const image = screens[key]?.default;
+if (!image) {
+  throw new Error(`missing screenshot: ${key} (run scripts/import-app-screenshots.mjs)`);
+}
+
+// The screen is 89.6% of the device width, so this is the widest the bitmap can
+// ever be laid out at — the frame only ever shrinks below its nominal size.
+const screenWidth: Record<Size, number> = { xs: 118, sm: 158, md: 208, lg: 262, xl: 323 };
+---
+
+<PhoneFrame size={size} tone="titanium" glare={false} label={label} class={className}>
+  <Image
+    src={image}
+    alt={alts[screen][ja ? 0 : 1]}
+    format="webp"
+    widths={[240, 360, 480, 640, 960]}
+    sizes={`${screenWidth[size]}px`}
+    loading={priority ? "eager" : "lazy"}
+    decoding="async"
+    fetchpriority={priority ? "high" : undefined}
+  />
+</PhoneFrame>
