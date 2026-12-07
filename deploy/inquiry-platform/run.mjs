@@ -28,7 +28,9 @@ const sdkTag = /#([^&]+)/.exec(spec)?.[1];
 const releasePath = join(here, "release.json");
 const release = existsSync(releasePath) ? JSON.parse(readFileSync(releasePath, "utf8")) : null;
 if (release && (release.compatibleSdk !== sdkTag || !/^v\d+\.\d+\.\d+$/.test(release.tag))) {
-  console.error("The platform release pin does not match the current SDK; review release.json together with the SDK upgrade.");
+  console.error(
+    "The platform release pin does not match the current SDK; review release.json together with the SDK upgrade.",
+  );
   process.exit(1);
 }
 const tag = release?.tag ?? sdkTag;
