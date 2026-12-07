@@ -1,0 +1,14 @@
+---
+import CommercialTransactionsPage from "@tomokichi/app-site/CommercialTransactionsPage.astro";
+import AppShell from "../../components/AppShell.astro";
+import "../../styles/global.css";
+---
+
+<AppShell lang="ja" title="特定商取引法に基づく表記" page="commercial-transactions">
+  <CommercialTransactionsPage
+    lang="ja"
+    appName="Pictole"
+    appSlug="pictole"
+    lastUpdated={["2026年12月7日", "December 7, 2026"]}
+  />
+</AppShell>

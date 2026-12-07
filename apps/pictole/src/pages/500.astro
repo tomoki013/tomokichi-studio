@@ -1,0 +1,14 @@
+---
+import AppErrorPage from "@tomokichi/app-site/AppErrorPage.astro";
+import AppShell from "../components/AppShell.astro";
+import "../styles/global.css";
+---
+
+<AppShell lang="en" title="Something went wrong" description="This page could not be loaded." noindex>
+  <AppErrorPage kind="error"
+    links={[
+      { label: "Support", jaLabel: "サポート", href: "/support", jaHref: "/ja/support" },
+      { label: "Privacy Policy", jaLabel: "プライバシーポリシー", href: "/privacy", jaHref: "/ja/privacy" },
+    ]}
+  />
+</AppShell>

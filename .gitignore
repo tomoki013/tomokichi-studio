@@ -15,3 +15,9 @@ worker-configuration.d.ts
 .dev.vars.*
 
 .DS_Store
+
+# inquiry-platform releases fetched by deploy/inquiry-platform/run.mjs
+.cache
+
+# cf CLI build output
+.cloudflare/

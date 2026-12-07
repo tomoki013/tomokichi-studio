@@ -13,22 +13,36 @@ jobs:
     name: Detect changed apps
     runs-on: ubuntu-latest
     outputs:
+      # Anything that can change how *every* app is checked. Kept separate from
+      # the per-app filters so that touching CI re-runs every check without also
+      # redeploying every Worker.
+      global: ${{ steps.filter.outputs.global }}
       main: ${{ steps.filter.outputs.main }}
       remeet: ${{ steps.filter.outputs.remeet }}
       tripory: ${{ steps.filter.outputs.tripory }}
       colorvia: ${{ steps.filter.outputs.colorvia }}
       yohaku: ${{ steps.filter.outputs.yohaku }}
       quiet-solitaire: ${{ steps.filter.outputs.quiet-solitaire }}
+      pictole: ${{ steps.filter.outputs.pictole }}
       review: ${{ steps.filter.outputs.review }}
       api: ${{ steps.filter.outputs.api }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: dorny/paths-filter@v3
+      - uses: dorny/paths-filter@v4
         id: filter
         with:
           filters: |
+            global:
+              - '.github/workflows/**'
+              - 'biome.json'
+              - 'mise.toml'
+              - 'scripts/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'turbo.json'
             main:
               - 'apps/main/**'
               - 'packages/app-site/**'
@@ -71,6 +85,13 @@ jobs:
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
               - 'turbo.json'
+            pictole:
+              - 'apps/pictole/**'
+              - 'packages/app-site/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'turbo.json'
             review:
               - 'apps/review/**'
               - 'package.json'
@@ -80,21 +101,32 @@ jobs:
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
               - 'turbo.json'
+            # The contact/report platform is tomoki013/inquiry-platform. apps/api
+            # pins its SDK by tag in package.json; Tomokichi's deployment config
+            # is deploy/inquiry-platform/, deployed by hand (ADR-023).
+
+      # The Deploy workflow is chained off this run with `workflow_run`, which
+      # carries no file list of its own. Hand it the one computed here so that
+      # nothing is deployed without a matching green check.
+      - name: Record the affected apps for the Deploy workflow
+        env:
+          CHANGES: ${{ steps.filter.outputs.changes }}
+        run: printf '%s' "$CHANGES" > affected-apps.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: affected-apps
+          path: affected-apps.json
+          retention-days: 7
 
   main:
     name: Main check
     needs: changes
-    if: needs.changes.outputs.main == 'true'
+    if: needs.changes.outputs.main == 'true' || needs.changes.outputs.global == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.11.0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
+      - uses: actions/checkout@v7
+      - name: Set up toolchain (mise)
+        uses: jdx/mise-action@v4
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @tomokichi/main check
       - run: pnpm --filter @tomokichi/main test
@@ -104,17 +136,12 @@ jobs:
   remeet:
     name: Remeet check
     needs: changes
-    if: needs.changes.outputs.remeet == 'true'
+    if: needs.changes.outputs.remeet == 'true' || needs.changes.outputs.global == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.11.0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
+      - uses: actions/checkout@v7
+      - name: Set up toolchain (mise)
+        uses: jdx/mise-action@v4
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @tomokichi/remeet check
       - run: pnpm --filter @tomokichi/remeet test
@@ -124,17 +151,12 @@ jobs:
   tripory:
     name: Tripory check
     needs: changes
-    if: needs.changes.outputs.tripory == 'true'
+    if: needs.changes.outputs.tripory == 'true' || needs.changes.outputs.global == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.11.0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
+      - uses: actions/checkout@v7
+      - name: Set up toolchain (mise)
+        uses: jdx/mise-action@v4
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @tomokichi/tripory check
       - run: pnpm --filter @tomokichi/tripory test
@@ -144,17 +166,12 @@ jobs:
   colorvia:
     name: Colorvia check
     needs: changes
-    if: needs.changes.outputs.colorvia == 'true'
+    if: needs.changes.outputs.colorvia == 'true' || needs.changes.outputs.global == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.11.0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
+      - uses: actions/checkout@v7
+      - name: Set up toolchain (mise)
+        uses: jdx/mise-action@v4
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @tomokichi/colorvia check
       - run: pnpm --filter @tomokichi/colorvia build
@@ -163,17 +180,12 @@ jobs:
   yohaku:
     name: Yohaku check
     needs: changes
-    if: needs.changes.outputs.yohaku == 'true'
+    if: needs.changes.outputs.yohaku == 'true' || needs.changes.outputs.global == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.11.0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
+      - uses: actions/checkout@v7
+      - name: Set up toolchain (mise)
+        uses: jdx/mise-action@v4
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @tomokichi/yohaku check
       - run: pnpm --filter @tomokichi/yohaku build
@@ -182,53 +194,52 @@ jobs:
   quiet-solitaire:
     name: Quiet Solitaire check
     needs: changes
-    if: needs.changes.outputs.quiet-solitaire == 'true'
+    if: needs.changes.outputs.quiet-solitaire == 'true' || needs.changes.outputs.global == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.11.0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
+      - uses: actions/checkout@v7
+      - name: Set up toolchain (mise)
+        uses: jdx/mise-action@v4
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @tomokichi/quiet-solitaire check
       - run: pnpm --filter @tomokichi/quiet-solitaire build
       - run: node scripts/check-seo.mjs
 
+  pictole:
+    name: Pictole check
+    needs: changes
+    if: needs.changes.outputs.pictole == 'true' || needs.changes.outputs.global == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up toolchain (mise)
+        uses: jdx/mise-action@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @tomokichi/pictole check
+      - run: pnpm --filter @tomokichi/pictole build
+      - run: node scripts/check-seo.mjs
+
   review:
     name: App Review site check
     needs: changes
-    if: needs.changes.outputs.review == 'true'
+    if: needs.changes.outputs.review == 'true' || needs.changes.outputs.global == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.11.0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
+      - uses: actions/checkout@v7
+      - name: Set up toolchain (mise)
+        uses: jdx/mise-action@v4
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:review
 
   api:
     name: API check
     needs: changes
-    if: needs.changes.outputs.api == 'true'
+    if: needs.changes.outputs.api == 'true' || needs.changes.outputs.global == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.11.0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
+      - uses: actions/checkout@v7
+      - name: Set up toolchain (mise)
+        uses: jdx/mise-action@v4
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @tomokichi/api check
       - run: pnpm --filter @tomokichi/api test

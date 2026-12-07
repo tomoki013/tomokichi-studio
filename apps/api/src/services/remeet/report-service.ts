@@ -1,3 +1,9 @@
+import { z } from "zod";
+
+/** The inquiry platform's rule for a reporter address, kept identical so a
+ * report accepted here is never one the platform then refuses from the outbox. */
+const reporterEmailSchema = z.string().trim().email().max(320).optional();
+
 /**
  * Content reports from Remeet.
  *
@@ -25,13 +31,19 @@ export const reportReasons = [
   "other",
 ] as const;
 
-/** Everything a person can write into a shared reunion. Two of these carry an
- * author and two do not — see `contentAuthorId`. */
+/** Everything a person can write into a shared reunion. Any of these may
+ * arrive without an author — see `contentAuthorId`.
+ *
+ * `sharedItem` is the app's generic shared-content record (a line added to a
+ * wish, and whatever small shared kinds follow). One word for all of them, and
+ * the same word the moderation manifest uses, so a new kind of shared item on
+ * the app needs no change here. */
 export const reportContentTypes = [
   "waitingMemory",
   "anniversaryCard",
   "wish",
   "statusNote",
+  "sharedItem",
 ] as const;
 
 export type ReportReason = (typeof reportReasons)[number];
@@ -42,6 +54,7 @@ export interface ContentReport {
   reportedAt: string;
   reason: ReportReason;
   details?: string;
+  reporterEmail?: string;
   appVersion: string;
   buildNumber: string;
   osVersion?: string;
@@ -133,8 +146,12 @@ export function parseReport(input: unknown): ContentReport | undefined {
   if (!reportContentTypes.includes(contentType as ReportContentType)) return undefined;
   if (Number.isNaN(Date.parse(reportedAt))) return undefined;
 
+  const email = reporterEmailSchema.safeParse(value.reporterEmail);
+  if (!email.success) return undefined;
+  const reporterEmail = email.data;
+
   const details = typeof value.details === "string" ? value.details : undefined;
-  if (details && details.length > DETAILS_LIMIT) return undefined;
+  if (details && graphemeCount(details) > DETAILS_LIMIT) return undefined;
   const snapshot =
     typeof value.contentTextSnapshot === "string" ? value.contentTextSnapshot : undefined;
   if (snapshot && snapshot.length > SNAPSHOT_LIMIT) return undefined;
@@ -144,6 +161,7 @@ export function parseReport(input: unknown): ContentReport | undefined {
     reportedAt,
     reason: reason as ReportReason,
     details,
+    reporterEmail,
     appVersion,
     buildNumber,
     osVersion: typeof value.osVersion === "string" ? value.osVersion : undefined,
@@ -213,4 +231,9 @@ function sniffImageType(bytes: Uint8Array): string | undefined {
  */
 export function imageObjectKey(reportId: string, random: string): string {
   return `reports/remeet/${reportId}/${random}`;
+}
+
+const segmenter = new Intl.Segmenter("und", { granularity: "grapheme" });
+function graphemeCount(value: string): number {
+  return Array.from(segmenter.segment(value)).length;
 }

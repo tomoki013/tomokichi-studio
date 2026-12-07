@@ -18,11 +18,27 @@ the App Store — still calls the unversioned one. Retiring it means waiting
 until those builds are out of people's hands, not until a release ships.
 
 ```bash
-pnpm dev        # wrangler dev on :8787
-pnpm check      # wrangler types + tsc
+pnpm dev        # cf dev on :8787
+pnpm check      # cf workers types + tsc
 pnpm test       # vitest, in workerd
 pnpm deploy
 ```
+
+## Where a message goes
+
+A contact-form message and a Remeet report are **recorded in the inquiry
+platform and nowhere else**. This Worker no longer mails their contents to
+anybody: a support message is accepted when the platform's `Intake` has it
+(`createContact` in the vendored `@inquiry-platform/sdk`), a report when its
+durable outbox copy is in R2 (and then delivered to the platform, retried by
+the `*/5` cron). The platform tells the operator a ticket exists — mail and Web
+Push, with the ticket number and a link and nothing else. Without the `INQUIRY`
+binding both routes answer 502, because a message with nowhere to go must not
+be told it arrived. The binding reaches `Intake` only: this Worker cannot read
+tickets or notes.
+
+`RESEND_API_KEY` / `SUPPORT_TO_EMAIL` remain for one mail only: the
+moderation-manifest expiry warning, which carries no content.
 
 ## Remeet invitations
 
@@ -110,8 +126,8 @@ What it answers is whether somebody is working through the code space, which
 looks like `code_failed` climbing away from `resolved`:
 
 ```bash
-pnpm exec wrangler d1 execute remeet-invites --remote \
-  --command "SELECT day, outcome, count FROM invite_metrics ORDER BY day DESC, outcome"
+pnpm exec cf d1 query c8f57258-616a-4d1e-a068-93394c07e465 \
+  --sql "SELECT day, outcome, count FROM invite_metrics ORDER BY day DESC, outcome"
 ```
 
 Counting never fails a request — a broken tally must not turn a working
@@ -131,18 +147,18 @@ people's messages. Reads try the current key and fall back to the retiring one;
 writes always use the current one.
 
 ```bash
-# 1. Move the current values into the PREVIOUS slots.
-pnpm -w cf secret put REMEET_INVITE_TOKEN_SECRET_PREVIOUS   # the old value
-pnpm -w cf secret put REMEET_INVITE_URL_KEY_PREVIOUS        # the old value
+# 1. Move the current values into the PREVIOUS slots (each prompts for the old value).
+pnpm -w cf workers secrets update REMEET_INVITE_TOKEN_SECRET_PREVIOUS --worker tomokichi-api --type secret_text
+pnpm -w cf workers secrets update REMEET_INVITE_URL_KEY_PREVIOUS --worker tomokichi-api --type secret_text
 
 # 2. Put the new values in place.
-openssl rand -base64 32 | pnpm -w cf secret put REMEET_INVITE_TOKEN_SECRET
-openssl rand -base64 32 | pnpm -w cf secret put REMEET_INVITE_URL_KEY
+pnpm -w cf workers secrets update REMEET_INVITE_TOKEN_SECRET --worker tomokichi-api --type secret_text --text "$(openssl rand -base64 32)"
+pnpm -w cf workers secrets update REMEET_INVITE_URL_KEY --worker tomokichi-api --type secret_text --text "$(openssl rand -base64 32)"
 
 # 3. After the longest invitation lifetime has passed — eight days, to be
 #    safe — delete the two PREVIOUS secrets.
-pnpm exec wrangler secret delete REMEET_INVITE_TOKEN_SECRET_PREVIOUS
-pnpm exec wrangler secret delete REMEET_INVITE_URL_KEY_PREVIOUS
+pnpm -w cf workers secrets delete REMEET_INVITE_TOKEN_SECRET_PREVIOUS --worker tomokichi-api
+pnpm -w cf workers secrets delete REMEET_INVITE_URL_KEY_PREVIOUS --worker tomokichi-api
 ```
 
 Deleting the previous keys before step 3's wait is what makes a rotation
@@ -156,14 +172,13 @@ because an unset `REMEET_INVITE_CLIENT_KEY` is unenforced rather than closed.
 Done once, and already done for production. To rebuild it elsewhere:
 
 ```bash
-pnpm exec wrangler d1 create remeet-invites
-# put the printed database_id into wrangler.jsonc
-pnpm exec wrangler d1 execute remeet-invites --remote --file migrations/0001_create_invites.sql
-pnpm exec wrangler d1 execute remeet-invites --remote --file migrations/0002_add_invite_code.sql
+pnpm exec cf d1 create --name remeet-invites
+# put the printed id into cloudflare.config.ts (REMEET_INVITES_DB)
+pnpm exec cf d1 migrations apply <id> --dir migrations
 
-openssl rand -base64 32 | pnpm -w cf secret put REMEET_INVITE_TOKEN_SECRET
-openssl rand -base64 32 | pnpm -w cf secret put REMEET_INVITE_URL_KEY
-openssl rand -hex 24    | pnpm -w cf secret put REMEET_INVITE_CLIENT_KEY
+pnpm -w cf workers secrets update REMEET_INVITE_TOKEN_SECRET --worker tomokichi-api --type secret_text --text "$(openssl rand -base64 32)"
+pnpm -w cf workers secrets update REMEET_INVITE_URL_KEY --worker tomokichi-api --type secret_text --text "$(openssl rand -base64 32)"
+pnpm -w cf workers secrets update REMEET_INVITE_CLIENT_KEY --worker tomokichi-api --type secret_text --text "$(openssl rand -hex 24)"
 ```
 
 Migrations are applied in order; `0003` adds the audit counters.
@@ -178,7 +193,7 @@ rather than running half-configured.
 ### Checking a deployment
 
 ```bash
-KEY=$(pnpm exec wrangler secret list >/dev/null; echo "<the client key from the app build settings>")
+KEY=$(pnpm exec cf workers secrets list --worker tomokichi-api >/dev/null; echo "<the client key from the app build settings>")
 curl -s -X POST https://api.tmkch.io/remeet/v1/invites \
   -H 'content-type: application/json' -H "X-Remeet-Client: $KEY" \
   -d '{"ckShareUrl":"https://www.icloud.com/share/0000000000000000000000000"}'

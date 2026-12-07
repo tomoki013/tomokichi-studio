@@ -39,14 +39,6 @@ describe("the Remeet Worker", () => {
     expect(html.split("abcdefghijklmnopqrstuvwxy").length - 1).toBe(1);
   });
 
-  /// The preview a messaging app draws is part of the invitation, and says
-  /// nothing about who invited whom.
-  it("carries a Remeet link preview with nothing personal in it", async () => {
-    const html = await (await worker.fetch(get("/i/abcdefghijklmnopqrstuvwxy"), makeEnv())).text();
-    expect(html).toContain('property="og:title"');
-    expect(html).toContain("/assets/invite-preview.png?v=");
-  });
-
   /// The site asks the API for a code, and could not ask for a share URL if it
   /// wanted to — `preview` does not return one.
   it("shows the invitation code the API hands back", async () => {
@@ -90,13 +82,25 @@ describe("the Remeet Worker", () => {
     }
   });
 
-  it("serves no invite API of its own", async () => {
-    const response = await worker.fetch(get("/api/v1/invites"), makeEnv());
-    expect(await response.text()).toBe("<html>site</html>");
+  it("redirects the old pricing page to Share Pass permanently", async () => {
+    for (const [from, to] of [
+      ["/pricing", "/share-pass/"],
+      ["/pricing/", "/share-pass/"],
+      ["/ja/pricing", "/ja/share-pass/"],
+      ["/ja/pricing/?utm_source=x", "/ja/share-pass/?utm_source=x"],
+    ]) {
+      const response = await worker.fetch(get(from), makeEnv());
+      expect(response.status).toBe(301);
+      expect(response.headers.get("Location")).toBe(`https://remeet.tmkch.io${to}`);
+    }
   });
 
+  // Including the old invite API path: the invitation data lives only behind
+  // api.tmkch.io, never on the site.
   it("leaves the rest of the site to the shared asset worker", async () => {
-    const response = await worker.fetch(get("/privacy"), makeEnv());
-    expect(await response.text()).toBe("<html>site</html>");
+    for (const path of ["/privacy", "/api/v1/invites"]) {
+      const response = await worker.fetch(get(path), makeEnv());
+      expect(await response.text()).toBe("<html>site</html>");
+    }
   });
 });

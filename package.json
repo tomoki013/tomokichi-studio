@@ -9,30 +9,33 @@
   },
   "scripts": {
     "dev": "turbo run dev",
-    "create:app-site": "node scripts/create-app-site.mjs",
     "build": "turbo run build",
     "build:review": "node apps/review/scripts/build.mjs",
+    "cf": "cf",
+    "check": "turbo run check",
     "check:links": "node scripts/check-static-links.mjs",
     "check:seo": "node scripts/check-seo.mjs",
-    "cf": "pnpm --filter @tomokichi/api exec wrangler",
-    "check": "turbo run check",
-    "test": "turbo run test",
-    "test:watch": "turbo run test:watch",
-    "lint": "biome lint .",
-    "format": "biome format --write .",
-    "fix": "biome check --write .",
     "ci": "biome ci . && pnpm check && pnpm test && pnpm build && pnpm check:links && pnpm check:seo",
+    "create:app-site": "node scripts/create-app-site.mjs",
+    "deploy:api": "pnpm --filter @tomokichi/api run deploy",
+    "deploy:inquiry": "node deploy/inquiry-platform/run.mjs",
+    "deploy:colorvia": "pnpm --filter @tomokichi/colorvia run deploy",
     "deploy:main": "pnpm --filter @tomokichi/main run deploy",
     "deploy:remeet": "pnpm --filter @tomokichi/remeet run deploy",
+    "deploy:review": "pnpm build:review && cd apps/review && cf-wrangler build && cf deploy --prebuilt",
     "deploy:tripory": "pnpm --filter @tomokichi/tripory run deploy",
-    "deploy:colorvia": "pnpm --filter @tomokichi/colorvia run deploy",
     "deploy:yohaku": "pnpm --filter @tomokichi/yohaku run deploy",
-    "deploy:review": "pnpm build:review && pnpm --filter @tomokichi/yohaku exec wrangler deploy --config ../../apps/review/wrangler.jsonc",
-    "deploy:api": "pnpm --filter @tomokichi/api run deploy"
+    "fix": "biome check --write .",
+    "format": "biome format --write .",
+    "lint": "biome lint .",
+    "test": "turbo run test",
+    "test:watch": "turbo run test:watch"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.5",
-    "turbo": "^2.10.5",
-    "typescript": "^6.0.3"
+    "@biomejs/biome": "^2.5.14",
+    "cf": "1.0.0-rc.7",
+    "turbo": "^2.11.4",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.171.0"
   }
 }

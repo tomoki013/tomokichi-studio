@@ -27,18 +27,12 @@ jobs:
     # only uploads Worker versions; it never deploys them to production traffic.
     environment: production
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.11.0
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
+      - name: Set up toolchain (mise)
+        uses: jdx/mise-action@v4
 
       - run: pnpm install --frozen-lockfile
 
@@ -62,8 +56,8 @@ jobs:
             .filter((name) => {
               const dir = path.join(appsDir, name);
               const packagePath = path.join(dir, 'package.json');
-              const wranglerPath = path.join(dir, 'wrangler.jsonc');
-              if (!fs.existsSync(packagePath) || !fs.existsSync(wranglerPath)) return false;
+              const configPath = path.join(dir, 'cloudflare.config.ts');
+              if (!fs.existsSync(packagePath) || !fs.existsSync(configPath)) return false;
               const pkg = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
               return Boolean(pkg.dependencies?.['@tomokichi/app-site']);
             })
@@ -116,11 +110,12 @@ jobs:
             echo "Building ${site} (${package_name})"
             pnpm --filter "$package_name" build
 
-            output_file="$RUNNER_TEMP/wrangler-${site}.log"
+            output_file="$RUNNER_TEMP/cf-${site}.log"
             set +e
             (
               cd "apps/${site}"
-              pnpm exec wrangler versions upload \
+              pnpm exec cf-wrangler build &&
+              pnpm exec cf workers versions create --prebuilt \
                 --preview-alias "$PREVIEW_ALIAS" \
                 --message "PR #${{ github.event.pull_request.number }} ${COMMIT_SHA:0:7}"
             ) 2>&1 | tee "$output_file"
@@ -128,7 +123,7 @@ jobs:
             set -e
 
             if [[ $upload_status -ne 0 ]]; then
-              if grep -q "does not yet exist" "$output_file"; then
+              if grep -Eqi "does not (yet )?exist|worker not found|code: 10007" "$output_file"; then
                 printf -- '- **%s**: _Preview unavailable until this Worker receives its first Cloudflare deploy._\n' "$site" >> "$PREVIEW_FILE"
                 skipped_count=$((skipped_count + 1))
                 continue
@@ -155,7 +150,7 @@ jobs:
 
       - name: Post preview links to PR
         if: steps.deploy.outcome == 'success'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           PREVIEW_FILE: ${{ steps.deploy.outputs.preview_file }}
         with:

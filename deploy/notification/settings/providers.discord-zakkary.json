@@ -1,0 +1,6 @@
+{
+  "label": "Zakkary #問い合わせ通知",
+  "provider": "discord",
+  "address": "1554135150508511292/問い合わせ通知",
+  "enabled": true
+}

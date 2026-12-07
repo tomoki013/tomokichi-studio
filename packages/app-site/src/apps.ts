@@ -57,6 +57,14 @@ export const APP_BRANDS = [
     support: true,
     footer: true,
   },
+  {
+    slug: "pictole",
+    name: "Pictole",
+    publicUrl: appSiteUrl("pictole"),
+    workersUrl: appSiteWorkersUrl("pictole"),
+    support: true,
+    footer: true,
+  },
   // Unpublished brand sites: available for support forms, not linked from the main footer yet.
   {
     slug: "soonish",

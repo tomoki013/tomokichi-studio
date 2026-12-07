@@ -5,3 +5,24 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
+# miniflare 4 (via @cloudflare/vitest-pool-workers 0.18 and wrangler) pins
+# sharp 0.34.5 and undici 7.28.0, both with published advisories, and no
+# stable miniflare 4 release moves past them. Test/local runtime only; never
+# bundled into a Worker. Remove once pool-workers and wrangler depend on a
+# miniflare that already ships these versions.
+overrides:
+  "miniflare>sharp": "0.35.5"
+  "miniflare>undici": "^7.29.0"
+  # Patch releases for GHSA-wq5f-xc86-pv6w, GHSA-68fv-2mgg-jv7q and
+  # GHSA-ch52-4w7c-c8xp; keep the static-site build chain patched as well.
+  "sharp": "0.35.5"
+  "source-map-js": "1.2.2"
+  "http-cache-semantics": "4.3.0"
+  # vite 8.3.0–8.3.2 bundles a launch-editor with published advisories
+  # (dev server only). astro and vitest 4 still resolve into that range.
+  "vite@>=8.3.0 <8.3.3": "^8.3.3"
+  # apps/admin takes inquiry-platform's core from its release tag. Core's
+  # `workspace:*` dependency on the SDK only resolves inside that repository,
+  # and a git-hosted subdependency is blocked here, so it is dropped and
+  # apps/admin aliases `@inquiry-platform/sdk` to its own direct dependency.
+  "@inquiry-platform/core>@inquiry-platform/sdk": "-"

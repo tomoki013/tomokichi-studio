@@ -8,11 +8,12 @@
   },
   "exports": {
     "./AppSiteShell.astro": "./src/AppSiteShell.astro",
-    "./LocaleSwitcher.astro": "./src/LocaleSwitcher.astro",
+    "./LanguageSwitcher.astro": "./src/LanguageSwitcher.astro",
     "./AppHeroChrome.astro": "./src/AppHeroChrome.astro",
     "./AppStory.astro": "./src/AppStory.astro",
     "./AppSimpleSteps.astro": "./src/AppSimpleSteps.astro",
     "./CommercialTransactionsPage.astro": "./src/CommercialTransactionsPage.astro",
+    "./TelecommunicationsPage.astro": "./src/TelecommunicationsPage.astro",
     "./PhoneFrame.astro": "./src/PhoneFrame.astro",
     "./AppErrorPage.astro": "./src/AppErrorPage.astro",
     "./NewsFeed.astro": "./src/NewsFeed.astro",
@@ -27,9 +28,10 @@
     "./seo-assets": "./src/seo-assets.ts",
     "./i18n": "./src/i18n.ts",
     "./operator": "./src/operator.ts",
+    "./telecommunications": "./src/telecommunications.ts",
     "./urls": "./src/urls.ts"
   },
   "peerDependencies": {
-    "astro": "^7.1.3"
+    "astro": "^7.2.8"
   }
 }

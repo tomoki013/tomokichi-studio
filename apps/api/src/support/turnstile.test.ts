@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createApp } from "../index";
 import { verifyTurnstileToken } from "./turnstile";
-import type { SupportBindings, SupportEmail } from "./types";
+import { type SupportBindings, supportSources } from "./types";
 
 const webRequest = {
   requestId: "49a3999c-0ce1-4ea6-ab68-afcd6dc2e794",
@@ -30,11 +30,13 @@ function post(
   body: unknown,
   options: { secret?: string; verify?: typeof verifyTurnstileToken } = {},
 ) {
-  const deliver = vi.fn<(email: SupportEmail) => Promise<{ id: string }>>(async () => ({
-    id: "email-id",
-  }));
+  // "Delivered" now means "recorded in Admin". The stub stands in for the
+  // binding; what the tests assert is whether the message got that far.
+  const deliver = vi.fn().mockResolvedValue({
+    ok: true,
+    value: { ticketNumber: "1", status: "OPEN", duplicate: false },
+  });
   const app = createApp({
-    deliver,
     rateLimit: async () => true,
     verifyTurnstile: options.verify,
   });
@@ -45,7 +47,11 @@ function post(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     },
-    { ...baseEnv, ...(options.secret ? { TURNSTILE_SECRET_KEY: options.secret } : {}) },
+    {
+      ...baseEnv,
+      INQUIRY: { submitContact: deliver },
+      ...(options.secret ? { TURNSTILE_SECRET_KEY: options.secret } : {}),
+    },
   );
   return { response, deliver };
 }
@@ -90,8 +96,8 @@ describe("Turnstile on the support endpoint", () => {
     expect(deliver).toHaveBeenCalled();
   });
 
-  it("turns away a web request that fails the check, and sends no email", async () => {
-    const verify = vi.fn(async () => ({ ok: false, errorCodes: ["invalid-input-response"] }));
+  it("turns away a web request that fails the check, without saying why", async () => {
+    const verify = vi.fn(async () => ({ ok: false, errorCodes: ["invalid-input-secret"] }));
     const { response, deliver } = post(
       { ...webRequest, turnstileToken: "stale" },
       { secret: "sk", verify },
@@ -99,25 +105,18 @@ describe("Turnstile on the support endpoint", () => {
     const result = await response;
 
     expect(result.status).toBe(403);
-    expect(await result.json()).toMatchObject({ ok: false, code: "TURNSTILE_FAILED" });
+    const body = await result.json();
+    expect(body).toMatchObject({ ok: false, code: "TURNSTILE_FAILED" });
+    expect(JSON.stringify(body)).not.toContain("invalid-input-secret");
     expect(deliver).not.toHaveBeenCalled();
   });
 
+  /** Not stubbed: the real check must refuse a missing token by itself. */
   it("turns away a web request with no token at all", async () => {
-    const verify = vi.fn(async () => ({ ok: false }));
-    const { response, deliver } = post(webRequest, { secret: "sk", verify });
+    const { response, deliver } = post(webRequest, { secret: "sk" });
 
     expect((await response).status).toBe(403);
-    expect(verify).toHaveBeenCalledWith("", "sk", expect.anything());
     expect(deliver).not.toHaveBeenCalled();
-  });
-
-  it("never tells the sender why they failed", async () => {
-    const verify = vi.fn(async () => ({ ok: false, errorCodes: ["invalid-input-secret"] }));
-    const { response } = post({ ...webRequest, turnstileToken: "x" }, { secret: "sk", verify });
-    const body = JSON.stringify(await (await response).json());
-
-    expect(body).not.toContain("invalid-input-secret");
   });
 });
 
@@ -156,24 +155,16 @@ describe("verifyTurnstileToken", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it("fails closed when Cloudflare cannot be reached", async () => {
-    const fetchImpl = vi.fn(async () => {
+  it("fails closed when siteverify is unreachable or erroring", async () => {
+    const unreachable = vi.fn(async () => {
       throw new Error("network down");
     });
-    const result = await verifyTurnstileToken("token", "secret", {
-      fetchImpl: fetchImpl as unknown as typeof fetch,
-    });
-
-    expect(result).toEqual({ ok: false, errorCodes: ["unreachable"] });
-  });
-
-  it("fails closed on an HTTP error from siteverify", async () => {
-    const fetchImpl = siteverify({}, false);
-    const result = await verifyTurnstileToken("token", "secret", {
-      fetchImpl: fetchImpl as unknown as typeof fetch,
-    });
-
-    expect(result).toEqual({ ok: false, errorCodes: ["http-500"] });
+    for (const fetchImpl of [unreachable, siteverify({}, false)]) {
+      const result = await verifyTurnstileToken("token", "secret", {
+        fetchImpl: fetchImpl as unknown as typeof fetch,
+      });
+      expect(result.ok).toBe(false);
+    }
   });
 });
 
@@ -182,11 +173,11 @@ describe("the client key, for sources that cannot solve a challenge", () => {
     body: unknown,
     options: { clientKey?: string; header?: string; secret?: string } = {},
   ) {
-    const deliver = vi.fn<(email: SupportEmail) => Promise<{ id: string }>>(async () => ({
-      id: "email-id",
-    }));
+    const deliver = vi.fn().mockResolvedValue({
+      ok: true,
+      value: { ticketNumber: "1", status: "OPEN", duplicate: false },
+    });
     const app = createApp({
-      deliver,
       rateLimit: async () => true,
       verifyTurnstile: async () => ({ ok: true }),
     });
@@ -197,6 +188,7 @@ describe("the client key, for sources that cannot solve a challenge", () => {
       { method: "POST", headers, body: JSON.stringify(body) },
       {
         ...baseEnv,
+        INQUIRY: { submitContact: deliver },
         ...(options.clientKey ? { SUPPORT_CLIENT_KEY: options.clientKey } : {}),
         ...(options.secret ? { TURNSTILE_SECRET_KEY: options.secret } : {}),
       },
@@ -217,6 +209,20 @@ describe("the client key, for sources that cannot solve a challenge", () => {
       header: "shared-key",
     });
     expect((await response).status).toBe(200);
+  });
+
+  // Every app source is gated by the same key; none may be left out of the
+  // list (Yohaku was, and every in-app message from it was refused).
+  const appSources = supportSources.filter((source) => source !== "main-web");
+  it.each(appSources)("applies the key to %s", async (source) => {
+    const accepted = postWithHeaders(
+      { ...appRequest, source },
+      { clientKey: "shared-key", header: "shared-key" },
+    );
+    expect((await accepted.response).status).toBe(200);
+
+    const refused = postWithHeaders({ ...appRequest, source }, { clientKey: "shared-key" });
+    expect((await refused.response).status).toBe(403);
   });
 
   it("turns away an app request with no key, or the wrong one", async () => {

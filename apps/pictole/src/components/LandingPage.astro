@@ -1,0 +1,170 @@
+---
+import AppHeroChrome from "@tomokichi/app-site/AppHeroChrome.astro";
+import { appApplicationGraph, jsonLd as serializeJsonLd } from "@tomokichi/app-site/seo";
+import { appSiteUrl } from "@tomokichi/app-site/urls";
+import { facts as factList, steps as stepList } from "../lib/content";
+import AppScreen, { type Screen } from "./AppScreen.astro";
+import AppShell from "./AppShell.astro";
+
+type Locale = "ja" | "en";
+const { lang } = Astro.props as { lang: Locale };
+const ja = lang === "ja";
+const base = ja ? "/ja" : "";
+const storeLabel = ja ? "App Storeで近日公開" : "Coming soon on the App Store";
+const steps = stepList(ja);
+const facts = factList(ja);
+
+const description = ja
+  ? "Pictoleは、iPhone・iPad向けの写真ジグソーパズルです。写真やサンプルから9・16・25ピースのパズルを作り、完成すると端末内の深度推定で立体の木製シャドーボックスに。無料・広告なし・データは端末内だけ。"
+  : "Pictole is a photo jigsaw puzzle for iPhone and iPad. Make a 9-, 16-, or 25-piece puzzle from your photo or a sample; finish it and an on-device depth model turns it into a 3D wooden shadow box. Free, no ads, and nothing leaves your device.";
+
+const jsonLd = serializeJsonLd(
+  appApplicationGraph({
+    siteUrl: appSiteUrl("pictole"),
+    name: "Pictole",
+    description,
+    applicationCategory: "GameApplication",
+    operatingSystem: "iOS 17.0 or later, iPadOS 17.0 or later",
+    path: base || "/",
+    inLanguage: ["ja"],
+    image: "/assets/og.png",
+  }),
+);
+
+const shots: { screen: Screen; cap: [string, string] }[] = [
+  { screen: "home", cap: ["ホーム", "Home"] },
+  { screen: "create", cap: ["パズルをつくる", "Set up"] },
+  { screen: "play", cap: ["プレイ", "Play"] },
+  { screen: "complete", cap: ["完成", "Complete"] },
+  { screen: "garden", cap: ["わたしの箱庭", "Garden"] },
+];
+---
+
+<AppShell
+  lang={lang}
+  title={ja ? "写真をパズルにして、手のひらの箱庭に。" : "Turn a photo into a puzzle, then a shadow box."}
+  description={description}
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <div class="hero-copy" data-reveal>
+      <p class="eyebrow">PHOTO JIGSAW · SHADOW BOX</p>
+      <h1>
+        {ja ? (
+          <>写真をパズルにして、<br />手のひらの箱庭に。</>
+        ) : (
+          <>Turn a photo into a puzzle,<br />then into a little shadow box.</>
+        )}
+      </h1>
+      <p class="hero-lead">
+        {ja
+          ? "Pictoleは、iPhone・iPad向けの写真ジグソーパズルです。思い出の1枚をパズルにして、完成させると、写真が立体の木製シャドーボックスになってガーデンに並びます。"
+          : "Pictole is a photo jigsaw puzzle for iPhone and iPad. Make a puzzle from a photo you love; finish it, and the photo becomes a 3D wooden shadow box for your Garden."}
+      </p>
+      <div class="hero-actions">
+        <span class="store-soon" aria-disabled="true">
+          <span class="store-soon-dot" aria-hidden="true"></span>
+          <span>{storeLabel}</span>
+        </span>
+        <a class="hero-link" href={`${base}/#how`}>{ja ? "遊び方を見る" : "See how it works"} <span aria-hidden="true">→</span></a>
+      </div>
+      <small class="hero-note">
+        {ja
+          ? "無料・広告なし・アカウント不要。iPhone・iPad（iOS 17以降）。アプリの表示は日本語です。"
+          : "Free, no ads, no account. iPhone and iPad, iOS 17+. The app's interface is in Japanese."}
+      </small>
+    </div>
+
+    <div class="hero-visual" data-reveal>
+      <AppScreen lang={lang} screen="complete" size="lg" priority class="hero-phone hero-phone-back" />
+      <AppScreen lang={lang} screen="home" size="lg" priority class="hero-phone hero-phone-front" />
+    </div>
+
+    <AppHeroChrome
+      lang={lang}
+      date="2026-12-07"
+      news={ja ? "Pictole公式サイトを公開しました" : "The official Pictole website is now live"}
+      newsHref={`${base}/updates`}
+    />
+  </section>
+
+  <section class="section how" id="how">
+    <header class="section-title" data-reveal>
+      <p class="eyebrow">HOW IT WORKS</p>
+      <h2>{ja ? "選んで、組んで、飾る。" : "Pick, piece together, keep."}</h2>
+    </header>
+    <ol class="step-grid">
+      {steps.map(([n, title, body]) => (
+        <li data-reveal>
+          <span class="step-number" aria-hidden="true">{n}</span>
+          <h3>{title}</h3>
+          <p>{body}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="how-note" data-reveal>
+      {ja
+        ? "途中でアプリを閉じても、未完成のパズルは自動で保存されます。"
+        : "Close the app mid-puzzle and it's saved automatically; pick up where you left off."}
+    </p>
+  </section>
+
+  <section class="section private" id="private">
+    <div class="private-card" data-reveal>
+      <div>
+        <p class="eyebrow">ON YOUR DEVICE</p>
+        <h2>{ja ? "写真は、端末の外へ出ません。" : "Your photos never leave your device."}</h2>
+        <p>
+          {ja
+            ? "パズルづくりも、深度推定モデル（Depth Anything V2 Small）による箱庭づくりも、すべて端末の中で行います。アカウント、広告、トラッキング、アナリティクス、通信はありません。写真はiOSの写真ピッカーで選んだものだけを使います。"
+            : "Making the puzzle and building the shadow box with a depth model (Depth Anything V2 Small) both happen on your device. No account, no ads, no tracking, no analytics, no network. The app only sees the photos you pick in the iOS photo picker."}
+        </p>
+        <a class="text-link" href={`${base}/privacy`}>{ja ? "プライバシーポリシー" : "Privacy Policy"} →</a>
+      </div>
+      <dl class="fact-list">
+        {facts.map(([term, value]) => (
+          <div>
+            <dt>{term}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section screens" id="screens">
+    <header class="section-title" data-reveal>
+      <p class="eyebrow">{ja ? "実際のアプリ画面" : "REAL APP CAPTURES"}</p>
+      <h2>{ja ? "1枚の写真が、箱庭になるまで。" : "From one photo to a shadow box."}</h2>
+      <p>
+        {ja
+          ? "iPhone 17 Pro Maxのシミュレータで撮影した、実際の画面です。"
+          : "Captured from the running app on an iPhone 17 Pro Max simulator. The app's interface is in Japanese."}
+      </p>
+    </header>
+    <div class="shot-gallery" data-reveal>
+      {shots.map((s) => (
+        <AppScreen screen={s.screen} size="sm" lang={lang} label={s.cap[ja ? 0 : 1]} />
+      ))}
+    </div>
+  </section>
+
+  <section class="section closing" id="download">
+    <div class="closing-card" data-reveal>
+      <p class="eyebrow">COMING SOON</p>
+      <h2>{ja ? "まもなくApp Storeで。" : "Coming soon to the App Store."}</h2>
+      <p>
+        {ja
+          ? "公開準備中です。ご質問はサポートページからどうぞ。"
+          : "Pictole is being prepared for release. Questions are welcome on the support page."}
+      </p>
+      <div class="closing-actions">
+        <span class="store-soon" aria-disabled="true">
+          <span class="store-soon-dot" aria-hidden="true"></span>
+          <span>{storeLabel}</span>
+        </span>
+        <a class="text-link" href={`${base}/support`}>{ja ? "サポート" : "Support"} →</a>
+      </div>
+    </div>
+  </section>
+</AppShell>

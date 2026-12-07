@@ -38,9 +38,41 @@
       "port": 4328
     },
     {
+      "name": "pictole",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@tomokichi/pictole", "dev"],
+      "port": 4331
+    },
+    {
       "name": "doodle",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "@tomokichi/doodle", "dev"],
+      "port": 4330
+    },
+    {
+      "name": "api",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@tomokichi/api", "exec", "cf", "dev", "--port", "8797"],
+      "port": 8797
+    },
+    {
+      "name": "admin-stack",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@tomokichi/admin",
+        "exec",
+        "cf-wrangler",
+        "dev",
+        "--port",
+        "8790"
+      ],
+      "port": 8790
+    },
+    {
+      "name": "admin",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@tomokichi/admin", "dev"],
       "port": 4330
     }
   ]

@@ -1,6 +1,6 @@
 import { supportAppBrands } from "@tomokichi/app-site/apps";
 
-export const supportSources = ["remeet-ios", "colorvia-ios", "main-web"] as const;
+export const supportSources = ["remeet-ios", "colorvia-ios", "yohaku-ios", "main-web"] as const;
 export const supportApps = [...supportAppBrands.map((app) => app.slug), "other"] as const;
 export const supportCategories = ["question", "bug", "feature", "other"] as const;
 
@@ -45,9 +45,8 @@ export interface SupportBindings {
   SUPPORT_FROM_EMAIL: string;
   MAIN_SITE_ORIGIN: string;
   MAIN_SITE_WORKERS_ORIGIN: string;
-  SUPPORT_MOCK_DELIVERY?: string;
   /**
-   * Turnstile's secret key, set with `wrangler secret put`. Absent means the
+   * Turnstile's secret key, set with `cf workers secrets update`. Absent means the
    * web form is not behind Turnstile and nothing is verified.
    */
   TURNSTILE_SECRET_KEY?: string;

@@ -1,0 +1,64 @@
+name: Deploy worker
+
+# Shared body of every production deploy. It exists so that the deployment
+# order between Workers lives in one place (deploy.yml) instead of being spread
+# across one workflow file per app.
+on:
+  workflow_call:
+    inputs:
+      app:
+        description: Directory under apps/ holding the Worker.
+        required: true
+        type: string
+      build-filter:
+        description: pnpm filter to build first. Empty when the Worker needs no build.
+        required: false
+        default: ""
+        type: string
+      ref:
+        description: Commit to deploy.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Set up toolchain (mise)
+        uses: jdx/mise-action@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        if: inputs.build-filter != ''
+        # Only apps/main reads this. Turnstile's site key is public and baked in
+        # at build time; unset, the support form renders without a widget —
+        # which is exactly what should happen until the matching API secret
+        # exists.
+        env:
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
+        run: pnpm --filter ${{ inputs.build-filter }} build
+      # cf CLI. A Worker with a framework build (the Astro sites, the Vite admin)
+      # is bundled by cf's wrangler build adapter into Build Output and deployed
+      # with --prebuilt, because cf cannot build Astro itself yet; the API has no
+      # framework, so cf builds and deploys it directly.
+      - name: Deploy
+        working-directory: apps/${{ inputs.app }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_QUIET: "1"
+          BUILD_FILTER: ${{ inputs.build-filter }}
+        run: |
+          set -euo pipefail
+          if [ -n "$BUILD_FILTER" ]; then
+            pnpm exec cf-wrangler build
+            pnpm exec cf deploy --prebuilt
+          else
+            pnpm exec cf deploy
+          fi

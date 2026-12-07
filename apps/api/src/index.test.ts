@@ -4,6 +4,25 @@ import { createApp } from "./index";
 import { sendSupportEmail } from "./support/email";
 import type { SupportBindings, SupportEmail } from "./support/types";
 
+/**
+ * Where a support message goes now: Admin Core, and only there.
+ *
+ * Every test that posts a valid message supplies this stub, because the route
+ * accepts a submission by writing it to Admin — there is no mail carrying
+ * the message any more, and an environment without Admin Core refuses. What
+ * the stub records is what crosses the binding, which is what the PII tests
+ * and the "no email" tests read.
+ */
+function fakeCore(
+  result: unknown = {
+    ok: true,
+    value: { ticketNumber: "1", receiptId: "thread-abc", status: "OPEN", duplicate: false },
+  },
+) {
+  const submitContact = vi.fn().mockResolvedValue(result);
+  return { core: { submitContact }, submitContact };
+}
+
 describe("GET /api/v1/health", () => {
   it("returns the API status", async () => {
     const app = createApp();
@@ -50,14 +69,12 @@ function post(
   body: unknown,
   options: {
     origin?: string;
-    deliver?: (email: SupportEmail) => Promise<{ id: string }>;
     rate?: boolean;
+    /** Extra bindings. `INQUIRY` defaults to a stub that accepts. */
+    env?: Partial<SupportBindings & { INQUIRY: unknown }>;
   } = {},
 ) {
   const app = createApp({
-    deliver: options.deliver
-      ? (email) => options.deliver?.(email) as Promise<{ id: string }>
-      : async () => ({ id: "email-id" }),
     rateLimit: async () => options.rate ?? true,
   });
   const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -65,47 +82,48 @@ function post(
   return app.request(
     "https://api.example.com/api/v1/support",
     { method: "POST", headers, body: JSON.stringify(body) },
-    env,
+    { ...env, INQUIRY: fakeCore().core, ...options.env },
   );
 }
 
 describe("POST /api/v1/support", () => {
-  it("accepts a valid request", async () => {
+  // The platform's receipt mail quotes the thread id as 受付ID, not the
+  // caller's request id. A form showing a number must be able to show that one.
+  it("returns the platform's receipt id beside the echoed request id", async () => {
     const response = await post(validRequest);
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ ok: true, requestId: validRequest.requestId });
+    expect(await response.json()).toEqual({
+      ok: true,
+      requestId: validRequest.requestId,
+      receiptId: "thread-abc",
+    });
   });
 
-  it("accepts and labels apps from the shared brand registry", async () => {
-    const deliver = vi.fn<(email: SupportEmail) => Promise<{ id: string }>>(async () => ({
-      id: "email-id",
-    }));
-    const response = await post({ ...validRequest, app: "yohaku" }, { deliver });
+  it("accepts apps from the shared brand registry and hands the slug to Admin", async () => {
+    const { core, submitContact } = fakeCore();
+    const response = await post({ ...validRequest, app: "yohaku" }, { env: { INQUIRY: core } });
     expect(response.status).toBe(200);
-    expect(deliver.mock.calls[0]?.[0].subject).toContain("[Yohaku]");
+    expect(submitContact.mock.calls[0]?.[0]).toMatchObject({ projectSlug: "yohaku" });
   });
 
   it("accepts a request with no email when no reply is requested", async () => {
     const { email: _email, ...withoutEmail } = validRequest;
-    const deliver = vi.fn<(email: SupportEmail) => Promise<{ id: string }>>(async () => ({
-      id: "email-id",
-    }));
-    const response = await post(withoutEmail, { deliver });
+    const { core, submitContact } = fakeCore();
+    const response = await post(withoutEmail, { env: { INQUIRY: core } });
     expect(response.status).toBe(200);
-    expect(deliver.mock.calls[0]?.[0].replyTo).toBeUndefined();
+    expect(submitContact.mock.calls[0]?.[0]).toMatchObject({ email: undefined });
   });
 
   it("accepts an empty-string email the same as an omitted one (Remeet iOS always sends the key)", async () => {
-    const deliver = vi.fn<(email: SupportEmail) => Promise<{ id: string }>>(async () => ({
-      id: "email-id",
-    }));
+    const { core, submitContact } = fakeCore();
     const response = await post(
       { ...validRequest, source: "remeet-ios", name: "", email: "" },
-      { deliver },
+      { env: { INQUIRY: core } },
     );
     expect(response.status).toBe(200);
-    expect(deliver.mock.calls[0]?.[0].replyTo).toBeUndefined();
-    expect(deliver.mock.calls[0]?.[0].text).toContain("（未入力・返信不要）");
+    const input = submitContact.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(input.email).toBeUndefined();
+    expect(input.name).toBeUndefined();
   });
 
   it("accepts the Colorvia iOS source", async () => {
@@ -113,22 +131,44 @@ describe("POST /api/v1/support", () => {
     expect(response.status).toBe(200);
   });
 
-  it("accepts empty name and email together", async () => {
-    const response = await post({ ...validRequest, name: "", email: "" });
-    expect(response.status).toBe(200);
-  });
+  // What Yohaku iOS sends: no subject field, the subject folded into the
+  // message, and an empty email when no reply is wanted. Builds already in
+  // people's hands post to the legacy path, newer ones to v1.
+  it.each(["/api/support", "/api/v1/support"])(
+    "accepts the Yohaku iOS source on %s",
+    async (path) => {
+      const { core, submitContact } = fakeCore();
+      const response = await createApp({ rateLimit: async () => true }).request(
+        `https://api.example.com${path}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...validRequest,
+            source: "yohaku-ios",
+            app: "yohaku",
+            category: "question",
+            name: "",
+            email: "",
+            message: "件名: 使い方\n\nこれは十分な長さの問い合わせ内容です。",
+          }),
+        },
+        { ...env, INQUIRY: core },
+      );
+      expect(response.status).toBe(200);
+      expect(submitContact.mock.calls[0]?.[0]).toMatchObject({ projectSlug: "yohaku" });
+    },
+  );
 
-  it("silently accepts (without delivering) a honeypot-triggered submission", async () => {
-    const deliver = vi.fn<(email: SupportEmail) => Promise<{ id: string }>>(async () => ({
-      id: "email-id",
-    }));
+  it("silently accepts (without recording) a honeypot-triggered submission", async () => {
+    const { core, submitContact } = fakeCore();
     const response = await post(
       { ...validRequest, website: "http://spam.example.com" },
-      { deliver },
+      { env: { INQUIRY: core } },
     );
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ok: true, requestId: validRequest.requestId });
-    expect(deliver).not.toHaveBeenCalled();
+    expect(submitContact).not.toHaveBeenCalled();
   });
 
   it("reports missing required fields", async () => {
@@ -171,42 +211,61 @@ describe("POST /api/v1/support", () => {
     });
   });
 
-  it("does not deliver honeypot submissions", async () => {
-    const deliver = vi.fn<(email: SupportEmail) => Promise<{ id: string }>>(async () => ({
-      id: "email-id",
-    }));
-    const response = await post({ ...validRequest, website: "spam.example" }, { deliver });
-    expect(response.status).toBe(200);
-    expect(deliver).not.toHaveBeenCalled();
-  });
-
   it("returns 429 when rate limited", async () => {
     const response = await post(validRequest, { rate: false });
     expect(response.status).toBe(429);
     expect(await response.json()).toMatchObject({ code: "RATE_LIMITED" });
   });
 
-  it("returns 502 without exposing delivery details", async () => {
-    const response = await post(validRequest, {
-      deliver: async () => {
-        throw new Error("secret upstream response");
-      },
-    });
-    expect(response.status).toBe(502);
-    expect(JSON.stringify(await response.json())).not.toContain("secret upstream");
+  /**
+   * The message has one home. If Admin Core cannot write it, the sender is
+   * told to try again — a 200 here would mean a message that exists nowhere.
+   * Nothing about the upstream failure reaches the response.
+   */
+  it("returns 502 when Admin Core rejects or throws, without exposing why", async () => {
+    const rejecting = fakeCore({
+      ok: false,
+      error: { code: "INTERNAL_ERROR", message: "secret upstream" },
+    }).core;
+    const throwing = { submitContact: vi.fn().mockRejectedValue(new Error("secret upstream")) };
+    for (const core of [rejecting, throwing]) {
+      const response = await post(validRequest, { env: { INQUIRY: core } });
+      expect(response.status).toBe(502);
+      expect(JSON.stringify(await response.json())).not.toContain("secret upstream");
+    }
   });
 
-  it("normalizes reply-to and sets an idempotency key", async () => {
-    const deliver = vi.fn<(email: SupportEmail) => Promise<{ id: string }>>(async () => ({
-      id: "email-id",
-    }));
-    await post(validRequest, { deliver });
-    const email = deliver.mock.calls[0]?.[0];
-    expect(email?.replyTo).toBe("user@example.com");
-    expect(email?.idempotencyKey).toBe(`support-${validRequest.requestId}`);
-    expect(email?.html).toContain("&lt;script&gt;");
-    expect(email?.html).not.toContain("<script>");
-    expect(email?.text).toContain("問い合わせ内容");
+  it("refuses rather than accepts when there is no Admin Core to write to", async () => {
+    const response = await post(validRequest, { env: { INQUIRY: undefined } });
+    expect(response.status).toBe(502);
+  });
+
+  /**
+   * The property this whole change is for. The route has no mail dependency
+   * left to assert against, so the assertion is on the surface that remains:
+   * a valid submission produces exactly one call to Admin Core, keyed on the
+   * request id so a retry cannot make a second ticket, and no `fetch` to any
+   * mail provider at all.
+   */
+  it("records the message once, keyed on the request id, and mails nobody", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("no network"));
+    try {
+      const { core, submitContact } = fakeCore();
+      const response = await post(validRequest, { env: { INQUIRY: core } });
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({
+        ok: true,
+        requestId: validRequest.requestId,
+        receiptId: "thread-abc",
+      });
+      expect(submitContact).toHaveBeenCalledTimes(1);
+      const [input] = submitContact.mock.calls[0] as [Record<string, unknown>];
+      expect(input.idempotencyKey).toBe(validRequest.requestId);
+      expect(input.email).toBe("user@example.com");
+      expect(fetchSpy).not.toHaveBeenCalled();
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
 
   it("rejects an unknown Origin", async () => {
@@ -215,23 +274,12 @@ describe("POST /api/v1/support", () => {
     expect(await response.json()).toMatchObject({ code: "ORIGIN_NOT_ALLOWED" });
   });
 
-  it("accepts an allowed Origin and returns CORS headers", async () => {
-    const response = await post(validRequest, {
-      origin: "https://tmkch.io",
-    });
-    expect(response.status).toBe(200);
-    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("https://tmkch.io");
-  });
-
-  it("also accepts the active Workers main-site origin", async () => {
-    const origin = "https://tomokichi-main.tomoki-ttttt.workers.dev";
-    const response = await post(validRequest, { origin });
-    expect(response.status).toBe(200);
-    expect(response.headers.get("Access-Control-Allow-Origin")).toBe(origin);
-  });
-
-  it("accepts an Origin-less iOS request", async () => {
-    expect((await post(validRequest)).status).toBe(200);
+  it("accepts the main site and its Workers origin, with CORS headers", async () => {
+    for (const origin of ["https://tmkch.io", "https://tomokichi-main.tomoki-ttttt.workers.dev"]) {
+      const response = await post(validRequest, { origin });
+      expect(response.status).toBe(200);
+      expect(response.headers.get("Access-Control-Allow-Origin")).toBe(origin);
+    }
   });
 
   it("handles preflight for allowed origins", async () => {
@@ -283,5 +331,21 @@ describe("Resend delivery", () => {
         fetcher as typeof fetch,
       ),
     ).rejects.toThrow("status 500");
+  });
+});
+
+describe("Public API cannot read Ticket internals", () => {
+  it("has no read endpoint for tickets or support threads", async () => {
+    for (const path of [
+      "/api/tickets/private-id",
+      "/api/admin/tickets",
+      "/api/v1/tickets",
+      "/api/support/threads/private-id",
+    ]) {
+      const response = await createApp().request(`https://tmkch.io${path}`, {}, {
+        INQUIRY: {},
+      } as never);
+      expect(response.status, path).toBe(404);
+    }
   });
 });

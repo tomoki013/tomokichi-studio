@@ -1,0 +1,22 @@
+---
+import TelecommunicationsPage from "@tomokichi/app-site/TelecommunicationsPage.astro";
+import AppShell from "../../components/AppShell.astro";
+import { remeetTelecommunicationsSections, remeetTelecommunicationsSummary } from "../../lib/telecommunications-content";
+import "../../styles/global.css";
+---
+
+<AppShell
+  lang="en"
+  title="Telecommunications Business Act Disclosure"
+  page="legal/telecommunications"
+  description="Remeet's Article 16 telecommunications business notification, service conditions, communications, and user information."
+>
+  <TelecommunicationsPage
+    lang="en"
+    appName="Remeet"
+    appSlug="remeet"
+    summary={remeetTelecommunicationsSummary}
+    sections={remeetTelecommunicationsSections}
+    lastUpdated={["2026年9月8日", "September 8, 2026"]}
+  />
+</AppShell>

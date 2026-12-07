@@ -1,0 +1,22 @@
+---
+import TelecommunicationsPage from "@tomokichi/app-site/TelecommunicationsPage.astro";
+import AppShell from "../../../components/AppShell.astro";
+import { remeetTelecommunicationsSections, remeetTelecommunicationsSummary } from "../../../lib/telecommunications-content";
+import "../../../styles/global.css";
+---
+
+<AppShell
+  lang="ja"
+  title="電気通信事業法に基づく表記"
+  page="legal/telecommunications"
+  description="Remeetの電気通信事業法第16条に基づく届出、サービス内容、利用条件、通信・利用者情報の取扱いを掲載しています。"
+>
+  <TelecommunicationsPage
+    lang="ja"
+    appName="Remeet"
+    appSlug="remeet"
+    summary={remeetTelecommunicationsSummary}
+    sections={remeetTelecommunicationsSections}
+    lastUpdated={["2026年9月8日", "September 8, 2026"]}
+  />
+</AppShell>

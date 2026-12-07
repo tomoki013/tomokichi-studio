@@ -494,6 +494,66 @@ export const apps: AppItem[] = [
     order: 7,
   },
   {
+    slug: "pictole",
+    name: "Pictole",
+    tagline: {
+      ja: "写真をパズルにして、手のひらの箱庭に。",
+      en: "Turn a photo into a puzzle, then a shadow box.",
+    },
+    description: {
+      ja: "写真やサンプルから作るジグソーパズル。完成すると、端末内の深度推定で写真が立体の木製シャドーボックスになります。",
+      en: "A jigsaw made from your photo or a sample. Finish it and an on-device depth model turns the photo into a 3D wooden shadow box.",
+    },
+    concept: {
+      ja: "写真の箱庭",
+      en: "Photo shadow box",
+    },
+    origin: {
+      ja: "撮った写真は、見返されないまま増えていく。1枚をゆっくり組み直して、手元に飾れる形にしたかった。",
+      en: "Photos pile up and rarely get looked at again. I wanted a slow way to rebuild one, and keep it somewhere you can see.",
+    },
+    status: "developing",
+    platform: ["iPhone", "iPad"],
+    iconClass: "pictole",
+    accent: "#5F7A55",
+    screen: "pictole-home",
+    url: appSiteUrl("pictole"),
+    detail: {
+      highlights: {
+        ja: [
+          "写真ピッカーで選んだ写真か、同梱サンプルでパズルを作成",
+          "9・16・25ピース。回転モードとヒントあり",
+          "完成すると端末内の深度推定モデルで立体のシャドーボックスに",
+          "未完成のパズルは自動保存",
+        ],
+        en: [
+          "Make a puzzle from a photo you pick, or a bundled sample",
+          "9, 16, or 25 pieces, with a rotation mode and hints",
+          "Finished photos become 3D shadow boxes via an on-device depth model",
+          "Unfinished puzzles save automatically",
+        ],
+      },
+      pricing: {
+        ja: "無料。アプリ内課金・広告はありません。",
+        en: "Free. No in-app purchases and no ads.",
+      },
+      requirements: {
+        ja: "iPhone・iPad（iOS 17以降）",
+        en: "iPhone and iPad, iOS 17 or later",
+      },
+      privacy: {
+        ja: "処理もデータもすべて端末内。アカウント・トラッキング・通信はありません。",
+        en: "All processing and data stay on device. No account, tracking, or network use.",
+      },
+      languages: {
+        ja: "日本語",
+        en: "Japanese",
+      },
+    },
+    featured: true,
+    order: 8,
+  },
+  {
     slug: "rough-board",
     name: "Rough Board",
     tagline: {
@@ -551,7 +611,7 @@ export const apps: AppItem[] = [
       },
     },
     featured: true,
-    order: 8,
+    order: 9,
   },
   {
     slug: "doodle",
@@ -607,7 +667,7 @@ export const apps: AppItem[] = [
       },
     },
     featured: true,
-    order: 9,
+    order: 10,
   },
 ];
 

@@ -103,7 +103,17 @@ no `detail`, and one without captures has no `screen`, so nothing on that page
 claims to be a screenshot when it isn't.
 
 That downsamples to WebP in `src/assets/screens/`, where Astro resizes per
-breakpoint. Render them through the app's local `AppScreen.astro`, which wraps
+breakpoint. Screens the UI test cannot reach — a Home Screen or Lock Screen
+with the app's widgets placed on it, a detail screen behind a tap — can be
+taken by hand on the same simulator and fixture (`xcrun simctl io <device>
+screenshot`) and dropped into the capture folder under the same
+`<lang>-<nn>-<name>.png` naming; run the importer with `--keep` so it adds to
+the folder. Whatever the fixture puts on screen is what ships, so keep it free
+of anything that reads as a real person, names included.
+
+Share images should come from the same captures. Remeet draws its
+`og.png`/`og-ja.png` with `scripts/build-og.mjs`; re-run it after re-importing
+screenshots. Render them through the app's local `AppScreen.astro`, which wraps
 `@tomokichi/app-site/PhoneFrame.astro` — the shared iPhone 17 Pro frame. Do not
 size the bitmap inside a frame from page CSS; the frame owns its geometry, and
 a stray `height` or `object-fit` rule on a descendant `img` will distort it.
@@ -154,14 +164,12 @@ engine or an assistant nothing.
 
 Brand sites hosted by the shared `asset-cache-worker` can opt into Universal
 Links without adding an app-specific Worker. Add these values to the site's
-`wrangler.jsonc`:
+`cloudflare.config.ts` (`worker.env`):
 
-```jsonc
-"vars": {
-  "APPLE_APP_ID": "<Apple Team ID>.<bundle identifier>",
-  "APP_STORE_URL": "https://apps.apple.com/app/id<store id>",
-  "UNIVERSAL_LINK_PATHS": "[\"/open\"]"
-}
+```ts
+APPLE_APP_ID: bindings.text("<Apple Team ID>.<bundle identifier>"),
+APP_STORE_URL: bindings.text("https://apps.apple.com/app/id<store id>"),
+UNIVERSAL_LINK_PATHS: bindings.text('["/open"]'),
 ```
 
 The Worker then serves `/.well-known/apple-app-site-association` directly as

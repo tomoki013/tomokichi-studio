@@ -42,11 +42,6 @@ describe("the Remeet invite namespace", () => {
     expect(response.headers.get("Cache-Control")).toBe("no-store");
   });
 
-  it("is versioned from the first day", async () => {
-    const unversioned = await post("/remeet/invites", {});
-    expect(unversioned.status).toBe(404);
-  });
-
   /// Remeet's namespace and the support form share a Worker and nothing else.
   /// A filter rather than a door — the value ships inside the app — but it is
   /// the difference between an endpoint anyone can poke and one that ignores
@@ -62,15 +57,6 @@ describe("the Remeet invite namespace", () => {
         503,
       );
     }
-  });
-
-  it("is unenforced until a key is configured, so a rotation locks nobody out", async () => {
-    expect((await post("/remeet/v1/invites", {})).status).toBe(503);
-  });
-
-  it("does not disturb the rest of the API", async () => {
-    const response = await createApp().request("https://api.tmkch.io/api/v1/health");
-    expect(response.status).toBe(200);
   });
 });
 

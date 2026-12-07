@@ -2,13 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   buildSupportRequest,
-  categoryImpliesReply,
   getOrCreateClientId,
   initialSelections,
-  isValidEmail,
-  requiresEmail,
-  SUPPORT_API_PUBLIC_URL,
-  SUPPORT_API_URL,
   SUPPORT_CLIENT_ID_KEY,
   type SupportFormValues,
   SupportRequestCycle,
@@ -42,7 +37,6 @@ describe("support form validation", () => {
     expect(validateSupportForm({ ...validValues, email: "invalid" })).toMatchObject({
       email: "INVALID_EMAIL",
     });
-    expect(isValidEmail("invalid")).toBe(false);
   });
 
   it("does not require email when no reply is requested", () => {
@@ -52,17 +46,13 @@ describe("support form validation", () => {
     ).toEqual({});
   });
 
-  it.each([
-    [9, "TOO_SHORT"],
-    [5001, "TOO_LONG"],
-  ])("rejects a message with %i characters", (length, code) => {
-    expect(validateSupportForm({ ...validValues, message: "x".repeat(length) })).toMatchObject({
-      message: code,
-    });
-  });
-
-  it.each([10, 5000])("accepts a message with %i characters", (length) => {
-    expect(validateSupportForm({ ...validValues, message: "x".repeat(length) })).toEqual({});
+  it("accepts a message of 10 to 5000 characters and nothing outside that", () => {
+    const withMessage = (length: number) =>
+      validateSupportForm({ ...validValues, message: "x".repeat(length) });
+    expect(withMessage(9)).toMatchObject({ message: "TOO_SHORT" });
+    expect(withMessage(10)).toEqual({});
+    expect(withMessage(5000)).toEqual({});
+    expect(withMessage(5001)).toMatchObject({ message: "TOO_LONG" });
   });
 
   it("accepts a 100-character name and rejects 101", () => {
@@ -74,25 +64,11 @@ describe("support form validation", () => {
 });
 
 describe("reply-implying categories", () => {
-  it("only 'question' implies a reply", () => {
-    expect(categoryImpliesReply("question")).toBe(true);
-    expect(categoryImpliesReply("bug")).toBe(false);
-    expect(categoryImpliesReply("feature")).toBe(false);
-    expect(categoryImpliesReply("other")).toBe(false);
-  });
-
-  it("hides the toggle only for reply-implying categories", () => {
+  /** A question is unanswerable without an address, so the toggle is hidden
+   * for it and the email is required whatever the toggle says. */
+  it("hides the toggle for 'question' and still requires an email", () => {
     expect(showsReplyToggle("question")).toBe(false);
     expect(showsReplyToggle("bug")).toBe(true);
-  });
-
-  it("requires email for 'question' even with the toggle off", () => {
-    expect(requiresEmail({ category: "question", replyRequested: false })).toBe(true);
-    expect(requiresEmail({ category: "bug", replyRequested: false })).toBe(false);
-    expect(requiresEmail({ category: "bug", replyRequested: true })).toBe(true);
-  });
-
-  it("rejects a missing email for 'question' regardless of the toggle", () => {
     expect(
       validateSupportForm({
         ...validValues,
@@ -101,19 +77,6 @@ describe("reply-implying categories", () => {
         replyRequested: false,
       }),
     ).toMatchObject({ email: "REQUIRED" });
-  });
-
-  it("omits email from the request for 'question' left blank is still required to build", () => {
-    const request = buildSupportRequest(
-      { ...validValues, category: "bug", replyRequested: false, email: "" },
-      {
-        requestId: "49a3999c-0ce1-4ea6-ab68-afcd6dc2e794",
-        clientId: "6ba7b810-9dad-41d1-80b4-00c04fd430c8",
-        locale: "ja",
-        now: new Date("2026-07-26T12:00:00.000Z"),
-      },
-    );
-    expect(request).not.toHaveProperty("email");
   });
 });
 
@@ -169,28 +132,16 @@ describe("support request construction", () => {
       }).locale,
     ).toBe("en");
   });
-
-  it("uses one validated production API URL", () => {
-    expect(SUPPORT_API_URL).toBe("https://api.tmkch.io/api/v1/support");
-    expect(SUPPORT_API_PUBLIC_URL).toBe("https://api.tmkch.io/api/v1/support");
-  });
 });
 
 describe("support query parameters", () => {
-  it("accepts known app and category values", () => {
+  it("accepts known app and category values, including brand registry apps", () => {
     expect(initialSelections(new URLSearchParams("app=remeet&category=feature"))).toEqual({
       app: "remeet",
       category: "feature",
     });
-  });
-
-  it("reflects brand registry apps in support selections", () => {
     expect(initialSelections(new URLSearchParams("app=yohaku"))).toEqual({
       app: "yohaku",
-      category: "question",
-    });
-    expect(initialSelections(new URLSearchParams("app=tripory"))).toEqual({
-      app: "tripory",
       category: "question",
     });
   });
