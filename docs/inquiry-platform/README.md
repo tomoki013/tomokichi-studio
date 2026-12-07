@@ -4,11 +4,11 @@
 
 お問い合わせ・通報・運営 API（`admin.tmkch.io`）は、公開 OSS の [tomoki013/inquiry-platform](https://github.com/tomoki013/inquiry-platform) を Tomokichi の設定でデプロイしたものです。基盤は API とセキュリティの共通部分だけを提供し、Studio の管理画面 UI はこの Repository の `apps/admin` にあります。基盤には Tomokichi 固有の値は無く、それらはすべてこの Repository に置いています（ADR-023）。
 
-## v0.20.2: Discord の投稿先が無い間の通知を残す（2026-12-07）
+## v0.21.2: Discord の投稿先が無い間の通知を残す（2026-12-07 反映）
 
-- v0.20.1 に inquiry-platform #50 だけを足した版（`release/v0.20.x` ブランチ）。Project の Discord Bot が `waiting_for_channel` を返したとき、通知を完了扱いで捨てず `DISCORD_CHANNEL_UNAVAILABLE` で再試行し、使い切ったら配送処理画面に残す。
-- v0.21.x は cf CLI 用の `*.config.ts` への設定移行と外部メール（migration 0026〜0030）を含むため、今回は上げていない。
-- migration・SDK・設定の変更は無い。デプロイは `deploy api` のみ。ロールバックは `release.json` を `v0.20.1` に戻して `deploy api`。
+- inquiry-platform #50。Project の Discord Bot が `waiting_for_channel` を返したとき、通知を完了扱いで捨てず `DISCORD_CHANNEL_UNAVAILABLE` で再試行し、使い切ったら配送処理画面に残す。
+- **本番の Core は 2026-12-07 に、この Repository の外の設定で v0.21.1（外部メール、migration 0026〜0030 適用済み）が出ていた。** そのため v0.21.2 は、本番で動いていた版と変数・bindings が全文一致することを確かめた設定から `deploy api` 相当（Core のみ）で出した。反映後 `cb358b3e-8881-436b-b0df-1a6f0fdff03e`、切り戻し先 `99e06094-e1e9-4a8a-8b9e-137614e0ef56`（v0.21.1）。
+- **未対応**: v0.21.x は `deploy/inquiry-platform/*.config.ts`（cf 形式）を要求し、本番の `EXTERNAL_MAIL_*` 変数もまだこの Repository に無い。設定を移すまで `pnpm deploy:inquiry` は使えない（`check` が jsonc を拒否して止まる）。移す前に Core を出し直すと外部メールが消える。
 
 ## v0.19.0: 返信の差出人と署名を Project のアドレスから選ぶ
 
