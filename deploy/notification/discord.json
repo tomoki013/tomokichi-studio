@@ -1,0 +1,86 @@
+{
+  "endpoint": "https://tomokichi-notification.tomoki-ttttt.workers.dev/v1/discord/interactions",
+  "guilds": {
+    "1554135150508511292": {
+      "nickname": "Zakkary Discord通知 Bot",
+      "commands": [
+        {
+          "type": 1,
+          "name": "analytics",
+          "description": "Zakkaryの保存済み分析データを確認する",
+          "default_member_permissions": "8",
+          "options": [
+            {
+              "type": 1,
+              "name": "summary",
+              "description": "直近の主要KPI"
+            },
+            {
+              "type": 1,
+              "name": "weekly",
+              "description": "前週のレポート"
+            },
+            {
+              "type": 1,
+              "name": "monthly",
+              "description": "前月のレポート"
+            },
+            {
+              "type": 1,
+              "name": "search",
+              "description": "検索クエリとSEOの詳細"
+            },
+            {
+              "type": 1,
+              "name": "store",
+              "description": "店舗別の詳細",
+              "options": [
+                {
+                  "type": 3,
+                  "name": "store",
+                  "description": "店舗ID",
+                  "required": true
+                }
+              ]
+            },
+            {
+              "type": 1,
+              "name": "custom",
+              "description": "任意期間の集計",
+              "options": [
+                {
+                  "type": 3,
+                  "name": "start",
+                  "description": "開始日 YYYY-MM-DD",
+                  "required": true
+                },
+                {
+                  "type": 3,
+                  "name": "end",
+                  "description": "終了日 YYYY-MM-DD",
+                  "required": true
+                },
+                {
+                  "type": 3,
+                  "name": "store",
+                  "description": "店舗ID"
+                }
+              ]
+            }
+          ],
+          "route": "ANALYTICS"
+        },
+        {
+          "name": "ops",
+          "description": "Zakkaryの未受付の問い合わせと週次レポートを確認します",
+          "type": 1,
+          "default_member_permissions": "8",
+          "route": "ANALYTICS"
+        }
+      ]
+    }
+  },
+  "publishers": {
+    "zakkary-analytics": "1554135150508511292/分析レポート"
+  }
+}

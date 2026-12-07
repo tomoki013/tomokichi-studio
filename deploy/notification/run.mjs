@@ -1,0 +1,151 @@
+#!/usr/bin/env node
+// Runs tomokichi-notification (the notification hub and its Discord Bot) with
+// Tomokichi's production configuration in this directory.
+//
+//   node deploy/notification/run.mjs check              cf deploy --dry-run
+//   node deploy/notification/run.mjs migrate            D1 migrations
+//   node deploy/notification/run.mjs deploy
+//   node deploy/notification/run.mjs copy-from-core     one-off: hub rows from tomokichi-admin
+//   node deploy/notification/run.mjs settings           Zakkary's Discord destination and route
+//   node deploy/notification/run.mjs admin <command…>   the hub's own CLI (`pnpm admin --remote`)
+//
+// release.json pins the hub's commit. It is cloned into
+// .cache/tomokichi-notification/<commit> once and reused.
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repo = resolve(here, "../..");
+const REMOTE = "https://github.com/tomoki013/tomokichi-notification.git";
+const { commit } = JSON.parse(readFileSync(join(here, "release.json"), "utf8"));
+if (!/^[0-9a-f]{40}$/.test(commit)) {
+  console.error("release.json must pin a full commit.");
+  process.exit(1);
+}
+
+// Production resources. None of these are secrets; the secrets are
+// TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET and DISCORD_BOT_TOKEN on the Worker.
+const CORE_D1 = "303d025d-51a8-4a90-9a19-97a08d715ec3";
+const env = {
+  ...process.env,
+  NOTIFICATION_WORKER_NAME: "tomokichi-notification",
+  NOTIFICATION_D1_NAME: "tomokichi-notification",
+  NOTIFICATION_D1_ID: "87c530c8-7de8-447d-9ea2-651b2d0ae1fa",
+  NOTIFICATION_QUEUE: "tomokichi-notification-jobs",
+  NOTIFICATION_DISCORD_CONFIG: join(here, "discord.json"),
+  NOTIFICATION_SERVICES: JSON.stringify({ ANALYTICS: "zakkary-analytics" }),
+};
+
+function run(cwd, bin, args, options = {}) {
+  const result = spawnSync(bin, args, { cwd, stdio: "inherit", env, ...options });
+  if (result.status !== 0) process.exit(result.status ?? 1);
+  return result;
+}
+
+// biome-ignore lint/suspicious/noUndeclaredEnvVars: direct operator script, never a cached Turbo task.
+const localCheckout = process.env.NOTIFICATION_CHECKOUT;
+const checkout = localCheckout
+  ? resolve(localCheckout)
+  : join(repo, ".cache/tomokichi-notification", commit);
+if (!existsSync(join(checkout, "package.json"))) {
+  console.log(`Fetching tomokichi-notification ${commit.slice(0, 7)}`);
+  run(repo, "git", ["clone", "--quiet", REMOTE, checkout]);
+  run(checkout, "git", ["-c", "advice.detachedHead=false", "checkout", "--quiet", commit]);
+  run(checkout, "pnpm", ["install", "--frozen-lockfile"]);
+}
+console.error(`tomokichi-notification ${commit.slice(0, 7)} (${checkout})`);
+
+const cf = (args, options) => run(checkout, "pnpm", ["exec", "cf", ...args], options);
+const admin = (args) => run(checkout, "pnpm", ["admin", "--remote", ...args]);
+
+function d1(id, batch) {
+  const result = spawnSync(
+    "pnpm",
+    ["exec", "cf", "d1", "raw", id, "--batch", JSON.stringify(batch)],
+    {
+      cwd: checkout,
+      env: { ...env, CF_QUIET: "1" },
+      encoding: "utf8",
+      maxBuffer: 256 * 1024 * 1024,
+    },
+  );
+  if (result.status !== 0) {
+    console.error(result.stderr);
+    process.exit(result.status ?? 1);
+  }
+  return JSON.parse(result.stdout);
+}
+
+const literal = (value) =>
+  value === null
+    ? "NULL"
+    : typeof value === "number"
+      ? String(value)
+      : `'${String(value).replaceAll("'", "''")}'`;
+
+// Parents before children. Sessions and interaction receipts are short-lived
+// and stay behind; operators sign in again.
+const tables = [
+  "notification_hub_operators",
+  "notification_hub_accounts",
+  "notification_hub_settings",
+  "notification_hub_service_keys",
+  "notification_hub_notifications",
+  "notification_hub_deliveries",
+  "notification_hub_action_jobs",
+  "notification_hub_audit",
+];
+
+function copyFromCore() {
+  for (const table of tables) {
+    const [read] = d1(CORE_D1, [{ sql: `SELECT * FROM ${table}` }]);
+    const { columns, rows } = read.results;
+    const statements = rows.map((row) => ({
+      sql: `INSERT OR IGNORE INTO ${table}(${columns.join(",")}) VALUES (${row.map(literal).join(",")})`,
+    }));
+    for (let i = 0; i < statements.length; i += 50)
+      d1(env.NOTIFICATION_D1_ID, statements.slice(i, i + 50));
+    const [count] = d1(env.NOTIFICATION_D1_ID, [{ sql: `SELECT count(*) AS n FROM ${table}` }]);
+    console.log(`${table}: ${rows.length} read, ${count.results.rows[0][0]} in the hub`);
+  }
+}
+
+const [command, ...rest] = process.argv.slice(2);
+switch (command) {
+  case "check":
+    cf(["deploy", "--dry-run"]);
+    break;
+  case "migrate":
+    admin(["migrate"]);
+    break;
+  case "deploy":
+    cf(["deploy"]);
+    break;
+  case "copy-from-core":
+    copyFromCore();
+    break;
+  case "settings":
+    admin([
+      "config-put",
+      "providers",
+      "discord-zakkary",
+      join(here, "settings/providers.discord-zakkary.json"),
+    ]);
+    admin([
+      "config-put",
+      "routing",
+      "zakkary-discord",
+      join(here, "settings/routing.zakkary-discord.json"),
+    ]);
+    break;
+  case "admin":
+    admin(rest);
+    break;
+  default:
+    console.error(
+      "Usage: node deploy/notification/run.mjs <check|migrate|deploy|copy-from-core|settings|admin …>",
+    );
+    process.exit(1);
+}
