@@ -1,0 +1,7 @@
+{
+  "label": "Zakkary の問い合わせを Discord へ",
+  "service": "zakkary",
+  "event": "contact.received",
+  "destination": "discord-zakkary",
+  "enabled": true
+}
