@@ -246,7 +246,7 @@ export default ({ bindings, defineConfig, triggers }) =>
             replyCcSupport: true,
             inquiryReceiptNumberAt: "end",
             defaultSignature:
-              "ともきちの旅行日記\nともきち\nhttps://tomokichidiary.com\ncontact@tomokichidiary.com",
+              "ともきちの旅行日記\n髙木 友喜\nhttps://tomokichidiary.com\ncontact@tomokichidiary.com",
             supportUrl: "https://tomokichidiary.com/contact",
             replyClosing: "",
           },
@@ -255,9 +255,9 @@ export default ({ bindings, defineConfig, triggers }) =>
           "894c3155-a5ef-42c9-a356-ad97186cf8e4": [
             {
               address: "contact@tomokichidiary.com",
-              name: "Tomokichi Diary",
+              name: "ともきちの旅行日記",
               signature:
-                "ともきちの旅行日記\nともきち\nhttps://tomokichidiary.com\ncontact@tomokichidiary.com",
+                "ともきちの旅行日記\n髙木 友喜\nhttps://tomokichidiary.com\ncontact@tomokichidiary.com",
               verified: true,
             },
           ],
