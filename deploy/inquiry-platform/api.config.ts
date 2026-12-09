@@ -245,6 +245,8 @@ export default ({ bindings, defineConfig, triggers }) =>
             inquiryReceiptCopyToNotification: false,
             replyCcSupport: true,
             inquiryReceiptNumberAt: "end",
+            // New mail and console replies: "subject [TK-000123]". v0.26.0+.
+            outboundTicketNumberAt: "end",
             defaultSignature:
               "ともきちの旅行日記\n髙木 友喜\nhttps://tomokichidiary.com\ncontact@tomokichidiary.com",
             supportUrl: "https://tomokichidiary.com/contact",
