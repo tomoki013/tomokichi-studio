@@ -6,8 +6,8 @@
 
 | もの | 版 | 出所 |
 |---|---|---|
-| Node | **24** | `mise.toml`（`package.json` `engines` は `24.x`） |
-| pnpm | **11.11.0** | `mise.toml` / `packageManager` |
+| Node | **26.15.0** | `mise.toml`（`package.json` `engines` は `26.x`） |
+| pnpm | **12.28.0** | `mise.toml` / `packageManager` |
 | mise | 推奨 | `mise install`。タスク: `mise run dev`（全アプリ + API）、`mise run create-app-site` |
 | Turborepo | devDependency | `pnpm dev/build/check/test` は `turbo run` |
 | Biome | devDependency | `pnpm fix` / `pnpm lint` / `pnpm format`（Prettier は使わない） |

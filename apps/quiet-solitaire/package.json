@@ -12,13 +12,13 @@
   },
   "dependencies": {
     "@tomokichi/app-site": "workspace:*",
-    "astro": "^7.3.5",
-    "sharp": "^0.35.4"
+    "astro": "^7.4.14",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "cf": "1.0.0-rc.7",
+    "@astrojs/check": "^0.9.12",
+    "cf": "^1.0.0-rc.9",
     "typescript": "^6.0.3",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.171.1"
   }
 }
