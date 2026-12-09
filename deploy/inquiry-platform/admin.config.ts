@@ -30,6 +30,20 @@ export default ({ bindings, defineConfig }) =>
             projectId: "894c3155-a5ef-42c9-a356-ad97186cf8e4",
           },
         }),
+        // The Diary admin's external mail works only the Diary Project
+        // (inquiry-platform v0.24.1+). ADMIN_CORE's scope is Studio's own console.
+        EXTERNAL_MAIL_CORES: bindings.json({
+          "894c3155-a5ef-42c9-a356-ad97186cf8e4": "EXTERNAL_MAIL_CORE_DIARY",
+        }),
+        EXTERNAL_MAIL_CORE_DIARY: bindings.worker({
+          worker: "tomokichi-admin-core",
+          exportName: "AdminCore",
+          props: {
+            scope: {
+              services: ["tomokichi-diary"],
+            },
+          },
+        }),
         ADMIN_CORE: bindings.worker({
           worker: "tomokichi-admin-core",
           exportName: "AdminCore",
