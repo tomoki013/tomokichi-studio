@@ -114,7 +114,7 @@
 /* While another segment is hovered the pill has left the current one, so its
    label goes back to the resting colour. */
 .app-site-language-segments:has(.app-site-language-segment:hover)
-.app-site-language-segment.is-current:not(:hover) {
+  .app-site-language-segment.is-current:not(:hover) {
   color: inherit;
   opacity: 0.62;
 }

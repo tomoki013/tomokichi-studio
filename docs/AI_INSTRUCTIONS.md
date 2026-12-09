@@ -42,7 +42,7 @@ tmkch.io 配下のブランドサイト群と公開 API（`tomokichi-api`）を 
 ## Do not
 
 - Cloudflare の操作は `cf`（`pnpm -w cf …`）。`wrangler` を直接実行しない（例外: cf に無い `d1 export`）。
-- `pnpm ci` は pnpm 11 の組込み clean-install で、`package.json` の `ci` スクリプトを **隠す**。全検査は `pnpm run ci`。
+- `pnpm ci` は pnpm 11 以降の組込み clean-install で、`package.json` の `ci` スクリプトを **隠す**。全検査は `pnpm run ci`。
 - `SUPPORT_CLIENT_KEY` / `REMEET_INVITE_CLIENT_KEY` をアプリより先に強制しない。
 - `tomokichi-admin-*` / `tomokichi-mail-ingress` をこの Repository からデプロイしない（inquiry-platform の担当）。
 
