@@ -247,6 +247,10 @@ export default ({ bindings, defineConfig, triggers }) =>
             inquiryReceiptNumberAt: "end",
             // New mail and console replies: "subject [TK-000123]". v0.26.0+.
             outboundTicketNumberAt: "end",
+            // Own mail: any tomokichidiary.com address, plus the operator's personal
+            // mailbox kept in the Secret below (not in this public config). v0.27.0+.
+            senderDomains: ["tomokichidiary.com"],
+            senderAddressesBinding: "DIARY_SENDER_ADDRESSES",
             defaultSignature:
               "ともきちの旅行日記\n髙木 友喜\nhttps://tomokichidiary.com\ncontact@tomokichidiary.com",
             supportUrl: "https://tomokichidiary.com/contact",
