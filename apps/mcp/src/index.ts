@@ -39,6 +39,8 @@ export default {
     if (pathname === "/" || pathname === "/health")
       return Response.json(
         {
+          // tomokichi-status S07 watches for `"status":"ok"`.
+          status: "ok",
           name: "Tomokichi Studio MCP",
           endpoint: `${SITE_ORIGINS.services.mcp.public}${MCP_PATH}`,
         },

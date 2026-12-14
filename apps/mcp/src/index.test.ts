@@ -70,7 +70,9 @@ describe("tomokichi-mcp with the sites' real sources", () => {
   });
 
   it("serves a health check and keeps search engines out", async () => {
-    expect((await worker.fetch(new Request("https://mcp.tmkch.io/health"), env)).status).toBe(200);
+    const health = await worker.fetch(new Request("https://mcp.tmkch.io/health"), env);
+    expect(health.status).toBe(200);
+    expect(await health.text()).toContain('"status":"ok"');
     const robots = await worker.fetch(new Request("https://mcp.tmkch.io/robots.txt"), env);
     expect(await robots.text()).toContain("Disallow: /");
     expect((await worker.fetch(new Request("https://mcp.tmkch.io/x"), env)).status).toBe(404);
