@@ -266,5 +266,11 @@ const ogType = absoluteOgImage.endsWith(".jpg") || absoluteOgImage.endsWith(".jp
       </footer>
     </div>
     <AppSiteShellClient />
+    <script>
+      // The studio's read-only tools for agents in the browser (mcp.tmkch.io).
+      import { registerWebMcp } from "./webmcp";
+
+      registerWebMcp();
+    </script>
   </body>
 </html>

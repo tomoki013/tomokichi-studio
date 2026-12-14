@@ -5,6 +5,11 @@ export const SITE_ORIGINS = {
   personal: "https://tomokichi.dev",
   github: "https://github.com/tomoki013",
   services: {
+    /** The studio's public read-only MCP (apps/mcp), shared by every site's WebMCP. */
+    mcp: {
+      public: "https://mcp.tmkch.io",
+      workers: "https://tomokichi-mcp.tomoki-ttttt.workers.dev",
+    },
     supportApi: {
       public: "https://api.tmkch.io",
       workers: "https://tomokichi-api.tomoki-ttttt.workers.dev",

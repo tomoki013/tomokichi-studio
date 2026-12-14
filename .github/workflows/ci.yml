@@ -26,6 +26,7 @@ jobs:
       pictole: ${{ steps.filter.outputs.pictole }}
       review: ${{ steps.filter.outputs.review }}
       api: ${{ steps.filter.outputs.api }}
+      mcp: ${{ steps.filter.outputs.mcp }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -46,6 +47,7 @@ jobs:
             main:
               - 'apps/main/**'
               - 'packages/app-site/**'
+              - 'packages/agent/**'
               - 'package.json'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
@@ -97,6 +99,22 @@ jobs:
               - 'package.json'
             api:
               - 'apps/api/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'turbo.json'
+            # The studio MCP bundles tmkch.io's app list and each brand site's
+            # news, so a change to either redeploys it.
+            mcp:
+              - 'apps/mcp/**'
+              - 'packages/agent/**'
+              - 'packages/app-site/src/agent-tools.ts'
+              - 'packages/app-site/src/apps.ts'
+              - 'packages/app-site/src/news.ts'
+              - 'packages/app-site/src/seo.ts'
+              - 'packages/app-site/src/urls.ts'
+              - 'apps/main/src/data/**'
+              - 'apps/*/src/lib/news.ts'
               - 'package.json'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
@@ -244,3 +262,19 @@ jobs:
       - run: pnpm --filter @tomokichi/api check
       - run: pnpm --filter @tomokichi/api test
       - run: pnpm --filter @tomokichi/api build
+
+  mcp:
+    name: MCP check
+    needs: changes
+    if: needs.changes.outputs.mcp == 'true' || needs.changes.outputs.global == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up toolchain (mise)
+        uses: jdx/mise-action@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @tomokichi/agent check
+      - run: pnpm --filter @tomokichi/agent test
+      - run: pnpm --filter @tomokichi/mcp check
+      - run: pnpm --filter @tomokichi/mcp test
+      - run: pnpm --filter @tomokichi/mcp build
