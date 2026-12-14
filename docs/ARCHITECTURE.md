@@ -40,6 +40,7 @@ flowchart TB
 | パス | 役割 | 主なファイル |
 |---|---|---|
 | `apps/main`, `apps/remeet`, … | ブランドサイト | `astro.config.mjs`（`seoAssets()`）、`src/pages/**` |
+| `apps/main` の公開 MCP / WebMCP | tmkch.io の `/mcp`（匿名・読み取りだけ、stateless JSON）と、ブラウザの WebMCP。ツールは `list_apps`・`get_app`・`list_journal_entries`（WebMCP だけ `open_page` も）。アプリは `src/data/apps.ts`、Journal はビルド時の `/agent/journal.json`（下書きを含まない）から読む | `src/worker.ts`（共通 asset Worker の前段）、`src/lib/agent/{catalog,tools,mcp}.ts`、`src/scripts/webmcp.ts` |
 | `packages/app-site` | 共通シェル・SEO・構造化データ・AI クローラ方針 | `AppSiteShell.astro`, `AppHeroChrome.astro`, `src/seo.ts` |
 | `apps/api` | 公開 API | `src/index.ts`（route 登録 + cron + `RemeetModeration` entrypoint）、`routes/support.ts`、`routes/remeet/{invites,reports,moderation}.ts`、`services/admin-bridge.ts`（基盤への受け渡し）、`services/remeet/*`、`scripts/moderation.ts`（Mac 署名 CLI） |
 | `deploy/inquiry-platform` | 問い合わせ基盤の Tomokichi 環境の設定・seed | `run.mjs`、[inquiry-platform/README.md](inquiry-platform/README.md) |

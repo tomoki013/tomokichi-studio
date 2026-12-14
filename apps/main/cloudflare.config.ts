@@ -4,7 +4,8 @@ export default defineConfig({
   worker: {
     name: "tomokichi-main",
     compatibilityDate: "2026-07-23",
-    entrypoint: "../../packages/app-site/src/asset-cache-worker.js",
+    // The shared asset Worker plus the public MCP endpoint (src/lib/agent).
+    entrypoint: "src/worker.ts",
     observability: {
       enabled: true,
     },
