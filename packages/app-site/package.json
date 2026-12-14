@@ -24,12 +24,15 @@
       "default": "./src/asset-cache-worker.js"
     },
     "./apps": "./src/apps.ts",
+    "./news": "./src/news.ts",
     "./seo": "./src/seo.ts",
     "./seo-assets": "./src/seo-assets.ts",
     "./i18n": "./src/i18n.ts",
     "./operator": "./src/operator.ts",
     "./telecommunications": "./src/telecommunications.ts",
-    "./urls": "./src/urls.ts"
+    "./urls": "./src/urls.ts",
+    "./agent-tools": "./src/agent-tools.ts",
+    "./webmcp": "./src/webmcp.ts"
   },
   "peerDependencies": {
     "astro": "^7.2.8"

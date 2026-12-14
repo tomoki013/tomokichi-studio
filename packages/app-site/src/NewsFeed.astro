@@ -1,16 +1,9 @@
 ---
 import "./news-feed.css";
 
-export type NewsPost = {
-  id: string;
-  date: string;
-  datetime: string;
-  badge: string;
-  badgeTone?: "default" | "note" | "column";
-  title: string;
-  summary: string;
-  body: string[];
-};
+import type { NewsPost } from "./news";
+
+export type { NewsPost };
 
 const { posts, lang = "en", heading = "", basePath } = Astro.props as {
   posts: NewsPost[];

@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import worker, { type Env } from "./index";
+import { apps, news } from "./sources";
+
+const journal = {
+  journal: [
+    {
+      slug: "launching",
+      locale: "ja",
+      title: "公開しました",
+      date: "2026-08-01",
+      category: "making",
+      summary: "s",
+      products: ["yohaku"],
+    },
+  ],
+};
+
+const env: Env = {
+  MAIN: {
+    async fetch(request) {
+      expect(new URL(request.url).pathname).toBe("/agent/journal.json");
+      return Response.json(journal);
+    },
+  },
+};
+
+const call = async (name: string, args: Record<string, unknown> = {}) => {
+  const response = await worker.fetch(
+    new Request("https://mcp.tmkch.io/mcp", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+        Origin: "https://yohaku.tmkch.io",
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name, arguments: args },
+      }),
+    }),
+    env,
+  );
+  expect(response.headers.get("Access-Control-Allow-Origin")).toBe("https://yohaku.tmkch.io");
+  return (await response.json()).result.structuredContent;
+};
+
+describe("tomokichi-mcp with the sites' real sources", () => {
+  it("bundles every app from tmkch.io and the news of each brand site", () => {
+    expect(apps.length).toBeGreaterThan(0);
+    for (const slug of Object.keys(news)) expect(apps.some((app) => app.slug === slug)).toBe(true);
+    for (const app of Object.values(news)) {
+      for (const post of [...app.ja, ...app.en])
+        expect(post.datetime).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it("answers list_apps, get_app and list_news across sites", async () => {
+    const { apps: listed } = await call("list_apps", { status: "released" });
+    expect(listed.length).toBeGreaterThan(0);
+    const { app } = await call("get_app", { slug: "yohaku" });
+    expect(app.news[0].url).toMatch(/^https:\/\/yohaku\.tmkch\.io\/ja\/news\/[a-z0-9-]+\/$/);
+    expect(app.journal).toEqual([
+      { title: "公開しました", date: "2026-08-01", url: "https://tmkch.io/ja/journal/launching/" },
+    ]);
+    const { news: posts } = await call("list_news", { limit: 50 });
+    expect(new Set(posts.map((post: { app: string }) => post.app)).size).toBeGreaterThan(1);
+  });
+
+  it("serves a health check and keeps search engines out", async () => {
+    expect((await worker.fetch(new Request("https://mcp.tmkch.io/health"), env)).status).toBe(200);
+    const robots = await worker.fetch(new Request("https://mcp.tmkch.io/robots.txt"), env);
+    expect(await robots.text()).toContain("Disallow: /");
+    expect((await worker.fetch(new Request("https://mcp.tmkch.io/x"), env)).status).toBe(404);
+  });
+});

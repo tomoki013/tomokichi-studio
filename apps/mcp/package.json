@@ -1,0 +1,23 @@
+{
+  "name": "@tomokichi/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf deploy --dry-run",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "deploy": "cf deploy"
+  },
+  "dependencies": {
+    "@tomokichi/agent": "workspace:*",
+    "@tomokichi/app-site": "workspace:*"
+  },
+  "devDependencies": {
+    "cf": "1.0.0-rc.7",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.11",
+    "wrangler": "^4.171.0"
+  }
+}

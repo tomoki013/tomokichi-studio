@@ -1,4 +1,4 @@
-import type { NewsPost } from "@tomokichi/app-site/NewsFeed.astro";
+import type { NewsPost } from "@tomokichi/app-site/news";
 
 const newsPostsJa: NewsPost[] = [
   {

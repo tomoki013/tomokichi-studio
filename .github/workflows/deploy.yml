@@ -51,7 +51,7 @@ jobs:
           RUN_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          all='["main","remeet","tripory","colorvia","yohaku","quiet-solitaire","pictole","api"]'
+          all='["main","remeet","tripory","colorvia","yohaku","quiet-solitaire","pictole","api","mcp"]'
           if [ "$EVENT" = "workflow_run" ]; then
             apps=$(cat affected-apps.json)
             sha="$RUN_SHA"
@@ -148,3 +148,14 @@ jobs:
   # admin-core, admin-web and mail-ingress are Tomokichi's deployment of
   # tomoki013/inquiry-platform. They are deployed by hand with
   # `pnpm deploy:inquiry` (docs/inquiry-platform/README.md, ADR-023), not here.
+
+  # mcp.tmkch.io. Reads tmkch.io's /agent/journal.json through a service
+  # binding to tomokichi-main, which already exists, so it needs no ordering.
+  mcp:
+    needs: affected
+    if: vars.CLOUDFLARE_DEPLOY_ENABLED == 'true' && contains(fromJSON(needs.affected.outputs.apps), 'mcp')
+    uses: ./.github/workflows/deploy-worker.yml
+    with:
+      app: mcp
+      ref: ${{ needs.affected.outputs.sha }}
+    secrets: inherit

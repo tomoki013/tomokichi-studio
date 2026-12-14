@@ -1,12 +1,12 @@
 import { getCollection } from "astro:content";
+import type { JournalSummary } from "@tomokichi/agent/types";
 import type { APIRoute } from "astro";
 import type { Locale } from "../../data/apps";
-import type { JournalSummary } from "../../lib/agent/catalog";
 import { entrySlug } from "../../lib/journal";
 
 /**
- * Published journal entries for the MCP endpoint, written at build time.
- * Drafts never reach this file, so the Worker cannot leak them.
+ * Published journal entries for the studio MCP (apps/mcp reads this through
+ * a service binding), written at build time. Drafts never reach this file.
  */
 const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 
