@@ -22,7 +22,7 @@
     "@astrojs/check": "^0.9.10",
     "@resvg/resvg-wasm": "^2.6.2",
     "@tailwindcss/vite": "^4.3.3",
-    "cf": "1.0.0-rc.7",
+    "cf": "1.1.0",
     "subset-font": "^2.9.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3",
