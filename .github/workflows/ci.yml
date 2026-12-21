@@ -144,7 +144,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Set up toolchain (mise)
-        uses: jdx/mise-action@v4
+        uses: jdx/mise-action@v5
       - run: node -p "'Node ' + process.version + ' / V8 ' + process.versions.v8"
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @tomokichi/main check
@@ -160,7 +160,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Set up toolchain (mise)
-        uses: jdx/mise-action@v4
+        uses: jdx/mise-action@v5
       - run: node -p "'Node ' + process.version + ' / V8 ' + process.versions.v8"
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @tomokichi/remeet check
@@ -176,7 +176,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Set up toolchain (mise)
-        uses: jdx/mise-action@v4
+        uses: jdx/mise-action@v5
       - run: node -p "'Node ' + process.version + ' / V8 ' + process.versions.v8"
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @tomokichi/tripory check
@@ -192,7 +192,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Set up toolchain (mise)
-        uses: jdx/mise-action@v4
+        uses: jdx/mise-action@v5
       - run: node -p "'Node ' + process.version + ' / V8 ' + process.versions.v8"
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @tomokichi/colorvia check
@@ -207,7 +207,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Set up toolchain (mise)
-        uses: jdx/mise-action@v4
+        uses: jdx/mise-action@v5
       - run: node -p "'Node ' + process.version + ' / V8 ' + process.versions.v8"
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @tomokichi/yohaku check
@@ -222,7 +222,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Set up toolchain (mise)
-        uses: jdx/mise-action@v4
+        uses: jdx/mise-action@v5
       - run: node -p "'Node ' + process.version + ' / V8 ' + process.versions.v8"
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @tomokichi/quiet-solitaire check
@@ -237,7 +237,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Set up toolchain (mise)
-        uses: jdx/mise-action@v4
+        uses: jdx/mise-action@v5
       - run: node -p "'Node ' + process.version + ' / V8 ' + process.versions.v8"
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @tomokichi/pictole check
@@ -252,7 +252,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Set up toolchain (mise)
-        uses: jdx/mise-action@v4
+        uses: jdx/mise-action@v5
       - run: node -p "'Node ' + process.version + ' / V8 ' + process.versions.v8"
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:review
@@ -265,7 +265,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Set up toolchain (mise)
-        uses: jdx/mise-action@v4
+        uses: jdx/mise-action@v5
       - run: node -p "'Node ' + process.version + ' / V8 ' + process.versions.v8"
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @tomokichi/api check
@@ -280,7 +280,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Set up toolchain (mise)
-        uses: jdx/mise-action@v4
+        uses: jdx/mise-action@v5
       - run: node -p "'Node ' + process.version + ' / V8 ' + process.versions.v8"
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @tomokichi/agent check
