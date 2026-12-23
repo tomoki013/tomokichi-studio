@@ -128,6 +128,13 @@
 - **Approval**: Owner（tomoki013）が 2026-09-27 に承認。対象: 公開化、MIT License、既存 migration の書き換え、デプロイ元をこの Repository へ移すこと、PR のマージ。
 - **Status**: 完了（2026-09-27）。0010 を本番に適用し、v0.1.0 を Tomokichi の設定でデプロイ済み（[inquiry-platform/README.md](inquiry-platform/README.md) の記録）。
 
+## ADR-024 ブランドサイトは Worker の入口を持たない静的配信にする
+
+- **Context**: 全サービスが Workers 無料枠（1 日 10 万件、UTC）を共有する。共通の `asset-cache-worker` は `runWorkerFirst: true` のため、画像も 404 も 1 件ずつ枠を使い、2026-12-23 のスキャンで消費が急増した。入口が残る限り、一致するファイルが無い経路では必ず Worker が動く（Cloudflare 公式資料）。
+- **Decision**: 入口を外し、Worker の仕事を `staticDelivery()` がビルド時に `_headers` / `_redirects` / AASA として書き出す。長期キャッシュは実在するハッシュ付きファイルだけに付ける（`_headers` は 404 にも効くため）。`500.astro` は、失敗しうる自前の処理が無くなるので置かない。
+- **Status**: `tripory` で試行。問題がなければ他のサイトへ広げる。`remeet`（招待ページ）と `review` は別に判断する。
+- **Source**: `packages/app-site/src/static-delivery.ts`、[app-brand-sites.md](app-brand-sites.md)。
+
 ## 根拠が文書に無いもの
 
 | 判断 | 状態 |

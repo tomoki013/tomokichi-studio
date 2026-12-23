@@ -15,7 +15,7 @@
 |---|---|---|
 | `apps/api/src/**/*.test.ts` | `@cloudflare/vitest-pool-workers` | support の検証・honeypot・429・502・基盤への受け渡し・CORS、Turnstile（action / hostname / client key）、招待の暗号・store・rate limit、通報 service と outbox、モデレーション digest / service |
 | `apps/api/src/inquiry-binding.test.ts` | 同上 | `INQUIRY` が `Intake` にしか届かないこと、`props.projects` がサポートフォームの全アプリを含むこと |
-| `packages/app-site` | node | asset cache worker など |
+| `packages/app-site` | node | asset cache worker、静的配信のヘッダー・AASA・`/open`（Worker の応答と一致すること） |
 
 ## UI / E2E
 
