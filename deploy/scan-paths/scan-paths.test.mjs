@@ -3,7 +3,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { matches, rule } from "./scan-paths.mjs";
+import { matches, ruleFor, ZONES } from "./scan-paths.mjs";
 
 test("blocks what scanners ask for", () => {
   for (const path of [
@@ -55,6 +55,19 @@ test("matches no file of any built site", () => {
   }
 });
 
-test("stays within Cloudflare's 4,096-character limit for an expression", () => {
-  assert.ok(rule.expression.length < 4096);
+test("every zone gets the same rule, within Cloudflare's 4,096 characters", () => {
+  const expressions = new Set(Object.keys(ZONES).map((zone) => ruleFor(zone).expression));
+  assert.equal(expressions.size, 1);
+  assert.ok([...expressions][0].length < 4096);
+  assert.ok(!("zakkary.app" in ZONES));
+});
+
+test("an exception lets one published name through and nothing else", () => {
+  assert.ok(!matches("/openapi.json", ["/openapi.json"]));
+  assert.ok(matches("/config.json", ["/openapi.json"]));
+});
+
+test("no address used for verification is one the rule blocks", () => {
+  for (const { verify } of Object.values(ZONES))
+    for (const url of Object.keys(verify)) assert.ok(!matches(new URL(url).pathname), url);
 });
