@@ -160,23 +160,51 @@ engine or an assistant nothing.
 - Run `pnpm check:seo` after building; it validates the metadata, sitemap and
   robots.txt of every built site.
 
-## Universal links
+## Serving without a Worker
 
-Brand sites hosted by the shared `asset-cache-worker` can opt into Universal
-Links without adding an app-specific Worker. Add these values to the site's
-`cloudflare.config.ts` (`worker.env`):
+Brand sites are static assets. With an `entrypoint` in `cloudflare.config.ts`,
+Cloudflare runs the Worker for every path that matches no file, so each 404 a
+scanner provokes uses the daily invocations that all services share. A site
+therefore has no `entrypoint`, no `runWorkerFirst` and no `ASSETS` binding, and
+adds `staticDelivery()` after `seoAssets()` in `astro.config.mjs`:
 
-```ts
-APPLE_APP_ID: bindings.text("<Apple Team ID>.<bundle identifier>"),
-APP_STORE_URL: bindings.text("https://apps.apple.com/app/id<store id>"),
-UNIVERSAL_LINK_PATHS: bindings.text('["/open"]'),
+```js
+integrations: [seoAssets(), staticDelivery()],
 ```
 
-The Worker then serves `/.well-known/apple-app-site-association` directly as
-`application/json` and redirects `/open` to the App Store when the app is not
-installed. Keep `UNIVERSAL_LINK_PATHS` narrow: privacy, support, news, and
+It writes `_headers` into the build output: hashed files are cached for a year,
+pages for five minutes, everything else for an hour, and `workers.dev` copies
+are marked `noindex`. Cloudflare applies those rules to 404 responses too, so
+never add a long lifetime to a broad wildcard such as `/_astro/*`: a browser
+would remember a 404 seen during a deploy for just as long.
+
+A site served this way needs no `500.astro`; nothing of ours runs that could
+fail. Moved so far: `tripory`. The other sites still use the shared
+`asset-cache-worker` until they are switched over.
+
+## Universal links
+
+A site served without a Worker passes its app to `staticDelivery()`:
+
+```js
+staticDelivery({
+  appLinks: {
+    appIDs: ["<Apple Team ID>.<bundle identifier>"],
+    paths: ["/open"],
+    appStoreUrl: "https://apps.apple.com/app/id<store id>",
+  },
+});
+```
+
+The build then contains `/.well-known/apple-app-site-association`, served as
+`application/json`, and a `_redirects` file that sends `/open` to the App Store
+when the app is not installed. Keep `paths` narrow: privacy, support, news, and
 ordinary product pages belong on the website. The matching iOS target must add
 `applinks:<brand-host>.tmkch.io` to its Associated Domains entitlement.
+
+Sites still behind `asset-cache-worker` set the same values as `worker.env` in
+`cloudflare.config.ts` (`APPLE_APP_ID`, `APP_STORE_URL`,
+`UNIVERSAL_LINK_PATHS`).
 
 ## Creating a new app site
 

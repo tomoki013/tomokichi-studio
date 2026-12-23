@@ -27,6 +27,7 @@
     "./news": "./src/news.ts",
     "./seo": "./src/seo.ts",
     "./seo-assets": "./src/seo-assets.ts",
+    "./static-delivery": "./src/static-delivery.ts",
     "./i18n": "./src/i18n.ts",
     "./operator": "./src/operator.ts",
     "./telecommunications": "./src/telecommunications.ts",
