@@ -1,10 +1,12 @@
-import { bindings, defineConfig } from "cf/config";
+import { defineConfig } from "cf/config";
 
+// A static-asset Worker: no entrypoint, so nothing served here, 404s included,
+// uses the account's daily Worker invocations. Cache headers come from the
+// `_headers` file that `staticDelivery()` writes into the build output.
 export default defineConfig({
   worker: {
     name: "tomokichi-yohaku",
     compatibilityDate: "2026-07-29",
-    entrypoint: "../../packages/app-site/src/asset-cache-worker.js",
     previewUrls: true,
     observability: {
       enabled: true,
@@ -12,10 +14,6 @@ export default defineConfig({
     assets: {
       htmlHandling: "auto-trailing-slash",
       notFoundHandling: "404-page",
-      runWorkerFirst: true,
-    },
-    env: {
-      ASSETS: bindings.assets(),
     },
   },
 });

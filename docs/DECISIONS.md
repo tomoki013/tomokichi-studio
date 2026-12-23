@@ -132,7 +132,7 @@
 
 - **Context**: 全サービスが Workers 無料枠（1 日 10 万件、UTC）を共有する。共通の `asset-cache-worker` は `runWorkerFirst: true` のため、画像も 404 も 1 件ずつ枠を使い、2026-12-23 のスキャンで消費が急増した。入口が残る限り、一致するファイルが無い経路では必ず Worker が動く（Cloudflare 公式資料）。
 - **Decision**: 入口を外し、Worker の仕事を `staticDelivery()` がビルド時に `_headers` / `_redirects` / AASA として書き出す。長期キャッシュは実在するハッシュ付きファイルだけに付ける（`_headers` は 404 にも効くため）。`500.astro` は、失敗しうる自前の処理が無くなるので置かない。
-- **Status**: `tripory` で試行。問題がなければ他のサイトへ広げる。`remeet`（招待ページ）と `review` は別に判断する。
+- **Status**: `tripory` から始め、Owner の指示で公開中の他の静的サイトへ広げた（2026-12-23）。`remeet`（招待ページ）と `review` は別に判断する。
 - **Source**: `packages/app-site/src/static-delivery.ts`、[app-brand-sites.md](app-brand-sites.md)。
 
 ## 根拠が文書に無いもの
