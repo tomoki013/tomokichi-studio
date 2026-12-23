@@ -179,8 +179,8 @@ never add a long lifetime to a broad wildcard such as `/_astro/*`: a browser
 would remember a 404 seen during a deploy for just as long.
 
 A site served this way needs no `500.astro`; nothing of ours runs that could
-fail. Moved so far: `tripory`. The other sites still use the shared
-`asset-cache-worker` until they are switched over.
+fail. Sites whose `cloudflare.config.ts` still names an `entrypoint` use the
+shared `asset-cache-worker` until they are switched over.
 
 ## Universal links
 
