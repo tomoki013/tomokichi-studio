@@ -16,7 +16,7 @@ export default {
   apps: seedApps,
   replyTemplates: seedReplyTemplates,
   signature: seedSignature,
-  services: [{ id: "studio", name: "tmkch.io", slug: "tmkch-io" }],
+  services: [{ id: "studio", name: "Tomokichi Studio", slug: "tmkch-io" }],
   defaultServiceId: "studio",
   mailSettings: [
     {
