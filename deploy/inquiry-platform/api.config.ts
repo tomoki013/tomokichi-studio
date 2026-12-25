@@ -226,6 +226,8 @@ export default ({ bindings, defineConfig, triggers }) =>
             defaultSignature:
               "Zakkary運営事務局\nカスタマーサポート\nhttps://zakkary.app\nsupport@zakkary.app",
             supportUrl: "https://zakkary.app/contact",
+            // The receipt ends at the template; 以上、よろしく… is for replies. v0.24.0+.
+            receiptClosing: false,
             inquiryReceiptNumberAt: "end",
             ticketNumberReceipt: true,
             replyCcSupport: true,
