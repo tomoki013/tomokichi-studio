@@ -24,6 +24,7 @@ import { Button, DataState, Field, inputClass, Timestamp } from "../components/p
 import { ReplyComposer } from "../components/ReplyComposer";
 import { ReportAuthorHistory } from "../components/ReportAuthorHistory";
 import { api } from "../lib/api";
+import { ModerationReport } from "./ModerationReport";
 import { ContentActions } from "./ReportDetail";
 import { TicketBadge, useTicketMasters } from "./Tickets";
 
@@ -157,12 +158,15 @@ const quickStatuses: Array<{ status: TicketStatus; label: string; also?: TicketS
   { status: "RESOLVED", label: "解決", also: ["CLOSED"] },
 ];
 
+/** A report is finished by its review, never by the ticket. */
+const isReport = (t: Ticket) => t.type === "REPORT";
+
 function useMoveStatus(ticket: Ticket | undefined, onChanged: () => void) {
   return useMutation({
     mutationFn: async (to: TicketStatus) => {
       if (!ticket) return;
       // Reports are finished by the moderation decision, never from here.
-      const allowed = (s: TicketStatus) => !ticket.report_id || !["RESOLVED", "CLOSED"].includes(s);
+      const allowed = (s: TicketStatus) => !isReport(ticket) || !["RESOLVED", "CLOSED"].includes(s);
       // ACK has its own endpoint, which also records who acknowledged it.
       if (to === "ACKNOWLEDGED" && ["NEW", "TRIAGE"].includes(ticket.status)) {
         await api.post(`/api/tickets/${ticket.id}/ack`, {});
@@ -188,7 +192,7 @@ function useMoveStatus(ticket: Ticket | undefined, onChanged: () => void) {
 function StatusBar({ ticket: t, onChanged }: { ticket: Ticket; onChanged: () => void }) {
   const move = useMoveStatus(t, onChanged);
   const options = quickStatuses.filter(
-    (o) => !t.report_id || !["RESOLVED", "CLOSED"].includes(o.status),
+    (o) => !isReport(t) || !["RESOLVED", "CLOSED"].includes(o.status),
   );
   const current = (o: (typeof quickStatuses)[number]) =>
     o.status === t.status || Boolean(o.also?.includes(t.status));
@@ -334,14 +338,14 @@ export function TicketDetail() {
                 <div className="flex gap-2 mt-3">
                   <TicketBadge value={t.status} />
                   {["P1", "P2"].includes(t.priority) && <TicketBadge value={t.priority} />}
-                  {t.sla_state !== "OK" && !t.report_id && <TicketBadge value={t.sla_state} />}
+                  {t.sla_state !== "OK" && !isReport(t) && <TicketBadge value={t.sla_state} />}
                 </div>
               </div>
             </header>
             {!t.merged_into && <StatusBar ticket={t} onChanged={refresh} />}
             {session.data?.inquiryMcp &&
               session.data.inquiryShareServices?.includes(t.service_id) &&
-              !t.report_id &&
+              !isReport(t) &&
               !t.merged_into &&
               context.data &&
               !context.data.reportId && (
@@ -373,6 +377,9 @@ export function TicketDetail() {
                     <h2 className="font-medium mb-2">概要</h2>
                     <p className="whitespace-pre-wrap text-sm">{t.summary}</p>
                   </div>
+                )}
+                {isReport(t) && !t.report_id && (
+                  <ModerationReport reference={t.ticket_number} onChanged={refresh} />
                 )}
                 {report.error && (
                   <p role="alert" className="text-danger">
@@ -414,7 +421,8 @@ export function TicketDetail() {
                     </div>
                     {!t.merged_into && (
                       <ContentActions
-                        report={report.data}
+                        path={`/api/reports/${report.data.id}`}
+                        status={report.data.status}
                         onChanged={refresh}
                         canDecide={
                           session.data?.permissions?.includes("moderation:decide") ??
@@ -580,7 +588,7 @@ export function TicketDetail() {
                   <summary>
                     対応期限 <TicketBadge value={t.sla_state} />
                   </summary>
-                  {t.report_id ? (
+                  {isReport(t) ? (
                     <p className="text-xs text-ink-soft">通報は審査の状態で管理します。</p>
                   ) : (
                     <SlaPanel ticket={t} />
@@ -675,15 +683,13 @@ function TicketEditor({
       }}
     >
       <fieldset disabled={disabled} className="space-y-3">
-        {!t.report_id && t.status === "CLOSED" && (
+        {!isReport(t) && t.status === "CLOSED" && (
           <p className="text-xs text-ink-soft">
             編集するには状態を「対応中」に変更して再開してください。
           </p>
         )}
-        {t.report_id && (
-          <p className="text-xs text-ink-soft">
-            判定・再審査は、この画面の「通報対象」にある「コンテンツへの対応」で行います。
-          </p>
+        {isReport(t) && (
+          <p className="text-xs text-ink-soft">判定・再審査は、この画面の通報の欄で行います。</p>
         )}
         <Field label="状態">
           <select
@@ -696,7 +702,7 @@ function TicketEditor({
             {ticketTransitions[t.status]
               .filter(
                 (s) =>
-                  !t.report_id ||
+                  !isReport(t) ||
                   (!["RESOLVED", "CLOSED"].includes(s) &&
                     !["RESOLVED", "CLOSED"].includes(t.status)),
               )
@@ -707,7 +713,7 @@ function TicketEditor({
               ))}
           </select>
         </Field>
-        {!t.report_id &&
+        {!isReport(t) &&
           ["RESOLVED", "CLOSED"].includes(status) &&
           select(
             "resolution",
@@ -958,7 +964,7 @@ function Relations({ data, onChanged }: { data: Detail; onChanged: () => void })
               関連を追加
             </Button>
             <Button
-              disabled={Boolean(t.report_id) || !target || load.isPending}
+              disabled={isReport(t) || !target || load.isPending}
               onClick={() => load.mutate()}
             >
               統合を確認

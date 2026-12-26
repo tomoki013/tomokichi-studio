@@ -1,3 +1,14 @@
 {
-  "platform-test": { "name": "基盤のテスト" }
+  "platform-test": {
+    "name": "基盤のテスト"
+  },
+  "zakkary": {
+    "name": "Zakkary",
+    "url": "https://admin.zakkary.app/admin/support?report={reportId}"
+  },
+  "remeet": {
+    "name": "Remeet",
+    "url": "https://admin.tmkch.io/reports/{reportId}",
+    "adapter": "REMEET_ADAPTER"
+  }
 }

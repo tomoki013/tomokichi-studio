@@ -1,3 +1,5 @@
+import { handleModeration, isModerationPath } from "./moderation";
+
 /**
  * Tomokichi Studio's operator console on admin.tmkch.io.
  *
@@ -6,12 +8,13 @@
  * built React app, and hands every `/api/*` request to the gateway over a
  * Service Binding — unchanged, so the gateway still sees Access's JWT and the
  * `https://admin.tmkch.io` Origin and does all of its own authentication,
- * authorization and CSRF checks. Nothing here touches tickets or identities.
+ * authorization and CSRF checks. Reports are the exception: they are decided in
+ * the moderation platform, which `./moderation` calls.
  *
  * Cloudflare Access sits in front of the hostname; the bundle carries no data
  * and every byte of data comes through the gateway's gate.
  */
-type Env = Pick<Cloudflare.Env, "ASSETS" | "GATEWAY">;
+type Env = Pick<Cloudflare.Env, "ASSETS" | "GATEWAY"> & Partial<Pick<Cloudflare.Env, "MODERATION">>;
 
 const CSP = [
   "default-src 'self'",
@@ -51,6 +54,7 @@ export function withSecurityHeaders(response: Response, pathname: string): Respo
 
 export async function handle(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
+  if (isModerationPath(pathname)) return handleModeration(request, env);
   if (isApiPath(pathname) || pathname === "/mcp" || pathname === "/inquiry-mcp")
     return env.GATEWAY.fetch(request);
   return withSecurityHeaders(await env.ASSETS.fetch(request), pathname);
