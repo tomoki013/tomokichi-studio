@@ -18,9 +18,6 @@ const webRequest = {
 };
 
 const baseEnv: SupportBindings = {
-  RESEND_API_KEY: "test-key",
-  SUPPORT_TO_EMAIL: "support@example.com",
-  SUPPORT_FROM_EMAIL: "Support <from@example.com>",
   MAIN_SITE_ORIGIN: "https://tmkch.io",
   MAIN_SITE_WORKERS_ORIGIN: "https://tomokichi-main.tomoki-ttttt.workers.dev",
   SUPPORT_RATE_LIMITER: { limit: async () => ({ success: true }) },

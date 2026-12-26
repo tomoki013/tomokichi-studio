@@ -1,5 +1,5 @@
 {
-  "endpoint": "https://tomokichi-notification.tomoki-ttttt.workers.dev/v1/discord/interactions",
+  "endpoint": "https://notify.tmkch.io/v1/discord/interactions",
   "guilds": {
     "1554135150508511292": {
       "nickname": "Zakkary Discord通知 Bot",

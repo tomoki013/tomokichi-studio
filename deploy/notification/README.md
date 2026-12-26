@@ -11,7 +11,26 @@ node deploy/notification/run.mjs deploy
 node deploy/notification/run.mjs admin status
 ```
 
-Secret（Worker `tomokichi-notification`）: `TELEGRAM_BOT_TOKEN`、`TELEGRAM_WEBHOOK_SECRET`、`DISCORD_BOT_TOKEN`。
+Secret（Worker `tomokichi-notification`）: `TELEGRAM_BOT_TOKEN`、`TELEGRAM_WEBHOOK_SECRET`、`DISCORD_BOT_TOKEN`、`EMAIL_API_KEY`・`EMAIL_FROM`（Studio と Diary）、`EMAIL_API_KEY_ZAKKARY`・`EMAIL_FROM_ZAKKARY`。
+
+公開 URL は `https://notify.tmkch.io`。workers.dev の URL も、すべての送信元と Webhook を移すまで残す。
+
+## 運営者向けメール
+
+メールは通知基盤が送り、送達記録も通知基盤に残す。プロジェクトごとに切り替える。
+
+```bash
+node deploy/notification/run.mjs operator-mail on remeet    # 通知基盤からメールを送る
+node deploy/notification/run.mjs operator-mail off remeet   # 戻す
+```
+
+問い合わせ・通報のプロジェクト（studio・remeet・colorvia・yohaku・unassigned・zakkary）は、`on` のあとすぐに `deploy/inquiry-platform/api.config.ts` の `OPERATOR_MAIL_VIA_HUB` へ service ID を足して Core をデプロイする。その間に届いた 1 件は、両方からメールが届くことがある。戻すときは、先に Core を戻してから `off` にする。
+
+diary は inquiry-platform の `delivery.failed` 対応版をデプロイする前に `on` にする。Core は diary の新着をメールしていないので、`on` で新着のメールも届くようになる。
+
+`studio-api`・`diary-api`・`zakkary-api`・`zakkary-monitor` は、送信元をデプロイする前に `on` にする。送信元は直接メールを送らない。`on` から送信元のデプロイまでの間は、検索の自動制限だけ同じメールが 2 通届く。
+
+直送のメールは UptimeRobot だけで、通知基盤が止まったことはそこから届く。
 
 ## 2026-12 の切り替え手順（Core 内蔵 → 単独）
 

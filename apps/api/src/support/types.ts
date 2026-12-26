@@ -29,20 +29,14 @@ export interface SupportRequest {
 
 export type ValidationFields = Record<string, string>;
 
-export interface SupportEmail {
-  from: string;
-  to: string;
-  replyTo?: string;
-  subject: string;
-  text: string;
-  html: string;
-  idempotencyKey: string;
-}
-
 export interface SupportBindings {
-  RESEND_API_KEY: string;
-  SUPPORT_TO_EMAIL: string;
-  SUPPORT_FROM_EMAIL: string;
+  /** The notification hub's `EventPublisher`. Notices to the operator go here. */
+  NOTIFICATION_HUB?: {
+    publish(
+      service: string,
+      event: { id: string; kind: string; title: string; body: string; requiresAction: boolean },
+    ): Promise<{ status: string }>;
+  };
   MAIN_SITE_ORIGIN: string;
   MAIN_SITE_WORKERS_ORIGIN: string;
   /**
@@ -58,8 +52,4 @@ export interface SupportBindings {
   SUPPORT_RATE_LIMITER: {
     limit(options: { key: string }): Promise<{ success: boolean }>;
   };
-}
-
-export interface EmailDeliveryResult {
-  id: string;
 }

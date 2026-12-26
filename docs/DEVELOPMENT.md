@@ -29,8 +29,8 @@ pnpm run ci        # biome ci + check + test + build + check:links + check:seo�
 
 | 場所 | 変数 | 種類 |
 |---|---|---|
-| `apps/api/cloudflare.config.ts` | `MAIN_SITE_ORIGIN`, `MAIN_SITE_WORKERS_ORIGIN`, `SUPPORT_*_EMAIL`, cron `17 3 * * *`（招待掃除 + manifest 期限警告）と `*/5 * * * *`（通報 outbox） | vars |
-| `apps/api` secrets | `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `SUPPORT_CLIENT_KEY`, `REMEET_INVITE_CLIENT_KEY`, … | `pnpm -w cf workers secrets update <NAME> --worker tomokichi-api --type secret_text` |
+| `apps/api/cloudflare.config.ts` | `MAIN_SITE_ORIGIN`, `MAIN_SITE_WORKERS_ORIGIN`, cron `17 3 * * *`（招待掃除 + manifest 期限警告）と `*/5 * * * *`（通報 outbox） | vars |
+| `apps/api` secrets | `TURNSTILE_SECRET_KEY`, `SUPPORT_CLIENT_KEY`, `REMEET_INVITE_CLIENT_KEY`, … | `pnpm -w cf workers secrets update <NAME> --worker tomokichi-api --type secret_text` |
 | `apps/api/cloudflare.config.ts` `INQUIRY` | `INQUIRY`（基盤の `Intake`、`props` で Project を限定） | Service Binding |
 | GitHub | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`（secrets）、`CLOUDFLARE_DEPLOY_ENABLED`, `PUBLIC_TURNSTILE_SITE_KEY`（variables） | Actions |
 

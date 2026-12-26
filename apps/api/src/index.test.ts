@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { createApp } from "./index";
-import { sendSupportEmail } from "./support/email";
-import type { SupportBindings, SupportEmail } from "./support/types";
+import type { SupportBindings } from "./support/types";
 
 /**
  * Where a support message goes now: Admin Core, and only there.
@@ -55,9 +54,6 @@ const validRequest = {
 };
 
 const env: SupportBindings = {
-  RESEND_API_KEY: "test-key",
-  SUPPORT_TO_EMAIL: "support@example.com",
-  SUPPORT_FROM_EMAIL: "Support <from@example.com>",
   MAIN_SITE_ORIGIN: "https://tmkch.io",
   MAIN_SITE_WORKERS_ORIGIN: "https://tomokichi-main.tomoki-ttttt.workers.dev",
   SUPPORT_RATE_LIMITER: {
@@ -293,46 +289,6 @@ describe("POST /api/v1/support", () => {
     );
     expect(response.status).toBe(204);
     expect(response.headers.get("Access-Control-Allow-Methods")).toContain("POST");
-  });
-});
-
-describe("Resend delivery", () => {
-  it("sends reply_to and Idempotency-Key through fetch", async () => {
-    const fetcher = vi.fn<typeof fetch>(async () => Response.json({ id: "resend-id" }));
-    const email: SupportEmail = {
-      from: "Support <from@example.com>",
-      to: "to@example.com",
-      replyTo: "reply@example.com",
-      subject: "subject",
-      text: "text",
-      html: "<p>html</p>",
-      idempotencyKey: "support-request-id",
-    };
-    expect(await sendSupportEmail(email, "api-key", fetcher as typeof fetch)).toEqual({
-      id: "resend-id",
-    });
-    const init = fetcher.mock.calls[0]?.[1] as RequestInit;
-    expect(new Headers(init.headers).get("Idempotency-Key")).toBe("support-request-id");
-    expect(JSON.parse(init.body as string)).toMatchObject({ reply_to: "reply@example.com" });
-  });
-
-  it("throws when Resend fails", async () => {
-    const fetcher = vi.fn<typeof fetch>(async () => new Response("no", { status: 500 }));
-    await expect(
-      sendSupportEmail(
-        {
-          from: "from@example.com",
-          to: "to@example.com",
-          replyTo: "reply@example.com",
-          subject: "subject",
-          text: "text",
-          html: "html",
-          idempotencyKey: "key",
-        },
-        "api-key",
-        fetcher as typeof fetch,
-      ),
-    ).rejects.toThrow("status 500");
   });
 });
 

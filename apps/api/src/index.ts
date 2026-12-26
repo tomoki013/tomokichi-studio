@@ -14,7 +14,6 @@ import { D1InviteStore } from "./services/remeet/invite-store";
 import { daysUntilManifestExpiry } from "./services/remeet/moderation-service";
 import { D1ModerationStore } from "./services/remeet/moderation-store";
 import { type ReportOutboxBindings, retryReportOutbox } from "./services/remeet/report-outbox";
-import { sendSupportEmail } from "./support/email";
 
 type ApiBindings = InviteApiBindings & ReportOutboxBindings;
 
@@ -71,7 +70,6 @@ async function warnIfModerationManifestIsExpiring(env: ApiBindings): Promise<voi
   const context = { store: new D1ModerationStore(database) };
   const remaining = await daysUntilManifestExpiry(context);
   if (remaining === null || remaining > 30) return;
-  if (!env.RESEND_API_KEY || !env.SUPPORT_TO_EMAIL || !env.SUPPORT_FROM_EMAIL) return;
   // No content, no ids, no count of who has been moderated: the operator only
   // needs to know that a signature is due.
   const text = [
@@ -83,18 +81,19 @@ async function warnIfModerationManifestIsExpiring(env: ApiBindings): Promise<voi
     "Once it expires, every Remeet install refuses the file. Existing hidden",
     "content stays hidden; new moderation actions reach nobody.",
   ].join("\n");
-  await sendSupportEmail(
-    {
-      from: env.SUPPORT_FROM_EMAIL,
-      to: env.SUPPORT_TO_EMAIL,
-      subject: `[Remeet] moderation manifest expires in ${remaining} day(s)`,
-      text,
-      html: `<pre>${text}</pre>`,
-      // One mail a day at most, however many times the cron fires.
-      idempotencyKey: `remeet-moderation-expiry-${new Date().toISOString().slice(0, 10)}`,
-    },
-    env.RESEND_API_KEY,
-  );
+  // One notice a day at most, however many times the cron fires.
+  const id = `remeet-moderation-expiry-${new Date().toISOString().slice(0, 10)}`;
+  // The notification hub mails the operator and keeps the record. If it does not
+  // take the notice, the next night's run says it again: there are thirty of them.
+  const result = await env.NOTIFICATION_HUB?.publish("tomokichi-api", {
+    id,
+    kind: "moderation.manifest_expiring",
+    title: `【Remeet・要対応】署名済みマニフェストの期限まで残り ${remaining} 日`,
+    body: text,
+    requiresAction: true,
+  }).catch(() => undefined);
+  if (result?.status !== "accepted" && result?.status !== "conflict")
+    console.error(JSON.stringify({ event: "manifest_notice_not_accepted" }));
 }
 
 /**
