@@ -19,7 +19,6 @@ const webRequest = {
 
 const baseEnv: SupportBindings = {
   MAIN_SITE_ORIGIN: "https://tmkch.io",
-  MAIN_SITE_WORKERS_ORIGIN: "https://tomokichi-main.tomoki-ttttt.workers.dev",
   SUPPORT_RATE_LIMITER: { limit: async () => ({ success: true }) },
 };
 

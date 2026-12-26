@@ -1,8 +1,15 @@
 # inquiry-platform の Tomokichi 環境
 
-最終更新: 2026-12-07。
+最終更新: 2026-12-27。
 
 お問い合わせ・通報・運営 API（`admin.tmkch.io`）は、公開 OSS の [tomoki013/inquiry-platform](https://github.com/tomoki013/inquiry-platform) を Tomokichi の設定でデプロイしたものです。基盤は API とセキュリティの共通部分だけを提供し、Studio の管理画面 UI はこの Repository の `apps/admin` にあります。基盤には Tomokichi 固有の値は無く、それらはすべてこの Repository に置いています（ADR-023）。
+
+## v0.33.0: チケットと通報を別の基盤へ（2026-12-27 反映）
+
+- 番号・状態・担当・履歴はチケット基盤、通報の証拠と審査は通報基盤が正（ADR-025）。`api.config.ts` の `TICKET_PROJECTS[..].switched` と `PROJECT_FEATURES[..].moderationPlatform` で Project ごとに選ぶ。手順と戻し方は inquiry-platform の `docs/operations/tickets.md`。
+- 通報の審査は、Studio は `admin.tmkch.io/reports/<ID>`、Zakkary は Zakkary の管理画面で行う。どちらも通報基盤を直接呼ぶ。
+- 切り替えた Project の旧い通報表は、引き渡した時点のまま残る。旧い `cases` 表には、やり取りとチケットをつなぐ行が今も作られるが、状態の正ではない。
+- 切り替えた後は、旧い表に状態の変更が無いため、設定だけを戻さない。先に差分を記録する。
 
 ## 設定を cf 形式へ移行（2026-12-07）
 

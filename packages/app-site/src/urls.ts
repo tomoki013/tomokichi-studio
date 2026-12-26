@@ -8,40 +8,29 @@ export const SITE_ORIGINS = {
     /** The studio's public read-only MCP (apps/mcp), shared by every site's WebMCP. */
     mcp: {
       public: "https://mcp.tmkch.io",
-      workers: "https://tomokichi-mcp.tomoki-ttttt.workers.dev",
     },
     supportApi: {
       public: "https://api.tmkch.io",
-      workers: "https://tomokichi-api.tomoki-ttttt.workers.dev",
     },
-  },
-  workers: {
-    main: "https://tomokichi-main.tomoki-ttttt.workers.dev",
   },
   apps: {
     remeet: {
       public: "https://remeet.tmkch.io",
-      workers: "https://tomokichi-remeet.tomoki-ttttt.workers.dev",
     },
     tripory: {
       public: "https://tripory.tmkch.io",
-      workers: "https://tomokichi-tripory.tomoki-ttttt.workers.dev",
     },
     colorvia: {
       public: "https://colorvia.tmkch.io",
-      workers: "https://tomokichi-colorvia.tomoki-ttttt.workers.dev",
     },
     yohaku: {
       public: "https://yohaku.tmkch.io",
-      workers: "https://tomokichi-yohaku.tomoki-ttttt.workers.dev",
     },
     "quiet-solitaire": {
       public: "https://solitaire.tmkch.io",
-      workers: "https://tomokichi-quiet-solitaire.tomoki-ttttt.workers.dev",
     },
     pictole: {
       public: "https://pictole.tmkch.io",
-      workers: "https://tomokichi-pictole.tomoki-ttttt.workers.dev",
     },
   },
 } as const;
@@ -70,13 +59,6 @@ export function supportUrl(app: string, locale: SiteLocale): string {
 export function appSiteUrl(app: string): string {
   return (
     SITE_ORIGINS.apps[app as keyof typeof SITE_ORIGINS.apps]?.public ?? `https://${app}.tmkch.io`
-  );
-}
-
-export function appSiteWorkersUrl(app: string): string {
-  return (
-    SITE_ORIGINS.apps[app as keyof typeof SITE_ORIGINS.apps]?.workers ??
-    `https://tomokichi-${app}.tomoki-ttttt.workers.dev`
   );
 }
 

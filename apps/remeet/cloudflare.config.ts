@@ -12,6 +12,8 @@ export default defineConfig({
     name: "tomokichi-remeet",
     compatibilityDate: "2026-07-23",
     entrypoint: "src/worker/index.ts",
+    // Served only from its own domain (attached in the dashboard).
+    workersDev: false,
     previewUrls: true,
     observability: {
       enabled: true,

@@ -38,7 +38,6 @@ export interface SupportBindings {
     ): Promise<{ status: string }>;
   };
   MAIN_SITE_ORIGIN: string;
-  MAIN_SITE_WORKERS_ORIGIN: string;
   /**
    * Turnstile's secret key, set with `cf workers secrets update`. Absent means the
    * web form is not behind Turnstile and nothing is verified.

@@ -135,6 +135,14 @@
 - **Status**: `tripory` から始め、Owner の指示で公開中の他の静的サイトへ広げた（2026-12-23）。`remeet`（招待ページ）と `review` は別に判断する。
 - **Source**: `packages/app-site/src/static-delivery.ts`、[app-brand-sites.md](app-brand-sites.md)。
 
+## ADR-025 チケット・通報・通知を問い合わせ基盤から分ける
+
+- **Context**: 問い合わせ基盤が、チケットの状態・通報の審査・運営者への通知まで持っていた。障害のチケットや、問い合わせを使わないプロダクトでも同じ仕組みを使いたい。
+- **Decision**: 番号・状態・履歴はチケット基盤、証拠・審査・判定は通報基盤、運営者への通知は通知基盤が持つ。問い合わせ基盤には受付・メール・返信が残る。基盤どうしは相手の DB を読み書きしない。受付口 `Intake` と `ProjectOperator` の形は変えない。旧い表は消さず、切り替え時点の記録として残す。
+- **Approval**: Owner が 2026-12-26〜27 に承認。
+- **Status**: 2026-12-27 に全 Project のチケットを切り替えた。通報は Zakkary と Remeet が対象（ほかの Project は通報を受け付けていない）。
+- **残っているもの**: Zakkary・Diary の「AIへの共有」の確認画面と、Diary の外部メールの API は、まだ `admin.tmkch.io` の Gateway を通る。移すには問い合わせ共有 MCP の作り替えが要る。
+
 ## 根拠が文書に無いもの
 
 | 判断 | 状態 |

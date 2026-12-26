@@ -10,6 +10,8 @@ export default defineConfig({
     name: "tomokichi-api",
     compatibilityDate: "2026-07-23",
     entrypoint: "src/index.ts",
+    // Served only from its own domain (attached in the dashboard).
+    workersDev: false,
     observability: {
       enabled: true,
     },
@@ -25,7 +27,6 @@ export default defineConfig({
       REMEET_INVITE_BASE_URL: bindings.text("https://remeet.tmkch.io"),
       REMEET_INVITE_TTL_DAYS: bindings.text("7"),
       MAIN_SITE_ORIGIN: bindings.text("https://tmkch.io"),
-      MAIN_SITE_WORKERS_ORIGIN: bindings.text("https://tomokichi-main.tomoki-ttttt.workers.dev"),
       REMEET_INVITES_DB: bindings.d1({
         name: "remeet-invites",
         id: "c8f57258-616a-4d1e-a068-93394c07e465",
