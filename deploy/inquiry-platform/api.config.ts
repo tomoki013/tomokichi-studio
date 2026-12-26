@@ -31,7 +31,7 @@ const ticketProjects = {
   "b39dd1ed-0efa-4db1-b2a1-5f41e99dbc0f": { project: "remeet", name: "Remeet" },
   "d33ca505-5b51-43ac-98d6-f58a5ce71f6b": { project: "zakkary", name: "Zakkary" },
   unassigned: { project: "unassigned", name: "未分類" },
-  [TEST_PROJECT]: { project: "platform-test", name: "基盤のテスト" },
+  [TEST_PROJECT]: { project: "platform-test", name: "基盤のテスト", switched: true },
 };
 const ticketSlugs = Object.values(ticketProjects).map(({ project }) => project);
 
@@ -370,8 +370,9 @@ export default ({ bindings, defineConfig, exports, triggers }) =>
             can: ["intake"],
           },
         }),
-        // Copies tickets to the ticket platform (tickets.tmkch.io). The tickets here stay the ones
-        // people work on until a project is switched. To stop, empty TICKET_PROJECTS.
+        // The ticket platform (tickets.tmkch.io). It gets copies of a project's tickets, and with
+        // `switched: true` it owns the inquiries. Before removing `switched` again, read
+        // docs/operations/tickets.md in inquiry-platform: later changes are only over there.
         TICKET_PROJECTS: bindings.json(ticketProjects),
         TICKET_PLATFORM: bindings.worker({
           worker: "ticket-core",
@@ -379,7 +380,7 @@ export default ({ bindings, defineConfig, exports, triggers }) =>
           props: {
             caller: "inquiry-platform",
             projects: ticketSlugs,
-            can: ["read", "import", "admin"],
+            can: ["read", "import", "admin", "intake", "operate"],
           },
         }),
         TICKET_PLATFORM_V1: bindings.worker({
