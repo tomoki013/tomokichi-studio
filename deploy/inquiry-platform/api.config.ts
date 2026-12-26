@@ -25,7 +25,7 @@ const everythingButMail = {
   relations: true,
 };
 
-export default ({ bindings, defineConfig, triggers }) =>
+export default ({ bindings, defineConfig, exports, triggers }) =>
   defineConfig({
     worker: {
       name: "tomokichi-admin-core",
@@ -34,6 +34,8 @@ export default ({ bindings, defineConfig, triggers }) =>
       workersDev: false,
       triggers: [triggers.scheduled({ schedule: "*/5 * * * *" })],
       observability: { enabled: true, traces: { enabled: false } },
+      // Never remove this: Cloudflare would have to delete the contacts held in it.
+      exports: { HeldContacts: exports.durableObject({ storage: "sqlite" }) },
       env: {
         PII_REQUIRED: bindings.text("true"),
         SUPPORT_EMAIL: bindings.text("support@tmkch.io"),
@@ -321,6 +323,12 @@ export default ({ bindings, defineConfig, triggers }) =>
           worker: "tomokichi-notification",
           exportName: "EventPublisher",
           props: { publisher: "support-core" },
+        }),
+        // Holds contacts while D1 cannot take them and files them later.
+        // To switch it off, remove this binding and keep `exports` above.
+        HELD_CONTACTS: bindings.durableObject({
+          worker: "tomokichi-admin-core",
+          exportName: "HeldContacts",
         }),
         DB: bindings.d1({ name: "tomokichi-admin", id: "303d025d-51a8-4a90-9a19-97a08d715ec3" }),
         PRIVATE_FILES: bindings.r2({ name: "tomokichi-admin-files" }),

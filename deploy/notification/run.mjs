@@ -95,12 +95,30 @@ const operatorMail = {
   unassigned: {
     mailbox: "mail-studio",
     services: {
-      unassigned: { events: ticketEvents, publisher: "support-core", label: "未分類の問い合わせ" },
+      unassigned: {
+        events: [...ticketEvents, "contact.waiting"],
+        publisher: "support-core",
+        label: "未分類の問い合わせ",
+      },
     },
   },
   // Core has not mailed the blog about a new inquiry since the blog stopped doing it itself.
   diary: { mailbox: "mail-diary", services: { "tomokichi-diary": { events: ticketEvents } } },
   zakkary: { mailbox: "mail-zakkary", services: { zakkary: { events: ticketEvents } } },
+  // Contacts Core holds while its database is down. Separate from the events above:
+  // Core never mails these itself, so every project needs them at once.
+  "held-contacts": {
+    services: Object.fromEntries(
+      Object.entries({
+        "tmkch-io": "mail-studio",
+        remeet: "mail-studio",
+        colorvia: "mail-studio",
+        yohaku: "mail-studio",
+        "tomokichi-diary": "mail-diary",
+        zakkary: "mail-zakkary",
+      }).map(([service, mailbox]) => [service, { events: ["contact.waiting"], mailbox }]),
+    ),
+  },
   // The product Workers' own notices.
   "studio-api": {
     mailbox: "mail-studio",
@@ -108,6 +126,7 @@ const operatorMail = {
       "tomokichi-api": { events: ["*"], publisher: "tomokichi-api", label: "Studio API" },
     },
   },
+  // Unused since the blog hands contacts to Core only. Kept so that it can be switched off.
   "diary-api": {
     mailbox: "mail-diary",
     services: {
@@ -145,14 +164,14 @@ function setOperatorMail(state, project) {
       input: JSON.stringify(value),
       stdio: ["pipe", "inherit", "inherit"],
     });
-  for (const [service, { events, publisher, label }] of Object.entries(target.services)) {
+  for (const [service, { events, publisher, label, mailbox }] of Object.entries(target.services)) {
     const routes = () => {
       for (const event of events)
         put("routing", `mail-${service}-${event === "*" ? "all" : event.replaceAll(".", "-")}`, {
           label: `${service} をメールへ`,
           service,
           event,
-          destination: target.mailbox,
+          destination: mailbox ?? target.mailbox,
           enabled,
         });
     };
