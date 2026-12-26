@@ -46,6 +46,8 @@ node deploy/inquiry-platform/storage-plan.mjs cutover remeet > cutover.sql
 prepare/copy/verify/cutover、Binding props登録の順。seal後は未準備Projectへの受付を拒否する。
 既存migrationを編集・再利用せず、基盤のschema変更も全active prefixへforward-onlyで適用する。
 
+2026-12-27に、基盤のテスト用プロジェクト`platform-test`を同じ手順で追加した（0043〜0045、`apply platform-test`）。実在のプロダクトではない。
+
 ## 復旧
 
 active後は専用表を正として前進修復する。旧releaseへの書込rollback、stateをcopyingへ戻す操作、旧表からの上書きをしない。

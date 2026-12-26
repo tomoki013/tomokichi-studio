@@ -18,9 +18,12 @@ const phases = {
   copy: [28, 34],
   cutover: [35, 41],
   seal: [42, 42],
+  "platform-test": [43, 45],
 };
 if (action !== "verify" && (action !== "apply" || !phases[phase]))
-  throw new Error("Usage: storage-apply.mjs verify | apply <preflight|prepare|copy|cutover|seal>");
+  throw new Error(
+    "Usage: storage-apply.mjs verify | apply <preflight|prepare|copy|cutover|seal|platform-test>",
+  );
 const cwd = resolve(checkout, "apps/api");
 const config = "wrangler.deployment.jsonc";
 // Wrangler's file import needs a Wrangler config. Only the D1 binding matters,

@@ -102,6 +102,17 @@ const operatorMail = {
       },
     },
   },
+  // Not a product: what the platforms are tested with.
+  "platform-test": {
+    mailbox: "mail-studio",
+    services: {
+      "platform-test": {
+        events: [...ticketEvents, "contact.waiting"],
+        publisher: "support-core",
+        label: "基盤のテスト",
+      },
+    },
+  },
   // Core has not mailed the blog about a new inquiry since the blog stopped doing it itself.
   diary: { mailbox: "mail-diary", services: { "tomokichi-diary": { events: ticketEvents } } },
   zakkary: { mailbox: "mail-zakkary", services: { zakkary: { events: ticketEvents } } },
