@@ -7,6 +7,8 @@ export default defineConfig({
   worker: {
     name: "tomokichi-yohaku",
     compatibilityDate: "2026-07-29",
+    // Served only from its own domain (attached in the dashboard).
+    workersDev: false,
     previewUrls: true,
     observability: {
       enabled: true,

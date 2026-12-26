@@ -1,6 +1,6 @@
 # Architecture — Tomokichi Studio (tmkch.io)
 
-最終更新: 2026-09-26。コードと `wrangler.jsonc` で確認（2026-12 に各アプリの `cloudflare.config.ts` へ移行）。詳細は各所に既にある文書（`README.md`、`docs/app-brand-sites.md`）へリンクする。
+最終更新: 2026-12-27。コードと `wrangler.jsonc` で確認（2026-12 に各アプリの `cloudflare.config.ts` へ移行）。詳細は各所に既にある文書（`README.md`、`docs/app-brand-sites.md`）へリンクする。
 
 ## 1. System overview
 
@@ -12,6 +12,8 @@ Tomokichi Studio は「小さなアプリの集まり」を 1 つの monorepo �
 | **公開 API**（Hono） | `tomokichi-api`（api.tmkch.io） | お問い合わせ・通報の受付口、Remeet の招待・モデレーション manifest |
 
 お問い合わせ・通報・返信・通知・運営 API（`admin.tmkch.io`）は **問い合わせ基盤 [tomoki013/inquiry-platform](https://github.com/tomoki013/inquiry-platform)**（public OSS）にあり、Worker `tomokichi-admin-core` / `tomokichi-admin-web` / `tomokichi-mail-ingress` もそこからデプロイする（ADR-022 / ADR-023）。管理画面 UI は基盤に含めず、この Repository の `apps/admin`（Worker `tomokichi-admin`）が `admin.tmkch.io` で配信し、`/api/*` を Service Binding で Gateway に渡す。Tomokichi Studio は基盤を使う Project の 1 つ。
+
+チケットの状態は**チケット基盤**（非公開、Worker `ticket-core`、tickets.tmkch.io）、通報の証拠・審査・判定は**通報基盤**（非公開、Worker `moderation-core`、URL なし）、運営者への通知は**通知基盤**（[tomokichi-notification](https://github.com/tomoki013/tomokichi-notification)、notify.tmkch.io）が持つ。問い合わせ基盤は受付・メール・返信を持つ（ADR-025）。
 
 ```mermaid
 flowchart TB
@@ -28,7 +30,13 @@ flowchart TB
   Sites -- "/support form (Turnstile)" --> API
   Apps((Remeet / Colorvia)) -- "X-Support-Client / X-Remeet-Client" --> API
   API -- "INQUIRY binding + SDK\n(reports: outbox, support: 同期)" --> Intake
-  Platform -- "SIGNED_MODERATION → RemeetModeration entrypoint" --> API
+  Platform -- "番号・状態・履歴" --> Tickets["ticket-core\ntickets.tmkch.io"]
+  Platform -- "通報を渡す" --> Moderation["moderation-core（URL なし）"]
+  Moderation -- "番号・判定" --> Tickets
+  Console -- "通報の審査" --> Moderation
+  Moderation -- "REMEET_ADAPTER → RemeetModeration entrypoint" --> API
+  Platform --> Hub["tomokichi-notification\n運営者への通知"]
+  Moderation --> Hub
   API --> D1b[("D1 REMEET_INVITES_DB")]
   API --> R2b[("R2 REMEET_REPORTS_BUCKET")]
   API -- "manifest 期限警告のみ" --> Resend["Resend (mail)"]
@@ -60,13 +68,14 @@ apps/<brand> ──▶ packages/app-site
 
 **お問い合わせ**: サイト `/support`（Turnstile）または アプリ（client key）→ `api /api/v1/support` → `admin-bridge` が `createContact` で基盤に保存（これが受付。不達なら 502）。以降（Ticket 化、運営への番号だけの通知、返信）は基盤側。
 
-**通報**: Remeet → `api /remeet/v1/reports`（rate limit、client key、`reportId` で冪等）→ R2 に証跡 → outbox → `createReport` / `attachReportEvidence` で基盤へ（5 分 cron で再送）。運営が「削除 / 対応なし」を選ぶと、基盤が `RemeetModeration` entrypoint に操作案を求め → Mac が署名 → api が manifest 公開 → 基盤が状態更新。
+**通報**: Remeet → `api /remeet/v1/reports`（rate limit、client key、`reportId` で冪等）→ R2 に証跡 → outbox → `createReport` / `attachReportEvidence` で問い合わせ基盤へ（5 分 cron で再送）→ 通報基盤へ。通報者のメールアドレスだけは問い合わせ基盤に残る。運営が「削除 / 対応なし」を選ぶと、通報基盤が `RemeetModeration` entrypoint に操作案を求め → Mac が署名 → api が manifest 公開 → 通報基盤が状態を更新し、チケットを完了にする。
 
 ## 5. Major domains
 
 | ドメイン | 中心 | 文書 |
 |---|---|---|
-| 問い合わせ・通報・返信・通知・監査 | inquiry-platform | 同 Repository `docs/` |
+| 問い合わせの受付・返信・監査 | inquiry-platform | 同 Repository `docs/` |
+| チケット / 通報の審査 / 運営者への通知 | チケット基盤 / 通報基盤 / 通知基盤 | 各 Repository、設定は `deploy/{moderation,notification}` |
 | Remeet 招待 | `services/remeet/invite-*` | Remeet リポジトリ `docs/invite-flow.md` |
 | Remeet モデレーション | `services/remeet/moderation-*`, `scripts/moderation.ts` | Remeet `docs/moderation-plan.md`、[inquiry-platform/report-workflow.md](inquiry-platform/report-workflow.md) |
 | ブランドサイト | `packages/app-site` | `app-brand-sites.md` |

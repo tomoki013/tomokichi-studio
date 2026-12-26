@@ -55,7 +55,6 @@ const validRequest = {
 
 const env: SupportBindings = {
   MAIN_SITE_ORIGIN: "https://tmkch.io",
-  MAIN_SITE_WORKERS_ORIGIN: "https://tomokichi-main.tomoki-ttttt.workers.dev",
   SUPPORT_RATE_LIMITER: {
     limit: async () => ({ success: true }),
   },
@@ -272,12 +271,12 @@ describe("POST /api/v1/support", () => {
     expect(await response.json()).toMatchObject({ code: "ORIGIN_NOT_ALLOWED" });
   });
 
-  it("accepts the main site and its Workers origin, with CORS headers", async () => {
-    for (const origin of ["https://tmkch.io", "https://tomokichi-main.tomoki-ttttt.workers.dev"]) {
-      const response = await post(validRequest, { origin });
-      expect(response.status).toBe(200);
-      expect(response.headers.get("Access-Control-Allow-Origin")).toBe(origin);
-    }
+  it("accepts the main site, with CORS headers, and not a workers.dev copy", async () => {
+    const response = await post(validRequest, { origin: "https://tmkch.io" });
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("https://tmkch.io");
+    const copy = "https://tomokichi-main.tomoki-ttttt.workers.dev";
+    expect((await post(validRequest, { origin: copy })).status).toBe(403);
   });
 
   it("handles preflight for allowed origins", async () => {

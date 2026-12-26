@@ -103,7 +103,6 @@ const registryEntry = `  {
     slug: ${JSON.stringify(slug)},
     name: ${JSON.stringify(brand)},
     publicUrl: appSiteUrl(${JSON.stringify(slug)}),
-    workersUrl: appSiteWorkersUrl(${JSON.stringify(slug)}),
     support: true,
     footer: true,
   },

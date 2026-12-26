@@ -1,10 +1,9 @@
-import { appSiteUrl, appSiteWorkersUrl } from "./urls";
+import { appSiteUrl } from "./urls";
 
 export interface AppBrandRegistration {
   slug: string;
   name: string;
   publicUrl: string;
-  workersUrl: string;
   support: boolean;
   footer: boolean;
 }
@@ -21,7 +20,6 @@ export const APP_BRANDS = [
     slug: "remeet",
     name: "Remeet",
     publicUrl: appSiteUrl("remeet"),
-    workersUrl: appSiteWorkersUrl("remeet"),
     support: true,
     footer: true,
   },
@@ -29,7 +27,6 @@ export const APP_BRANDS = [
     slug: "tripory",
     name: "Tripory",
     publicUrl: appSiteUrl("tripory"),
-    workersUrl: appSiteWorkersUrl("tripory"),
     support: true,
     footer: true,
   },
@@ -37,7 +34,6 @@ export const APP_BRANDS = [
     slug: "colorvia",
     name: "Colorvia",
     publicUrl: appSiteUrl("colorvia"),
-    workersUrl: appSiteWorkersUrl("colorvia"),
     support: true,
     footer: true,
   },
@@ -45,7 +41,6 @@ export const APP_BRANDS = [
     slug: "yohaku",
     name: "Yohaku",
     publicUrl: appSiteUrl("yohaku"),
-    workersUrl: appSiteWorkersUrl("yohaku"),
     support: true,
     footer: true,
   },
@@ -53,7 +48,6 @@ export const APP_BRANDS = [
     slug: "quiet-solitaire",
     name: "Quiet Solitaire",
     publicUrl: appSiteUrl("quiet-solitaire"),
-    workersUrl: appSiteWorkersUrl("quiet-solitaire"),
     support: true,
     footer: true,
   },
@@ -61,7 +55,6 @@ export const APP_BRANDS = [
     slug: "pictole",
     name: "Pictole",
     publicUrl: appSiteUrl("pictole"),
-    workersUrl: appSiteWorkersUrl("pictole"),
     support: true,
     footer: true,
   },
@@ -70,7 +63,6 @@ export const APP_BRANDS = [
     slug: "soonish",
     name: "Soonish",
     publicUrl: appSiteUrl("soonish"),
-    workersUrl: appSiteWorkersUrl("soonish"),
     support: true,
     footer: false,
   },
@@ -78,7 +70,6 @@ export const APP_BRANDS = [
     slug: "tana",
     name: "Tana",
     publicUrl: appSiteUrl("tana"),
-    workersUrl: appSiteWorkersUrl("tana"),
     support: true,
     footer: false,
   },
@@ -86,7 +77,6 @@ export const APP_BRANDS = [
     slug: "rough-board",
     name: "Rough Board",
     publicUrl: appSiteUrl("rough-board"),
-    workersUrl: appSiteWorkersUrl("rough-board"),
     support: true,
     footer: false,
   },
@@ -94,7 +84,6 @@ export const APP_BRANDS = [
     slug: "doodle",
     name: "Doodle Series",
     publicUrl: appSiteUrl("doodle"),
-    workersUrl: appSiteWorkersUrl("doodle"),
     support: true,
     footer: false,
   },
