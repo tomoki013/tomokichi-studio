@@ -89,9 +89,11 @@ export default ({ bindings, defineConfig, exports, triggers }) =>
           remeet: "REMEET_MODERATION",
         }),
         PROJECT_FEATURES: bindings.json({
+          // Stopped: it takes in and sends nothing, and its records stay readable. To test with it
+          // again, drop both `enabled` and run `deploy/notification/run.mjs operator-mail on platform-test`.
           [TEST_PROJECT]: {
-            inquiry: everythingButMail,
-            report: everythingButMail,
+            inquiry: { ...everythingButMail, enabled: false },
+            report: { ...everythingButMail, enabled: false },
             moderationPlatform: true,
           },
           ...(mailsDirectly("unassigned")
