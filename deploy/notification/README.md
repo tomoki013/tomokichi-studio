@@ -28,7 +28,11 @@ node deploy/notification/run.mjs operator-mail off remeet   # 戻す
 
 diary は inquiry-platform の `delivery.failed` 対応版をデプロイする前に `on` にする。Core は diary の新着をメールしていないので、`on` で新着のメールも届くようになる。
 
-`studio-api`・`diary-api`・`zakkary-api`・`zakkary-monitor` は、送信元をデプロイする前に `on` にする。送信元は直接メールを送らない。`on` から送信元のデプロイまでの間は、検索の自動制限だけ同じメールが 2 通届く。
+`held-contacts` は、データベースの障害中に Core が預かった問い合わせの知らせ（全プロジェクト分）。inquiry-platform の `HeldContacts` 対応版をデプロイする前に `on` にする。Core からの直送は無いので、二重には届かない。
+
+`diary-api` は使わなくなった。日記の新しい版をデプロイしたら `off` にする。
+
+`studio-api`・`zakkary-api`・`zakkary-monitor` は、送信元をデプロイする前に `on` にする。送信元は直接メールを送らない。`on` から送信元のデプロイまでの間は、検索の自動制限だけ同じメールが 2 通届く。
 
 直送のメールは UptimeRobot だけで、通知基盤が止まったことはそこから届く。
 
