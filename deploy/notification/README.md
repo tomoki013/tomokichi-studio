@@ -24,9 +24,7 @@ node deploy/notification/run.mjs operator-mail on remeet    # 通知基盤から
 node deploy/notification/run.mjs operator-mail off remeet   # 戻す
 ```
 
-問い合わせ・通報のプロジェクト（studio・remeet・colorvia・yohaku・unassigned・zakkary）は、`on` のあとすぐに `deploy/inquiry-platform/api.config.ts` の `OPERATOR_MAIL_VIA_HUB` へ service ID を足して Core をデプロイする。その間に届いた 1 件は、両方からメールが届くことがある。戻すときは、先に Core を戻してから `off` にする。
-
-diary は inquiry-platform の `delivery.failed` 対応版をデプロイする前に `on` にする。Core は diary の新着をメールしていないので、`on` で新着のメールも届くようになる。
+全プロジェクトを 2026-12-27 に切り替えた。どのプロジェクトを通知基盤から送るかは `deploy/inquiry-platform/api.config.ts` の `OPERATOR_MAIL_VIA_HUB`。戻すときは、先にそこから外して Core をデプロイし、それから `off` にする。
 
 `held-contacts` は、データベースの障害中に Core が預かった問い合わせの知らせ（全プロジェクト分）。inquiry-platform の `HeldContacts` 対応版をデプロイする前に `on` にする。Core からの直送は無いので、二重には届かない。
 
