@@ -39,6 +39,7 @@ const env = {
   NOTIFICATION_D1_ID: "87c530c8-7de8-447d-9ea2-651b2d0ae1fa",
   NOTIFICATION_QUEUE: "tomokichi-notification-jobs",
   NOTIFICATION_HOST: "notify.tmkch.io",
+  NOTIFICATION_WORKERS_DEV: "false",
   NOTIFICATION_DISCORD_CONFIG: join(here, "discord.json"),
   NOTIFICATION_SERVICES: JSON.stringify({ ANALYTICS: "zakkary-analytics#DiscordCommands" }),
 };

@@ -15,7 +15,7 @@ Secret（Worker `tomokichi-notification`）: `TELEGRAM_BOT_TOKEN`、`TELEGRAM_WE
 
 Telegram の Webhook は、通知基盤が起動後 1 分以内に自分でこのホストへ登録し直す（Token は Worker の外に出ない）。
 
-公開 URL は `https://notify.tmkch.io`。workers.dev の URL も、すべての送信元と Webhook を移すまで残す。
+公開 URL は `https://notify.tmkch.io` だけ。workers.dev の URL は閉じている。
 
 ## 運営者向けメール
 
