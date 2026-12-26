@@ -38,8 +38,8 @@ be told it arrived. The binding reaches `Intake` only: this Worker cannot read
 tickets or notes.
 
 The moderation-manifest expiry warning, which carries no content, goes to the
-notification hub (`NOTIFICATION_HUB`, service `tomokichi-api`). `RESEND_API_KEY` /
-`SUPPORT_TO_EMAIL` remain only to mail it directly when the hub does not take it.
+notification hub (`NOTIFICATION_HUB`, service `tomokichi-api`). This Worker sends no
+mail itself.
 
 ## Remeet invitations
 

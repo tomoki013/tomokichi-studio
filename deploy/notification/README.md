@@ -26,7 +26,11 @@ node deploy/notification/run.mjs operator-mail off remeet   # 戻す
 
 問い合わせ・通報のプロジェクト（studio・remeet・colorvia・yohaku・unassigned・zakkary）は、`on` のあとすぐに `deploy/inquiry-platform/api.config.ts` の `OPERATOR_MAIL_VIA_HUB` へ service ID を足して Core をデプロイする。その間に届いた 1 件は、両方からメールが届くことがある。戻すときは、先に Core を戻してから `off` にする。
 
-diary は inquiry-platform の `delivery.failed` 対応版をデプロイする前に `on` にする。`studio-api` と `zakkary-api` は、各 Worker が通知基盤に渡せなかったときだけ直接メールを送るので、`on` がそのまま切り替えになる。
+diary は inquiry-platform の `delivery.failed` 対応版をデプロイする前に `on` にする。Core は diary の新着をメールしていないので、`on` で新着のメールも届くようになる。
+
+`studio-api`・`zakkary-api`・`zakkary-monitor` は、送信元をデプロイする前に `on` にする。送信元は直接メールを送らない。`on` から送信元のデプロイまでの間は、検索の自動制限だけ同じメールが 2 通届く。
+
+直送のメールは UptimeRobot だけで、通知基盤が止まったことはそこから届く。
 
 ## 2026-12 の切り替え手順（Core 内蔵 → 単独）
 

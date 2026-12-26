@@ -37,9 +37,6 @@ function post(body: Record<string, unknown>, bindings: Record<string, unknown>) 
     "https://api.tmkch.io/remeet/v1/reports",
     { method: "POST", body: form },
     {
-      RESEND_API_KEY: "key",
-      SUPPORT_TO_EMAIL: "operator@example.com",
-      SUPPORT_FROM_EMAIL: "Support <from@example.com>",
       ...bindings,
     } as never,
   );

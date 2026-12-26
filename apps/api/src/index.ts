@@ -14,7 +14,6 @@ import { D1InviteStore } from "./services/remeet/invite-store";
 import { daysUntilManifestExpiry } from "./services/remeet/moderation-service";
 import { D1ModerationStore } from "./services/remeet/moderation-store";
 import { type ReportOutboxBindings, retryReportOutbox } from "./services/remeet/report-outbox";
-import { sendSupportEmail } from "./support/email";
 
 type ApiBindings = InviteApiBindings & ReportOutboxBindings;
 
@@ -84,32 +83,17 @@ async function warnIfModerationManifestIsExpiring(env: ApiBindings): Promise<voi
   ].join("\n");
   // One notice a day at most, however many times the cron fires.
   const id = `remeet-moderation-expiry-${new Date().toISOString().slice(0, 10)}`;
-  // The notification hub mails the operator and keeps the record. Mail goes out
-  // from here only when the hub does not take the notice.
-  try {
-    const result = await env.NOTIFICATION_HUB?.publish("tomokichi-api", {
-      id,
-      kind: "moderation.manifest_expiring",
-      title: `【Remeet・要対応】署名済みマニフェストの期限まで残り ${remaining} 日`,
-      body: text,
-      requiresAction: true,
-    });
-    if (result?.status === "accepted" || result?.status === "conflict") return;
-  } catch {
-    // Mailed below.
-  }
-  if (!env.RESEND_API_KEY || !env.SUPPORT_TO_EMAIL || !env.SUPPORT_FROM_EMAIL) return;
-  await sendSupportEmail(
-    {
-      from: env.SUPPORT_FROM_EMAIL,
-      to: env.SUPPORT_TO_EMAIL,
-      subject: `[Remeet] moderation manifest expires in ${remaining} day(s)`,
-      text,
-      html: `<pre>${text}</pre>`,
-      idempotencyKey: id,
-    },
-    env.RESEND_API_KEY,
-  );
+  // The notification hub mails the operator and keeps the record. If it does not
+  // take the notice, the next night's run says it again: there are thirty of them.
+  const result = await env.NOTIFICATION_HUB?.publish("tomokichi-api", {
+    id,
+    kind: "moderation.manifest_expiring",
+    title: `【Remeet・要対応】署名済みマニフェストの期限まで残り ${remaining} 日`,
+    body: text,
+    requiresAction: true,
+  }).catch(() => undefined);
+  if (result?.status !== "accepted" && result?.status !== "conflict")
+    console.error(JSON.stringify({ event: "manifest_notice_not_accepted" }));
 }
 
 /**

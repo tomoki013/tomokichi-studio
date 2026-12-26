@@ -84,7 +84,7 @@ apps/<brand> ──▶ packages/app-site
 |---|---|---|
 | Cloudflare Turnstile | Web の support フォーム | `TURNSTILE_SECRET_KEY`（api）、site key は repository variable |
 | Cloudflare Rate Limiting | 公開 API 6 経路 | binding |
-| Resend | manifest 期限警告 | `RESEND_API_KEY`（api） |
+| 通知基盤（`tomokichi-notification`） | manifest 期限警告 | なし（Service Binding `NOTIFICATION_HUB`） |
 | 運営 Mac の署名サービス | モデレーション manifest の Ed25519 署名 | Keychain。Worker には公開鍵のみ |
 | App Store Connect（MCP） | リリース同期・審査 | 別リポジトリ（Remeet） |
 

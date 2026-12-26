@@ -98,11 +98,8 @@ const operatorMail = {
       unassigned: { events: ticketEvents, publisher: "support-core", label: "未分類の問い合わせ" },
     },
   },
-  // The blog's mailbox gets no mail about a new inquiry today, only about failures.
-  diary: {
-    mailbox: "mail-diary",
-    services: { "tomokichi-diary": { events: ["delivery.failed"] } },
-  },
+  // Core has not mailed the blog about a new inquiry since the blog stopped doing it itself.
+  diary: { mailbox: "mail-diary", services: { "tomokichi-diary": { events: ticketEvents } } },
   zakkary: { mailbox: "mail-zakkary", services: { zakkary: { events: ticketEvents } } },
   // The product Workers' own notices.
   "studio-api": {
@@ -116,6 +113,11 @@ const operatorMail = {
     services: {
       "zakkary-ops": { events: ["*"], publisher: "zakkaya-api", label: "Zakkary 運営" },
     },
+  },
+  // Zakkary's automatic search limits. Usage itself is tomokichi-status's to watch.
+  "zakkary-monitor": {
+    mailbox: "mail-zakkary",
+    services: { "zakkary-monitor": { events: ["*"] } },
   },
 };
 

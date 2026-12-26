@@ -27,13 +27,6 @@ export default defineConfig({
       // Remeet invitations. The public URL is the site's, never this API's.
       REMEET_INVITE_BASE_URL: bindings.text("https://remeet.tmkch.io"),
       REMEET_INVITE_TTL_DAYS: bindings.text("7"),
-      SUPPORT_TO_EMAIL: bindings.text("gaomuyouxi81@gmail.com"),
-      // The Studio's own address, now that tmkch.io is a verified sending domain
-      // in Resend. It was `onboarding@resend.dev` — Resend's shared sandbox
-      // sender — for as long as the domain was unverified. `Reply-To` is still
-      // the person who wrote in, so answering a notification still reaches them
-      // and not this address.
-      SUPPORT_FROM_EMAIL: bindings.text("Tomokichi Support <support@tmkch.io>"),
       MAIN_SITE_ORIGIN: bindings.text("https://tmkch.io"),
       MAIN_SITE_WORKERS_ORIGIN: bindings.text("https://tomokichi-main.tomoki-ttttt.workers.dev"),
       REMEET_INVITES_DB: bindings.d1({
