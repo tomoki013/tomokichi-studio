@@ -2,6 +2,29 @@
 // Paths are relative to apps/<app>/ of the pinned inquiry-platform release
 // (deploy/inquiry-platform/run.mjs → scripts/deploy.mjs). Secrets are not here:
 // set them with `cf workers secrets update <NAME> --worker tomokichi-admin-core --type secret_text`.
+/**
+ * Projects whose operator mail the notification hub sends (deploy/notification).
+ * Switch one project at a time: `run.mjs operator-mail on <project>` there first,
+ * then add its service id here and deploy the api. Undo in the reverse order.
+ */
+const OPERATOR_MAIL_VIA_HUB: string[] = [];
+const mailsDirectly = (serviceId: string) => !OPERATOR_MAIL_VIA_HUB.includes(serviceId);
+
+/** What a project gets when it is not listed in PROJECT_FEATURES, without the operator mail. */
+const everythingButMail = {
+  reply: true,
+  receipt: true,
+  inbound: true,
+  attachments: true,
+  drafts: true,
+  templates: true,
+  signature: true,
+  sla: true,
+  assignment: true,
+  classification: true,
+  relations: true,
+};
+
 export default ({ bindings, defineConfig, triggers }) =>
   defineConfig({
     worker: {
@@ -38,6 +61,14 @@ export default ({ bindings, defineConfig, triggers }) =>
           remeet: "REMEET_MODERATION",
         }),
         PROJECT_FEATURES: bindings.json({
+          ...(mailsDirectly("unassigned")
+            ? {}
+            : {
+                unassigned: {
+                  inquiry: { ...everythingButMail, newFromEmail: true },
+                  report: everythingButMail,
+                },
+              }),
           "6318d8fb-fbb8-4238-a900-37104bf36bfe": {
             inquiryShare: true,
             inquiry: {
@@ -48,7 +79,7 @@ export default ({ bindings, defineConfig, triggers }) =>
               drafts: true,
               templates: true,
               signature: true,
-              notifyEmail: true,
+              notifyEmail: mailsDirectly("6318d8fb-fbb8-4238-a900-37104bf36bfe"),
               sla: true,
               assignment: true,
               classification: true,
@@ -68,7 +99,7 @@ export default ({ bindings, defineConfig, triggers }) =>
               drafts: true,
               templates: true,
               signature: true,
-              notifyEmail: true,
+              notifyEmail: mailsDirectly("a2f8b694-f378-44fc-bdf8-0180382e1420"),
               sla: true,
               assignment: true,
               classification: true,
@@ -89,7 +120,7 @@ export default ({ bindings, defineConfig, triggers }) =>
               templates: true,
               signature: true,
               attachments: true,
-              notifyEmail: true,
+              notifyEmail: mailsDirectly("studio"),
               sla: true,
               assignment: true,
               classification: true,
@@ -109,7 +140,7 @@ export default ({ bindings, defineConfig, triggers }) =>
               drafts: true,
               templates: true,
               signature: true,
-              notifyEmail: true,
+              notifyEmail: mailsDirectly("b39dd1ed-0efa-4db1-b2a1-5f41e99dbc0f"),
               sla: true,
               assignment: true,
               classification: true,
@@ -123,7 +154,7 @@ export default ({ bindings, defineConfig, triggers }) =>
               drafts: true,
               templates: true,
               signature: true,
-              notifyEmail: true,
+              notifyEmail: mailsDirectly("b39dd1ed-0efa-4db1-b2a1-5f41e99dbc0f"),
               assignment: true,
               classification: true,
               relations: true,
@@ -160,7 +191,7 @@ export default ({ bindings, defineConfig, triggers }) =>
               templates: true,
               signature: true,
               attachments: true,
-              notifyEmail: true,
+              notifyEmail: mailsDirectly("d33ca505-5b51-43ac-98d6-f58a5ce71f6b"),
               sla: true,
               assignment: true,
               classification: true,
@@ -173,7 +204,7 @@ export default ({ bindings, defineConfig, triggers }) =>
               drafts: true,
               templates: true,
               signature: true,
-              notifyEmail: true,
+              notifyEmail: mailsDirectly("d33ca505-5b51-43ac-98d6-f58a5ce71f6b"),
               assignment: true,
               classification: true,
             },

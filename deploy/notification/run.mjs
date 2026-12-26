@@ -7,6 +7,8 @@
 //   node deploy/notification/run.mjs deploy
 //   node deploy/notification/run.mjs copy-from-core     one-off: hub rows from tomokichi-admin
 //   node deploy/notification/run.mjs settings           Zakkary's Discord destination and route
+//   node deploy/notification/run.mjs operator-mail <on|off> <project>
+//                                                       a project's operator mail through the hub
 //   node deploy/notification/run.mjs admin <command…>   the hub's own CLI (`pnpm admin --remote`)
 //   NAME=… node deploy/notification/run.mjs secret NAME  (use telegram-secrets.sh / discord-secret.sh)
 //
@@ -27,7 +29,8 @@ if (!/^[0-9a-f]{40}$/.test(commit)) {
 }
 
 // Production resources. None of these are secrets; the secrets are
-// TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET and DISCORD_BOT_TOKEN on the Worker.
+// TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, DISCORD_BOT_TOKEN and the EMAIL_* pairs
+// on the Worker.
 const CORE_D1 = "303d025d-51a8-4a90-9a19-97a08d715ec3";
 const env = {
   ...process.env,
@@ -35,6 +38,7 @@ const env = {
   NOTIFICATION_D1_NAME: "tomokichi-notification",
   NOTIFICATION_D1_ID: "87c530c8-7de8-447d-9ea2-651b2d0ae1fa",
   NOTIFICATION_QUEUE: "tomokichi-notification-jobs",
+  NOTIFICATION_HOST: "notify.tmkch.io",
   NOTIFICATION_DISCORD_CONFIG: join(here, "discord.json"),
   NOTIFICATION_SERVICES: JSON.stringify({ ANALYTICS: "zakkary-analytics#DiscordCommands" }),
 };
@@ -77,6 +81,79 @@ function d1(id, batch) {
     process.exit(result.status ?? 1);
   }
   return JSON.parse(result.stdout);
+}
+
+// Operator mail, by project: which events of which hub service go to which mailbox.
+// `publisher` registers a service that only this mail needs. The addresses are in the
+// hub's D1. `contact.received_by_mail` is left out: that mail is forwarded as it is.
+const ticketEvents = ["contact.received", "report.received", "delivery.failed"];
+const operatorMail = {
+  studio: { mailbox: "mail-studio", services: { "tmkch-io": { events: ticketEvents } } },
+  remeet: { mailbox: "mail-studio", services: { remeet: { events: ticketEvents } } },
+  colorvia: { mailbox: "mail-studio", services: { colorvia: { events: ticketEvents } } },
+  yohaku: { mailbox: "mail-studio", services: { yohaku: { events: ticketEvents } } },
+  unassigned: {
+    mailbox: "mail-studio",
+    services: {
+      unassigned: { events: ticketEvents, publisher: "support-core", label: "未分類の問い合わせ" },
+    },
+  },
+  // The blog's mailbox gets no mail about a new inquiry today, only about failures.
+  diary: {
+    mailbox: "mail-diary",
+    services: { "tomokichi-diary": { events: ["delivery.failed"] } },
+  },
+  zakkary: { mailbox: "mail-zakkary", services: { zakkary: { events: ticketEvents } } },
+  // The product Workers' own notices.
+  "studio-api": {
+    mailbox: "mail-studio",
+    services: {
+      "tomokichi-api": { events: ["*"], publisher: "tomokichi-api", label: "Studio API" },
+    },
+  },
+  "zakkary-api": {
+    mailbox: "mail-zakkary",
+    services: {
+      "zakkary-ops": { events: ["*"], publisher: "zakkaya-api", label: "Zakkary 運営" },
+    },
+  },
+};
+
+function setOperatorMail(state, project) {
+  const target = Object.hasOwn(operatorMail, project ?? "") ? operatorMail[project] : undefined;
+  if (!target || !["on", "off"].includes(state)) {
+    console.error(
+      `Usage: node deploy/notification/run.mjs operator-mail <on|off> <${Object.keys(operatorMail).join("|")}>`,
+    );
+    process.exit(1);
+  }
+  const enabled = state === "on";
+  const put = (kind, id, value) =>
+    run(checkout, "pnpm", ["admin", "--remote", "config-put", kind, id, "-"], {
+      input: JSON.stringify(value),
+      stdio: ["pipe", "inherit", "inherit"],
+    });
+  for (const [service, { events, publisher, label }] of Object.entries(target.services)) {
+    const routes = () => {
+      for (const event of events)
+        put("routing", `mail-${service}-${event === "*" ? "all" : event.replaceAll(".", "-")}`, {
+          label: `${service} をメールへ`,
+          service,
+          event,
+          destination: target.mailbox,
+          enabled,
+        });
+    };
+    const register = () => publisher && put("services", service, { label, publisher, enabled });
+    // A registered service without a route would accept a notice and send it nowhere.
+    if (enabled) {
+      routes();
+      register();
+    } else {
+      register();
+      routes();
+    }
+  }
 }
 
 const literal = (value) =>
@@ -152,12 +229,29 @@ switch (command) {
       "zakkary-discord-replies",
       join(here, "settings/routing.zakkary-discord-replies.json"),
     ]);
+    admin([
+      "config-put",
+      "routing",
+      "zakkary-discord-mail",
+      join(here, "settings/routing.zakkary-discord-mail.json"),
+    ]);
+    break;
+  case "operator-mail":
+    setOperatorMail(...rest);
     break;
   case "secret": {
     // The value comes from the environment (see the *-secrets.sh scripts), never argv of the caller.
     const [name] = rest;
     if (
-      !["TELEGRAM_BOT_TOKEN", "TELEGRAM_WEBHOOK_SECRET", "DISCORD_BOT_TOKEN"].includes(name) ||
+      ![
+        "TELEGRAM_BOT_TOKEN",
+        "TELEGRAM_WEBHOOK_SECRET",
+        "DISCORD_BOT_TOKEN",
+        "EMAIL_API_KEY",
+        "EMAIL_FROM",
+        "EMAIL_API_KEY_ZAKKARY",
+        "EMAIL_FROM_ZAKKARY",
+      ].includes(name) ||
       !env[name]
     ) {
       console.error("Usage: NAME=value node deploy/notification/run.mjs secret <NAME>");
@@ -186,7 +280,7 @@ switch (command) {
     break;
   default:
     console.error(
-      "Usage: node deploy/notification/run.mjs <check|migrate|deploy|copy-from-core|settings|admin …>",
+      "Usage: node deploy/notification/run.mjs <check|migrate|deploy|copy-from-core|settings|operator-mail|admin …>",
     );
     process.exit(1);
 }

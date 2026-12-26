@@ -15,4 +15,4 @@ TELEGRAM_WEBHOOK_SECRET="$(openssl rand -hex 32)"
 export TELEGRAM_BOT_TOKEN TELEGRAM_WEBHOOK_SECRET
 node deploy/notification/run.mjs secret TELEGRAM_BOT_TOKEN
 node deploy/notification/run.mjs secret TELEGRAM_WEBHOOK_SECRET
-node deploy/notification/run.mjs admin telegram-setup https://tomokichi-notification.tomoki-ttttt.workers.dev
+node deploy/notification/run.mjs admin telegram-setup https://notify.tmkch.io

@@ -43,6 +43,13 @@ export interface SupportBindings {
   RESEND_API_KEY: string;
   SUPPORT_TO_EMAIL: string;
   SUPPORT_FROM_EMAIL: string;
+  /** The notification hub's `EventPublisher`. Notices to the operator go here. */
+  NOTIFICATION_HUB?: {
+    publish(
+      service: string,
+      event: { id: string; kind: string; title: string; body: string; requiresAction: boolean },
+    ): Promise<{ status: string }>;
+  };
   MAIN_SITE_ORIGIN: string;
   MAIN_SITE_WORKERS_ORIGIN: string;
   /**

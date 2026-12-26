@@ -73,6 +73,12 @@ export default defineConfig({
           allowUnassigned: true,
         },
       }),
+      // Notices to the operator (deploy/notification).
+      NOTIFICATION_HUB: bindings.worker({
+        worker: "tomokichi-notification",
+        exportName: "EventPublisher",
+        props: { publisher: "tomokichi-api" },
+      }),
       SUPPORT_RATE_LIMITER: bindings.rateLimit({
         namespace: "1001",
         simple: { limit: 3, period: 60 },

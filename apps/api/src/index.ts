@@ -71,7 +71,6 @@ async function warnIfModerationManifestIsExpiring(env: ApiBindings): Promise<voi
   const context = { store: new D1ModerationStore(database) };
   const remaining = await daysUntilManifestExpiry(context);
   if (remaining === null || remaining > 30) return;
-  if (!env.RESEND_API_KEY || !env.SUPPORT_TO_EMAIL || !env.SUPPORT_FROM_EMAIL) return;
   // No content, no ids, no count of who has been moderated: the operator only
   // needs to know that a signature is due.
   const text = [
@@ -83,6 +82,23 @@ async function warnIfModerationManifestIsExpiring(env: ApiBindings): Promise<voi
     "Once it expires, every Remeet install refuses the file. Existing hidden",
     "content stays hidden; new moderation actions reach nobody.",
   ].join("\n");
+  // One notice a day at most, however many times the cron fires.
+  const id = `remeet-moderation-expiry-${new Date().toISOString().slice(0, 10)}`;
+  // The notification hub mails the operator and keeps the record. Mail goes out
+  // from here only when the hub does not take the notice.
+  try {
+    const result = await env.NOTIFICATION_HUB?.publish("tomokichi-api", {
+      id,
+      kind: "moderation.manifest_expiring",
+      title: `【Remeet・要対応】署名済みマニフェストの期限まで残り ${remaining} 日`,
+      body: text,
+      requiresAction: true,
+    });
+    if (result?.status === "accepted" || result?.status === "conflict") return;
+  } catch {
+    // Mailed below.
+  }
+  if (!env.RESEND_API_KEY || !env.SUPPORT_TO_EMAIL || !env.SUPPORT_FROM_EMAIL) return;
   await sendSupportEmail(
     {
       from: env.SUPPORT_FROM_EMAIL,
@@ -90,8 +106,7 @@ async function warnIfModerationManifestIsExpiring(env: ApiBindings): Promise<voi
       subject: `[Remeet] moderation manifest expires in ${remaining} day(s)`,
       text,
       html: `<pre>${text}</pre>`,
-      // One mail a day at most, however many times the cron fires.
-      idempotencyKey: `remeet-moderation-expiry-${new Date().toISOString().slice(0, 10)}`,
+      idempotencyKey: id,
     },
     env.RESEND_API_KEY,
   );
