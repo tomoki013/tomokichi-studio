@@ -19,64 +19,13 @@ export default ({ bindings, defineConfig }) =>
         ENVIRONMENT: bindings.text("production"),
         ENABLE_INQUIRY_MCP: bindings.text("true"),
         ALLOW_INQUIRY_REPLY_SUBJECT: bindings.text("true"),
-        INQUIRY_SHARE_PROJECTS: bindings.json({
-          "tomokichi-diary": "INQUIRY_SHARE_DIARY",
-          zakkary: "INQUIRY_SHARE_ZAKKARY",
-        }),
         DEFAULT_ADMIN_ROLE: bindings.text("admin"),
-        EXTERNAL_MAIL_CONSOLES: bindings.json({
-          "https://admin.tomokichidiary.com": {
-            audience: "edce2137d11aa91a88cb2ee68c87365a53ee0a8026b5694fccce977e02b8e02e",
-            projectId: "894c3155-a5ef-42c9-a356-ad97186cf8e4",
-          },
-        }),
-        // The Diary admin's external mail works only the Diary Project
-        // (inquiry-platform v0.24.1+). ADMIN_CORE's scope is Studio's own console.
-        EXTERNAL_MAIL_CORES: bindings.json({
-          "894c3155-a5ef-42c9-a356-ad97186cf8e4": "EXTERNAL_MAIL_CORE_DIARY",
-        }),
-        EXTERNAL_MAIL_CORE_DIARY: bindings.worker({
-          worker: "tomokichi-admin-core",
-          exportName: "AdminCore",
-          props: {
-            scope: {
-              services: ["tomokichi-diary"],
-            },
-          },
-        }),
         ADMIN_CORE: bindings.worker({
           worker: "tomokichi-admin-core",
           exportName: "AdminCore",
           props: {
             scope: {
               services: ["remeet", "colorvia", "yohaku", "tmkch-io"],
-            },
-          },
-        }),
-        INQUIRY_SHARE_DIARY: bindings.worker({
-          worker: "tomokichi-admin-core",
-          exportName: "AdminCore",
-          props: {
-            scope: {
-              services: ["tomokichi-diary"],
-            },
-          },
-        }),
-        INQUIRY_SHARE_ZAKKARY: bindings.worker({
-          worker: "tomokichi-admin-core",
-          exportName: "AdminCore",
-          props: {
-            scope: {
-              services: ["zakkary"],
-            },
-          },
-        }),
-        INQUIRY_SHARE_REDEEM: bindings.worker({
-          worker: "tomokichi-admin-core",
-          exportName: "AdminCore",
-          props: {
-            scope: {
-              services: ["remeet", "colorvia", "yohaku", "tmkch-io", "tomokichi-diary", "zakkary"],
             },
           },
         }),

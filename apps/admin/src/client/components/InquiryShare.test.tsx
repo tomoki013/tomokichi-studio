@@ -16,7 +16,7 @@ it("submits the reviewed browser-masked excerpt and excludes the rest of the tic
   });
   render(
     <InquiryShare
-      endpoint="/api/inquiry-sharing/example/ticket"
+      endpoint="/api/support/threads/ticket/inquiry-share"
       source={[
         {
           id: "one",
@@ -43,7 +43,7 @@ it("submits the reviewed browser-masked excerpt and excludes the rest of the tic
   fireEvent.click(reviewed);
   fireEvent.click(screen.getByRole("button", { name: "確認した文章の共有コードを発行" }));
   await waitFor(() =>
-    expect(post).toHaveBeenCalledExactlyOnceWith("/api/inquiry-sharing/example/ticket", {
+    expect(post).toHaveBeenCalledExactlyOnceWith("/api/support/threads/ticket/inquiry-share", {
       reviewed: true,
       messages: [
         {
