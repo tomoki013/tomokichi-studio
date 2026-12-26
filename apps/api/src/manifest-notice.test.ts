@@ -18,7 +18,7 @@ const statement = {
 const run = async (publish?: () => Promise<{ status: string }>) => {
   const hub = publish && { publish: vi.fn(publish) };
   const mail = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ id: "mail-1" }));
-  await worker.scheduled({ cron: "17 3 * * *" }, {
+  await worker.scheduled({ scheduledTime: Date.UTC(2026, 0, 1, 3, 15) }, {
     REMEET_INVITES_DB: { prepare: () => statement, batch: async () => [] },
     ...(hub ? { NOTIFICATION_HUB: hub } : {}),
   } as never);

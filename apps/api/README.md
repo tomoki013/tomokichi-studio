@@ -136,7 +136,7 @@ invitation into an error.
 
 ### Housekeeping
 
-A cron trigger (`17 3 * * *`) deletes invitations that expired more than a day
+The 03:15 UTC run of the `*/5` cron deletes invitations that expired more than a day
 ago. The delay is deliberate: an expired invitation cannot be resolved either
 way, and keeping the row a while longer is what stops "expired" and "never
 existed" from being distinguishable by how long the answer takes.

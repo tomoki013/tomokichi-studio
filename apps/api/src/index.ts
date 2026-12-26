@@ -96,10 +96,19 @@ async function warnIfModerationManifestIsExpiring(env: ApiBindings): Promise<voi
     console.error(JSON.stringify({ event: "manifest_notice_not_accepted" }));
 }
 
+async function nightlyWork(env: ApiBindings): Promise<void> {
+  if (!env.REMEET_INVITES_DB) return;
+  await cleanUpExpiredInvites(new D1InviteStore(env.REMEET_INVITES_DB));
+  await warnIfModerationManifestIsExpiring(env);
+}
+
 /**
  * Hono answers requests; the default export also answers the clock.
  *
- * The only scheduled work here is Remeet's: invitations that expired days ago
+ * One cron, every five minutes, because the account has only five: each run
+ * retries the report outbox, and the 03:15 UTC run also does the nightly work.
+ *
+ * The nightly work is Remeet's: invitations that expired days ago
  * are deleted, so the table cannot be grown without bound by anybody who can
  * reach the create endpoint. Deliberately not done during a request — putting
  * a delete in front of somebody sending an invitation is both slower and, on a
@@ -108,14 +117,16 @@ async function warnIfModerationManifestIsExpiring(env: ApiBindings): Promise<voi
  */
 export default {
   fetch: app.fetch,
-  async scheduled(event: { cron?: string }, env: ApiBindings): Promise<void> {
-    if (event.cron === "*/5 * * * *") {
-      await retryReportOutbox(env);
-      return;
-    }
-    if (!env.REMEET_INVITES_DB) return;
-    await cleanUpExpiredInvites(new D1InviteStore(env.REMEET_INVITES_DB));
-    await warnIfModerationManifestIsExpiring(env);
+  async scheduled(event: { scheduledTime: number }, env: ApiBindings): Promise<void> {
+    const at = new Date(event.scheduledTime);
+    const nightly = at.getUTCHours() === 3 && at.getUTCMinutes() === 15;
+    // Neither may stop the other; a failure still marks the run as failed.
+    const runs = await Promise.allSettled([
+      retryReportOutbox(env),
+      nightly ? nightlyWork(env) : undefined,
+    ]);
+    const failed = runs.find((run) => run.status === "rejected");
+    if (failed) throw failed.reason;
   },
 };
 

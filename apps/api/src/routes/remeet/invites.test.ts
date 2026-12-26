@@ -63,6 +63,8 @@ describe("the Remeet invite namespace", () => {
 describe("the nightly sweep", () => {
   it("does nothing at all when there is no database to sweep", async () => {
     const { default: worker } = await import("../../index");
-    await expect(worker.scheduled({}, {} as never)).resolves.toBeUndefined();
+    await expect(
+      worker.scheduled({ scheduledTime: Date.UTC(2026, 0, 1, 3, 15) }, {} as never),
+    ).resolves.toBeUndefined();
   });
 });
