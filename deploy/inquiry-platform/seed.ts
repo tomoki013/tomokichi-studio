@@ -44,7 +44,7 @@ export default {
       // The platform sends the "new ticket" alert, in the same form as the
       // Studio's, from the blog's own domain (its Resend key is scoped to it).
       // The blog mails the inbox itself only when filing here failed.
-      noreplyEmail: "noreply@tomokichidiary.com",
+      noreplyEmail: "notification@tomokichidiary.com",
       notifyByEmail: true,
       // A customer receipt starts the email conversation; the project route
       // quotes its body and copies the private operator recipient.
