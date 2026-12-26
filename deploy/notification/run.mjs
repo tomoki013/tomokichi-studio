@@ -86,7 +86,7 @@ function d1(id, batch) {
 // Operator mail, by project: which events of which hub service go to which mailbox.
 // `publisher` registers a service that only this mail needs. The addresses are in the
 // hub's D1. `contact.received_by_mail` is left out: that mail is forwarded as it is.
-const ticketEvents = ["contact.received", "report.received", "delivery.failed"];
+const ticketEvents = ["contact.received", "report.received", "report.appealed", "delivery.failed"];
 const operatorMail = {
   studio: { mailbox: "mail-studio", services: { "tmkch-io": { events: ticketEvents } } },
   remeet: { mailbox: "mail-studio", services: { remeet: { events: ticketEvents } } },
@@ -108,7 +108,8 @@ const operatorMail = {
     services: {
       "platform-test": {
         events: [...ticketEvents, "contact.waiting"],
-        publisher: "support-core",
+        // Reports come from the moderation platform, everything else from Core.
+        publisher: ["support-core", "moderation"],
         label: "基盤のテスト",
       },
     },
