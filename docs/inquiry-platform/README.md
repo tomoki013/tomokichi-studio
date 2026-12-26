@@ -172,6 +172,9 @@ v0.1.0 は migration `0010_default_service_setting.sql` を含む。既存 trigg
 
 ## 記録
 
+- 2026-12-27 v0.31.0（migration 0033）: 全 Project のチケットをチケット基盤（`ticket-core`）へ写し、1 時間ごとに両方の一覧を比べてログ `ticket_mirror.compared` に出す（inquiry-platform #69）。この基盤のチケットが正のまま。写しはチケット基盤の画面では閲覧専用。止めるときは `api.config.ts` の `TICKET_PROJECTS` を空にする。`migrate` → `deploy api`: core `0601b3dd`（直前 `17a959dd`、ロールバック先）。
+- 2026-12-27 v0.30.0（migration 0032）: Project ごとに、新しい通報を通報基盤（`moderation-core`、`deploy/moderation`）へ渡せるようにした（inquiry-platform #68）。渡す Project はまだない。あわせて全 Project の運営宛てメールを通知基盤から送るようにした。`migrate` → `deploy api`: core `17a959dd`（v0.29.0 は `bd9eb846`）。
+- 2026-12-26 v0.29.0（migration なし、Core のみ）: D1 が書き込めない間も問い合わせを Durable Object に預かり、復旧後に登録する（inquiry-platform #67）。この版の導入より前へは戻せない（Durable Object を消すことになるため）。
 - 2026-12-26 v0.28.1（migration なし、Core のみ）: 運営宛てメールの件名を「【サービス名・種別】内容」にそろえた（inquiry-platform #65）。SDK は変更なし。`deploy api`: core `1a70c454`（直前 `1dbac979`、ロールバック先）。あわせて Diary の `noreply_email` だけを本番 D1 で `notification@tomokichidiary.com` に更新した（seed 全体は実行していない）。実際の問い合わせによる通知メールは未確認。
 - 2026-12-26 v0.28.0（migration なし、Core のみ）: 通知基盤へ送る運用者通知の題名を「【サービス名】新しいお問い合わせ」の形にし、Telegram ではカード（サービス・受付番号の表と「管理画面で開く」ボタン）で表示する。載せるのは番号・種別・サービス名・リンクだけで変わらない。配送確認用のテスト通知（`notification.test`）を追加（inquiry-platform #64、手順は同 `docs/operations/notifications.md`）。SDK は変更なし。`deploy api` のみ。ロールバック先は core `0464d204`。
 - 2026-12-23 v0.27.1（migration なし、Core のみ）: 管理画面の新規メールで、From が Project の受付アドレス（Diary は contact@）のとき、同じアドレスを CC に指定できるようにした（inquiry-platform #63）。`replyCcSupport` が有効な Project では、To があれば下書き保存時に CC へ自動で入る。To・BCC への受付アドレス、他 Project の受付アドレス、取り込み専用アドレスは引き続き拒否する。SDK は変更なし（`release.json` で固定、`compatibleSdk` は v0.12.0）。`deploy api`: core `78be18a6`（直前 `960f6acc`、ロールバック先）。gateway・mail-ingress・管理画面は変更なしのため据え置き。デプロイ前に全 bindings が本番と一致、デプロイ後に Secret 8 件が残っているのを確認。本番の Diary 管理画面で、CC に contact@ を入れた下書きの保存が 200、To・BCC に contact@、CC に support@zakkary.app を入れた保存が 400 になるのを確認（実送信はしていない）。
