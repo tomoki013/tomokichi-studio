@@ -4,6 +4,13 @@
 
 お問い合わせ・通報・運営 API（`admin.tmkch.io`）は、公開 OSS の [tomoki013/inquiry-platform](https://github.com/tomoki013/inquiry-platform) を Tomokichi の設定でデプロイしたものです。基盤は API とセキュリティの共通部分だけを提供し、Studio の管理画面 UI はこの Repository の `apps/admin` にあります。基盤には Tomokichi 固有の値は無く、それらはすべてこの Repository に置いています（ADR-023）。
 
+## v0.34.0: AI への共有と外部メールを各プロダクトへ（2026-12-27）
+
+- Zakkary と日記の「AI への共有」、日記の外部メールは、それぞれの管理画面と API が `ProjectOperator`（自分の Project だけ）を直接呼ぶ。`admin.tmkch.io` と Gateway は通らない。
+- 共有コードを読む MCP も分かれた。日記は `mcp.tomokichidiary.com/operator/mcp`、Zakkary は `mcp.zakkary.app/mcp`、Studio のサービスは今までどおり `admin.tmkch.io/inquiry-mcp`。
+- Gateway から `INQUIRY_SHARE_*`・`EXTERNAL_MAIL_*` の設定と binding を外した。外部メールを使える人（`EXTERNAL_MAIL_OPERATORS`）は Core の設定のまま。
+- 反映順は Core → 日記・Zakkary → Gateway → Studio の管理画面。migration は無い。
+
 ## v0.33.0: チケットと通報を別の基盤へ（2026-12-27 反映）
 
 - 番号・状態・担当・履歴はチケット基盤、通報の証拠と審査は通報基盤が正（ADR-025）。`api.config.ts` の `TICKET_PROJECTS[..].switched` と `PROJECT_FEATURES[..].moderationPlatform` で Project ごとに選ぶ。手順と戻し方は inquiry-platform の `docs/operations/tickets.md`。
@@ -15,7 +22,7 @@
 
 - `deploy/inquiry-platform/{api,admin,mail-ingress}.config.ts` を追加し、`*.jsonc` を削除した。値は jsonc から機械的に移した。jsonc に無く本番にだけあった変数は、本番の現行 version から足した。
   - Core（`cb358b3e`）: `EXTERNAL_MAIL_IDENTITIES`・`EXTERNAL_MAIL_OPERATORS`・`EXTERNAL_MAIL_RETENTION_DAYS`・`EXTERNAL_MAIL_REVIEW_URLS`
-  - Gateway: `EXTERNAL_MAIL_CONSOLES`
+  - Gateway: `EXTERNAL_MAIL_CONSOLES`（v0.34.0 で廃止）
   - mail-ingress: `MAIL_IMPORT_TRUST_CLOUDFLARE_MX`
 - `pnpm deploy:inquiry check` の dry-run で、3 Worker の変数・bindings が本番と一致することを確かめた。Secret（`MAIL_IMPORT_ROUTES` など）は Worker に残り、設定ファイルには書かない。
 - `storage-apply.mjs`（完了済みの専用表移行）は、Wrangler の file import 用に D1 binding だけの設定を書き出す。
@@ -50,7 +57,7 @@ Studio・Remeet・Colorvia・Yohaku の問い合わせは、受付アドレス `
 
 ## v0.12.3: Project ごとの AI 共有とマスク
 
-- Studio・Diary・Zakkary の問い合わせ詳細から共有を準備する。Diary と Zakkary は Studio の Access で保護された共通レビュー画面を開く。サイト別の共有可否は Core の `PROJECT_FEATURES` の `inquiryShare` で設定する。
+- Studio・Diary・Zakkary の問い合わせ詳細から共有を準備する（Diary と Zakkary の共通レビュー画面は v0.34.0 で廃止し、それぞれの管理画面に移した）。サイト別の共有可否は Core の `PROJECT_FEATURES` の `inquiryShare` で設定する。
 - メールアドレスと電話番号らしき箇所はブラウザ内でマスクして取り込める。選択範囲のマスクと直接編集も使える。作業後の全文を確認した時点で共有コードを発行する。
 
 ## v0.12.2: 確認済みの問い合わせだけを共有する MCP
