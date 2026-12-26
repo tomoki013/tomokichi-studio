@@ -7,7 +7,14 @@
  * Switch one project at a time: `run.mjs operator-mail on <project>` there first,
  * then add its service id here and deploy the api. Undo in the reverse order.
  */
-const OPERATOR_MAIL_VIA_HUB: string[] = [];
+const OPERATOR_MAIL_VIA_HUB: string[] = [
+  "6318d8fb-fbb8-4238-a900-37104bf36bfe", // colorvia
+  "a2f8b694-f378-44fc-bdf8-0180382e1420", // yohaku
+  "b39dd1ed-0efa-4db1-b2a1-5f41e99dbc0f", // remeet
+  "studio", // studio
+  "unassigned", // unassigned
+  "d33ca505-5b51-43ac-98d6-f58a5ce71f6b", // zakkary
+];
 const mailsDirectly = (serviceId: string) => !OPERATOR_MAIL_VIA_HUB.includes(serviceId);
 
 /** What a project gets when it is not listed in PROJECT_FEATURES, without the operator mail. */
