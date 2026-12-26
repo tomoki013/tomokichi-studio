@@ -172,6 +172,7 @@ v0.1.0 は migration `0010_default_service_setting.sql` を含む。既存 trigg
 
 ## 記録
 
+- 2026-12-27 v0.31.1（migration なし、Core のみ）: チケットの写しを定期処理の最後に移し、受付メールの再送を待たせないようにした（inquiry-platform #70）。`deploy api`: core `4e8fcf8c`（直前 `0601b3dd`、ロールバック先）。
 - 2026-12-27 v0.31.0（migration 0033）: 全 Project のチケットをチケット基盤（`ticket-core`）へ写し、1 時間ごとに両方の一覧を比べてログ `ticket_mirror.compared` に出す（inquiry-platform #69）。この基盤のチケットが正のまま。写しはチケット基盤の画面では閲覧専用。止めるときは `api.config.ts` の `TICKET_PROJECTS` を空にする。`migrate` → `deploy api`: core `0601b3dd`（直前 `17a959dd`、ロールバック先）。
 - 2026-12-27 v0.30.0（migration 0032）: Project ごとに、新しい通報を通報基盤（`moderation-core`、`deploy/moderation`）へ渡せるようにした（inquiry-platform #68）。渡す Project はまだない。あわせて全 Project の運営宛てメールを通知基盤から送るようにした。`migrate` → `deploy api`: core `17a959dd`（v0.29.0 は `bd9eb846`）。
 - 2026-12-26 v0.29.0（migration なし、Core のみ）: D1 が書き込めない間も問い合わせを Durable Object に預かり、復旧後に登録する（inquiry-platform #67）。この版の導入より前へは戻せない（Durable Object を消すことになるため）。
