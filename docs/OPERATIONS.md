@@ -15,7 +15,7 @@
 | 未対応 Ticket・通報 | 運営画面 `admin.tmkch.io`（`apps/admin`） | 日次 |
 | Worker のエラー | Cloudflare → Workers & Pages → 各 Worker → Logs。検索語: `admin_bridge.failed`, `admin_bridge.support_rejected`, `admin_bridge.report_rejected`, `request.failed` | 週次、障害時 |
 | API 疎通 | `curl https://api.tmkch.io/api/v1/health` → `{"ok":true}` | 障害時 |
-| manifest 期限 | 30 日前から日次メール（api の cron `17 3 * * *`） | 届いたら |
+| manifest 期限 | 30 日前から日次メール（api の cron `*/5 * * * *` の 03:15 UTC の回） | 届いたら |
 | 通報 outbox の滞留 | api cron `*/5 * * * *` が再送。滞留は Logs の `admin_bridge.failed` | 週次 |
 | Deploy | GitHub Actions Deploy の履歴、`pnpm -w cf workers versions list --worker <name>` | リリース時 |
 

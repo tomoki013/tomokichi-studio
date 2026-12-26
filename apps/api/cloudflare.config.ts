@@ -13,12 +13,9 @@ export default defineConfig({
     observability: {
       enabled: true,
     },
-    // Nightly, to delete invitations that expired days ago. See
-    // `scheduled` in src/index.ts.
+    // Retries the report outbox; the 03:15 UTC run also does the nightly work.
+    // See `scheduled` in src/index.ts, which relies on this exact schedule.
     triggers: [
-      triggers.scheduled({
-        schedule: "17 3 * * *",
-      }),
       triggers.scheduled({
         schedule: "*/5 * * * *",
       }),
