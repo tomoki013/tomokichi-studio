@@ -28,6 +28,10 @@
     {
       "slug": "zakkary",
       "prefix": "p_product06"
+    },
+    {
+      "slug": "platform-test",
+      "prefix": "p_product07"
     }
   ]
 }

@@ -15,6 +15,8 @@ const OPERATOR_MAIL_VIA_HUB: string[] = [
   "unassigned", // unassigned
   "d33ca505-5b51-43ac-98d6-f58a5ce71f6b", // zakkary
 ];
+/** Not a product: what the platforms are tested with in production (storage-migrations/0043). */
+const TEST_PROJECT = "7e57a11d-0000-4000-8000-000000000001";
 const mailsDirectly = (serviceId: string) => !OPERATOR_MAIL_VIA_HUB.includes(serviceId);
 
 /** Service id → the project on the ticket platform, which goes by the slug. */
@@ -29,6 +31,7 @@ const ticketProjects = {
   "b39dd1ed-0efa-4db1-b2a1-5f41e99dbc0f": { project: "remeet", name: "Remeet" },
   "d33ca505-5b51-43ac-98d6-f58a5ce71f6b": { project: "zakkary", name: "Zakkary" },
   unassigned: { project: "unassigned", name: "未分類" },
+  [TEST_PROJECT]: { project: "platform-test", name: "基盤のテスト" },
 };
 const ticketSlugs = Object.values(ticketProjects).map(({ project }) => project);
 
@@ -85,6 +88,11 @@ export default ({ bindings, defineConfig, exports, triggers }) =>
           remeet: "REMEET_MODERATION",
         }),
         PROJECT_FEATURES: bindings.json({
+          [TEST_PROJECT]: {
+            inquiry: everythingButMail,
+            report: everythingButMail,
+            moderationPlatform: true,
+          },
           ...(mailsDirectly("unassigned")
             ? {}
             : {
@@ -236,6 +244,12 @@ export default ({ bindings, defineConfig, exports, triggers }) =>
         }),
         DEFAULT_MAIL_PROJECT_ID: bindings.text("studio"),
         PROJECT_MAIL_PROVIDERS: bindings.json({
+          [TEST_PROJECT]: {
+            apiKeyBinding: "MAIL_API_KEY",
+            ticketNumberReceipt: true,
+            inquiryReceiptNumberAt: "end",
+            replyTicketNumberAt: "end",
+          },
           studio: {
             apiKeyBinding: "MAIL_API_KEY",
             replyCcSupport: "inquiry",
