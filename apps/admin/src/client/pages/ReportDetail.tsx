@@ -179,7 +179,8 @@ export function ReportDetail() {
             {data.signedModeration ? (
               <ContentActions
                 key={data.id}
-                report={data}
+                path={`/api/reports/${data.id}`}
+                status={data.status}
                 onChanged={onChanged}
                 canDecide={canDecide}
               />
@@ -348,13 +349,16 @@ function short(value: string | undefined): string {
   return value ? `${value.slice(0, 12)}…` : "—";
 }
 
-export function ContentActions({
-  report,
+/** `path` is the report in the API of the platform that decides it. */
+export function ContentActions<T>({
+  path,
+  status,
   onChanged,
   canDecide = false,
 }: {
-  report: Report;
-  onChanged: (report: Report) => void;
+  path: string;
+  status: ReportStatus;
+  onChanged: (report: T) => void;
   canDecide?: boolean;
 }) {
   const [decision, setDecision] = useState<"delete" | "dismiss" | null>(null);
@@ -363,10 +367,9 @@ export function ContentActions({
     mutationFn: async () => {
       let signed = pending;
       if (!signed) {
-        const proposal = await api.post<ModerationProposal>(
-          `/api/reports/${report.id}/decision/prepare`,
-          { decision },
-        );
+        const proposal = await api.post<ModerationProposal>(`${path}/decision/prepare`, {
+          decision,
+        });
         let response: Response;
         try {
           response = await fetch("http://127.0.0.1:47831/sign", {
@@ -384,8 +387,9 @@ export function ContentActions({
         signed = { id: proposal.id, envelope };
         setPending(signed);
       }
-      return api.post<Report>(`/api/reports/${report.id}/decision/complete`, {
+      return api.post<T>(`${path}/decision/complete`, {
         operationId: signed.id,
+        decisionId: signed.id,
         envelope: signed.envelope,
       });
     },
@@ -402,9 +406,7 @@ export function ContentActions({
       </p>
       <div className="flex flex-wrap gap-2">
         <Button
-          disabled={
-            !canDecide || !["open", "reviewing"].includes(report.status) || action.isPending
-          }
+          disabled={!canDecide || !["open", "reviewing"].includes(status) || action.isPending}
           onClick={() => {
             setPending(null);
             action.reset();
@@ -414,9 +416,7 @@ export function ContentActions({
           コンテンツを削除
         </Button>
         <Button
-          disabled={
-            !canDecide || !["open", "reviewing"].includes(report.status) || action.isPending
-          }
+          disabled={!canDecide || !["open", "reviewing"].includes(status) || action.isPending}
           onClick={() => {
             setPending(null);
             action.reset();

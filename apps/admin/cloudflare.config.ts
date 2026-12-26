@@ -26,6 +26,16 @@ export default defineConfig({
       GATEWAY: bindings.worker({
         worker: "tomokichi-admin-web",
       }),
+      // The reports of Studio's own apps, to review them (deploy/moderation).
+      MODERATION: bindings.worker({
+        worker: "moderation-core",
+        exportName: "Moderation",
+        props: {
+          caller: "tomokichi-admin",
+          projects: ["remeet", "colorvia", "yohaku", "tmkch-io"],
+          can: ["read", "review"],
+        },
+      }),
       ASSETS: bindings.assets(),
     },
   },

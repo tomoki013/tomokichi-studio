@@ -31,6 +31,8 @@ const env = {
   MODERATION_D1_ID: D1,
   MODERATION_BUCKET: "moderation-evidence",
   MODERATION_PROJECTS: JSON.stringify(read("projects.json")),
+  // Remeet carries its decisions out itself, on a signature made on the operator's Mac.
+  MODERATION_ADAPTERS: JSON.stringify({ REMEET_ADAPTER: "tomokichi-api#RemeetModeration" }),
   MODERATION_TICKETS_WORKER: "ticket-core",
   MODERATION_HUB_WORKER: "tomokichi-notification",
   MODERATION_MAIL_WORKER: "tomokichi-admin-core",

@@ -9,6 +9,7 @@ import { AppDetail } from "./pages/AppDetail";
 import { Apps } from "./pages/Apps";
 import { Deliveries } from "./pages/Deliveries";
 import { InquirySharing } from "./pages/InquirySharing";
+import { ReportPage } from "./pages/ModerationReport";
 import { NotificationSettings } from "./pages/NotificationSettings";
 import { ReplyTemplates } from "./pages/ReplyTemplates";
 import { TicketDetail } from "./pages/TicketDetail";
@@ -42,7 +43,7 @@ createRoot(document.getElementById("root") as HTMLElement).render(
             <Route path="inquiry-sharing/:project" element={<InquirySharing />} />
             <Route path="incidents" element={<Tickets type="INCIDENT" />} />
             <Route path="reports" element={<Tickets type="REPORT" />} />
-            <Route path="reports/:id" element={<LegacyTicketRedirect kind="report" />} />
+            <Route path="reports/:id" element={<ReportPage />} />
             <Route path="support" element={<Tickets type="INQUIRY" />} />
             <Route path="support/templates" element={<ReplyTemplates />} />
             <Route path="support/:id" element={<LegacyTicketRedirect kind="support" />} />

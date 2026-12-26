@@ -182,7 +182,7 @@ it("keeps report final decisions out of the general ticket editor", async () => 
   );
   // No quick action can finish a report either.
   expect(screen.queryByRole("button", { name: "解決" })).not.toBeInTheDocument();
-  expect(screen.getByText(/コンテンツへの対応」で行います/)).toBeInTheDocument();
+  expect(screen.getByText(/この画面の通報の欄で行います/)).toBeInTheDocument();
 });
 
 it("walks the allowed transitions when one click skips states", async () => {

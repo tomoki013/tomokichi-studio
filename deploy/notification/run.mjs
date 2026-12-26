@@ -87,9 +87,14 @@ function d1(id, batch) {
 // `publisher` registers a service that only this mail needs. The addresses are in the
 // hub's D1. `contact.received_by_mail` is left out: that mail is forwarded as it is.
 const ticketEvents = ["contact.received", "report.received", "report.appealed", "delivery.failed"];
+// Core publishes for the inquiries, the moderation platform for the reports.
+const both = ["support-core", "moderation"];
 const operatorMail = {
   studio: { mailbox: "mail-studio", services: { "tmkch-io": { events: ticketEvents } } },
-  remeet: { mailbox: "mail-studio", services: { remeet: { events: ticketEvents } } },
+  remeet: {
+    mailbox: "mail-studio",
+    services: { remeet: { events: ticketEvents, publisher: both, label: "Remeet" } },
+  },
   colorvia: { mailbox: "mail-studio", services: { colorvia: { events: ticketEvents } } },
   yohaku: { mailbox: "mail-studio", services: { yohaku: { events: ticketEvents } } },
   unassigned: {
@@ -108,15 +113,17 @@ const operatorMail = {
     services: {
       "platform-test": {
         events: [...ticketEvents, "contact.waiting"],
-        // Reports come from the moderation platform, everything else from Core.
-        publisher: ["support-core", "moderation"],
+        publisher: both,
         label: "基盤のテスト",
       },
     },
   },
   // Core has not mailed the blog about a new inquiry since the blog stopped doing it itself.
   diary: { mailbox: "mail-diary", services: { "tomokichi-diary": { events: ticketEvents } } },
-  zakkary: { mailbox: "mail-zakkary", services: { zakkary: { events: ticketEvents } } },
+  zakkary: {
+    mailbox: "mail-zakkary",
+    services: { zakkary: { events: ticketEvents, publisher: both, label: "Zakkary" } },
+  },
   // Contacts Core holds while its database is down. Separate from the events above:
   // Core never mails these itself, so every project needs them at once.
   "held-contacts": {

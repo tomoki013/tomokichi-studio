@@ -15,6 +15,10 @@ node deploy/moderation/run.mjs deploy
 ## プロジェクトを切り替える
 
 1. `projects.json` に足してデプロイする
-2. `deploy/inquiry-platform/api.config.ts` の `MODERATION` の `projects` に足し、そのプロジェクトの `moderationPlatform` を `true` にして Core をデプロイする
+2. `deploy/notification/run.mjs` の `operatorMail` でそのプロジェクトの `publisher` を `both` にし、`operator-mail on <project>` を実行する
+3. 審査する管理画面の Worker に `Moderation` の binding（`can: ["read", "review"]`、自分のプロジェクトだけ）を足す
+4. `deploy/inquiry-platform/api.config.ts` の `MODERATION` の `projects` に足し、そのプロジェクトの `moderationPlatform` を `true` にして Core をデプロイする
+
+前からある通報は、4 の後に Core が 1 件ずつ引き渡す（inquiry-platform の `docs/operations/tickets.md`）。
 
 切り替えるのは、プロダクトの管理画面で通報基盤の通報を審査できるようになってから。戻すときは `moderationPlatform` を外す。渡した通報は通報基盤に残る。

@@ -21,16 +21,17 @@ const mailsDirectly = (serviceId: string) => !OPERATOR_MAIL_VIA_HUB.includes(ser
 
 /** Service id → the project on the ticket platform, which goes by the slug. */
 const ticketProjects = {
-  "6318d8fb-fbb8-4238-a900-37104bf36bfe": { project: "colorvia", name: "Colorvia" },
-  "a2f8b694-f378-44fc-bdf8-0180382e1420": { project: "yohaku", name: "Yohaku" },
-  studio: { project: "tmkch-io", name: "Tomokichi Studio" },
+  "6318d8fb-fbb8-4238-a900-37104bf36bfe": { project: "colorvia", name: "Colorvia", switched: true },
+  "a2f8b694-f378-44fc-bdf8-0180382e1420": { project: "yohaku", name: "Yohaku", switched: true },
+  studio: { project: "tmkch-io", name: "Tomokichi Studio", switched: true },
   "894c3155-a5ef-42c9-a356-ad97186cf8e4": {
     project: "tomokichi-diary",
     name: "ともきちの旅行日記",
+    switched: true,
   },
-  "b39dd1ed-0efa-4db1-b2a1-5f41e99dbc0f": { project: "remeet", name: "Remeet" },
-  "d33ca505-5b51-43ac-98d6-f58a5ce71f6b": { project: "zakkary", name: "Zakkary" },
-  unassigned: { project: "unassigned", name: "未分類" },
+  "b39dd1ed-0efa-4db1-b2a1-5f41e99dbc0f": { project: "remeet", name: "Remeet", switched: true },
+  "d33ca505-5b51-43ac-98d6-f58a5ce71f6b": { project: "zakkary", name: "Zakkary", switched: true },
+  unassigned: { project: "unassigned", name: "未分類", switched: true },
   [TEST_PROJECT]: { project: "platform-test", name: "基盤のテスト", switched: true },
 };
 const ticketSlugs = Object.values(ticketProjects).map(({ project }) => project);
@@ -163,6 +164,7 @@ export default ({ bindings, defineConfig, exports, triggers }) =>
             },
           },
           "b39dd1ed-0efa-4db1-b2a1-5f41e99dbc0f": {
+            moderationPlatform: true,
             inquiryShare: true,
             inquiry: {
               reply: true,
@@ -213,6 +215,7 @@ export default ({ bindings, defineConfig, exports, triggers }) =>
             },
           },
           "d33ca505-5b51-43ac-98d6-f58a5ce71f6b": {
+            moderationPlatform: true,
             inquiryShare: true,
             inquiry: {
               reply: true,
@@ -366,8 +369,8 @@ export default ({ bindings, defineConfig, exports, triggers }) =>
           exportName: "Moderation",
           props: {
             caller: "inquiry-platform",
-            projects: ["platform-test"],
-            can: ["intake"],
+            projects: ["platform-test", "zakkary", "remeet"],
+            can: ["intake", "read", "import"],
           },
         }),
         // The ticket platform (tickets.tmkch.io). It gets copies of a project's tickets, and with
