@@ -108,6 +108,16 @@ const operatorMail = {
       "tomokichi-api": { events: ["*"], publisher: "tomokichi-api", label: "Studio API" },
     },
   },
+  "diary-api": {
+    mailbox: "mail-diary",
+    services: {
+      "tomokichi-diary-api": {
+        events: ["*"],
+        publisher: "tomokichi-diary-api",
+        label: "ともきちの旅行日記 運営",
+      },
+    },
+  },
   "zakkary-api": {
     mailbox: "mail-zakkary",
     services: {
