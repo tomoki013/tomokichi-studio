@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import worker, { type Env } from "./index";
 import { apps, news } from "./sources";
 
@@ -67,6 +67,42 @@ describe("tomokichi-mcp with the sites' real sources", () => {
     ]);
     const { news: posts } = await call("list_news", { limit: 50 });
     expect(new Set(posts.map((post: { app: string }) => post.app)).size).toBeGreaterThan(1);
+  });
+
+  it("refuses above the rate, readably for a site, and logs tools without arguments", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const send = (limiter: Env["MCP_LIMITER"]) =>
+      worker.fetch(
+        new Request("https://mcp.tmkch.io/mcp", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json, text/event-stream",
+            Origin: "https://tmkch.io",
+            "CF-Connecting-IP": "192.0.2.1",
+          },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: 1,
+            method: "tools/call",
+            params: { name: "get_app", arguments: { slug: "yohaku" } },
+          }),
+        }),
+        { ...env, MCP_LIMITER: limiter },
+      );
+    const limit = vi.fn(async () => ({ success: false }));
+    const refused = await send({ limit });
+    expect(refused.status).toBe(429);
+    expect(refused.headers.get("Retry-After")).toBe("60");
+    expect(refused.headers.get("Access-Control-Allow-Origin")).toBe("https://tmkch.io");
+    expect(limit).toHaveBeenCalledWith({ key: "192.0.2.1" });
+    expect(log).not.toHaveBeenCalled();
+
+    // Public reads outlive a failing limiter.
+    const served = await send({ limit: () => Promise.reject(new Error("down")) });
+    expect(served.status).toBe(200);
+    expect(log.mock.calls).toEqual([['{"event":"mcp.tool","tool":"get_app","ok":true}']]);
+    log.mockRestore();
   });
 
   it("serves a health check and keeps search engines out", async () => {
