@@ -19,7 +19,7 @@ export default ({ bindings, defineConfig }) =>
         ),
         MAX_STORED_BYTES: bindings.text("5242880"),
         MAIL_IMPORT_TRUST_CLOUDFLARE_MX: bindings.text("true"),
-        ADMIN_CORE: bindings.worker({ worker: "tomokichi-admin-core", exportName: "AdminCore" }),
+        MAIL_CORE: bindings.worker({ worker: "tomokichi-admin-core", exportName: "MailIngress" }),
         PRIVATE_FILES: bindings.r2({ name: "tomokichi-admin-files" }),
       },
     },
