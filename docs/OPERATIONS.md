@@ -38,7 +38,7 @@
 
 | 症状 | 最初に疑う | 手順 |
 |---|---|---|
-| 運営 UI / API が開かない / 500 | `tomokichi-admin`（画面）または基盤側（`/api/*`） | `tomokichi-admin` / `tomokichi-admin-web` の Workers ログ、inquiry-platform `docs/operations/` |
+| 運営 UI / API が開かない / 500 | `tomokichi-admin`（画面）または基盤側（`/api/*`） | `tomokichi-admin` / `inquiry-gateway` の Workers ログ、inquiry-platform `docs/operations/` |
 | 通報が届かない | api → 基盤の outbox、`INQUIRY` binding | Logs `admin_bridge.failed` / `admin_bridge.report_rejected`、5 分待つ、R2 の `report-outbox/` |
 | 問い合わせが 502 | 基盤に届かない / 拒否された | Logs `admin_bridge.unavailable` / `admin_bridge.support_rejected` の `code` |
 | アプリからの問い合わせが 403 | `SUPPORT_CLIENT_KEY` をアプリより先に設定した | secret を削除して未強制に戻す |

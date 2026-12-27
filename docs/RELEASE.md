@@ -1,6 +1,6 @@
 # Release
 
-最終更新: 2026-09-26。`ci.yml` / `deploy.yml` / `deploy-worker.yml` / `preview-app-sites.yml` から。問い合わせ・通報基盤（`tomokichi-admin-core` / `-admin-web` / `-mail-ingress`）のリリースは [inquiry-platform/README.md](inquiry-platform/README.md)。
+最終更新: 2026-09-26。`ci.yml` / `deploy.yml` / `deploy-worker.yml` / `preview-app-sites.yml` から。問い合わせ・通報基盤（`inquiry-core` / `inquiry-gateway` / `inquiry-mail`）のリリースは [inquiry-platform/README.md](inquiry-platform/README.md)。
 
 ## Branch strategy
 

@@ -1,7 +1,7 @@
-// Tomokichi's deployment of inquiry-platform's Core (apps/api): tomokichi-admin-core.
+// Tomokichi's deployment of inquiry-platform's Core (apps/api): inquiry-core.
 // Paths are relative to apps/<app>/ of the pinned inquiry-platform release
 // (deploy/inquiry-platform/run.mjs → scripts/deploy.mjs). Secrets are not here:
-// set them with `cf workers secrets update <NAME> --worker tomokichi-admin-core --type secret_text`.
+// set them with `cf workers secrets update <NAME> --worker inquiry-core --type secret_text`.
 /**
  * Projects whose operator mail the notification hub sends (deploy/notification).
  * Switch one project at a time: `run.mjs operator-mail on <project>` there first,
@@ -54,7 +54,7 @@ const everythingButMail = {
 export default ({ bindings, defineConfig, exports, triggers }) =>
   defineConfig({
     worker: {
-      name: "tomokichi-admin-core",
+      name: "inquiry-core",
       compatibilityDate: "2026-07-23",
       entrypoint: "src/index.ts",
       workersDev: false,
@@ -396,11 +396,11 @@ export default ({ bindings, defineConfig, exports, triggers }) =>
         // Holds contacts while D1 cannot take them and files them later.
         // To switch it off, remove this binding and keep `exports` above.
         HELD_CONTACTS: bindings.durableObject({
-          worker: "tomokichi-admin-core",
+          worker: "inquiry-core",
           exportName: "HeldContacts",
         }),
-        DB: bindings.d1({ name: "tomokichi-admin", id: "303d025d-51a8-4a90-9a19-97a08d715ec3" }),
-        PRIVATE_FILES: bindings.r2({ name: "tomokichi-admin-files" }),
+        DB: bindings.d1({ name: "inquiry-core", id: "a9be323d-d2b6-48e7-a762-743b2997c2e3" }),
+        PRIVATE_FILES: bindings.r2({ name: "inquiry-files" }),
       },
     },
   });

@@ -35,7 +35,7 @@ const env = {
   MODERATION_ADAPTERS: JSON.stringify({ REMEET_ADAPTER: "tomokichi-api#RemeetModeration" }),
   MODERATION_TICKETS_WORKER: "ticket-core",
   MODERATION_HUB_WORKER: "tomokichi-notification",
-  MODERATION_MAIL_WORKER: "tomokichi-admin-core",
+  MODERATION_MAIL_WORKER: "inquiry-core",
 };
 
 function run(cwd, bin, args) {

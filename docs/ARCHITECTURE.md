@@ -11,7 +11,7 @@ Tomokichi Studio は「小さなアプリの集まり」を 1 つの monorepo �
 | **ブランドサイト**（Astro 静的） | `tomokichi-main`（tmkch.io）、`tomokichi-remeet`、`tomokichi-tripory`、`tomokichi-colorvia`、`tomokichi-yohaku`、`tomokichi-quiet-solitaire`、`tomokichi-pictole`、`review` | 各アプリの LP・法務文書・FAQ・更新情報。`packages/app-site` の共通シェル |
 | **公開 API**（Hono） | `tomokichi-api`（api.tmkch.io） | お問い合わせ・通報の受付口、Remeet の招待・モデレーション manifest |
 
-お問い合わせ・通報・返信・通知・運営 API（`admin.tmkch.io`）は **問い合わせ基盤 [tomoki013/inquiry-platform](https://github.com/tomoki013/inquiry-platform)**（public OSS）にあり、Worker `tomokichi-admin-core` / `tomokichi-admin-web` / `tomokichi-mail-ingress` もそこからデプロイする（ADR-022 / ADR-023）。管理画面 UI は基盤に含めず、この Repository の `apps/admin`（Worker `tomokichi-admin`）が `admin.tmkch.io` で配信し、`/api/*` を Service Binding で Gateway に渡す。Tomokichi Studio は基盤を使う Project の 1 つ。
+お問い合わせ・通報・返信・通知・運営 API（`admin.tmkch.io`）は **問い合わせ基盤 [tomoki013/inquiry-platform](https://github.com/tomoki013/inquiry-platform)**（public OSS）にあり、Worker `inquiry-core` / `inquiry-gateway` / `inquiry-mail` もそこからデプロイする（ADR-022 / ADR-023）。管理画面 UI は基盤に含めず、この Repository の `apps/admin`（Worker `tomokichi-admin`）が `admin.tmkch.io` で配信し、`/api/*` を Service Binding で Gateway に渡す。Tomokichi Studio は基盤を使う Project の 1 つ。
 
 チケットの状態は**チケット基盤**（非公開、Worker `ticket-core`、tickets.tmkch.io）、通報の証拠・審査・判定は**通報基盤**（非公開、Worker `moderation-core`、URL なし）、運営者への通知は**通知基盤**（[tomokichi-notification](https://github.com/tomoki013/tomokichi-notification)、notify.tmkch.io）が持つ。問い合わせ基盤は受付・メール・返信を持つ（ADR-025）。
 
@@ -23,8 +23,8 @@ flowchart TB
     Console["tomokichi-admin\nadmin.tmkch.io (Access)\n運営画面 SPA"]
   end
   subgraph Platform["inquiry-platform（別 Repository）"]
-    Intake["tomokichi-admin-core#Intake\n受付のみ（読み取りなし）"]
-    Admin["tomokichi-admin-web\nAPI gateway only（route なし）"]
+    Intake["inquiry-core#Intake\n受付のみ（読み取りなし）"]
+    Admin["inquiry-gateway\nAPI gateway only（route なし）"]
   end
   Console -- "/api/* → GATEWAY binding" --> Admin
   Sites -- "/support form (Turnstile)" --> API
@@ -84,7 +84,7 @@ apps/<brand> ──▶ packages/app-site
 
 - **D1 `REMEET_INVITES_DB`**（api）: `migrations/0001〜0009`。招待、通報、モデレーション決定。
 - **R2 `REMEET_REPORTS_BUCKET`**（api）: 通報の証跡と outbox。
-- 基盤の D1 `tomokichi-admin` / R2 `tomokichi-admin-files` は基盤の Core が持つ。設定は `deploy/inquiry-platform/api.config.ts`。
+- 基盤の D1 `inquiry-core` / R2 `inquiry-files` は基盤の Core が持つ。設定は `deploy/inquiry-platform/api.config.ts`。
 - ローカル: `cf dev`（api）/ `cf-wrangler dev`（ビルド済みサイト）の Miniflare。テストは `cloudflare:test` の D1 に実 migration。
 
 ## 7. External services

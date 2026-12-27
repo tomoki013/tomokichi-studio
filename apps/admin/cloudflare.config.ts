@@ -24,7 +24,7 @@ export default defineConfig({
       // inquiry-platform's API gateway (deploy/inquiry-platform/admin.config.ts).
       // It has no route of its own; this binding is how it is reached.
       GATEWAY: bindings.worker({
-        worker: "tomokichi-admin-web",
+        worker: "inquiry-gateway",
       }),
       // The reports of Studio's own apps, to review them (deploy/moderation).
       MODERATION: bindings.worker({

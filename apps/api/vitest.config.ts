@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 /**
  * A stand-in for the inquiry platform.
  *
- * `cloudflare.config.ts` binds `INQUIRY` to `tomokichi-admin-core`, and workerd
+ * `cloudflare.config.ts` binds `INQUIRY` to `inquiry-core`, and workerd
  * refuses to start at all when a Service Binding names a Worker that is not
  * defined — so without something here every test in this Worker fails before a
  * single assertion runs.
@@ -16,7 +16,7 @@ import { defineConfig } from "vitest/config";
  * assuming it.
  */
 const adminCoreStub = {
-  name: "tomokichi-admin-core",
+  name: "inquiry-core",
   compatibilityDate: "2026-07-23",
   modules: true,
   script: [

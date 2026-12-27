@@ -17,7 +17,7 @@ export default ({ bindings, defineConfig }) =>
         ACCESS_AUD: bindings.text(
           "b24ec168f93b1d09cd8db33b73045c54e49c32fbd3919ff35cf9e9ba0b5de8a4",
         ),
-        SHARES: bindings.worker({ worker: "tomokichi-admin-core", exportName: "InquiryShares" }),
+        SHARES: bindings.worker({ worker: "inquiry-core", exportName: "InquiryShares" }),
       },
     },
   });

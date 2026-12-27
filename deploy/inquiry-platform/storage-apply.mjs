@@ -31,12 +31,12 @@ const config = "wrangler.deployment.jsonc";
 writeFileSync(
   join(cwd, config),
   JSON.stringify({
-    name: "tomokichi-admin-core",
+    name: "inquiry-core",
     d1_databases: [
       {
         binding: "DB",
-        database_name: "tomokichi-admin",
-        database_id: "303d025d-51a8-4a90-9a19-97a08d715ec3",
+        database_name: "inquiry-core",
+        database_id: "a9be323d-d2b6-48e7-a762-743b2997c2e3",
       },
     ],
   }),
