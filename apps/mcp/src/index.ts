@@ -6,6 +6,7 @@ import { apps, news } from "./sources";
 export interface Env {
   /** Service binding to tomokichi-main (tmkch.io), for `/agent/journal.json`. */
   MAIN: { fetch(request: Request): Promise<Response> };
+  MCP_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
 const JOURNAL_TTL_MS = 5 * 60_000;
@@ -27,13 +28,30 @@ function journal(env: Env): Promise<JournalSummary[]> {
   return entries;
 }
 
+/** Everything here is public, so a limiter that is missing or failing lets the request through. */
+async function withinRate(request: Request, env: Env): Promise<boolean> {
+  try {
+    const key = request.headers.get("CF-Connecting-IP") ?? "unknown";
+    return (await env.MCP_LIMITER?.limit({ key }))?.success ?? true;
+  } catch {
+    return true;
+  }
+}
+
 const ROBOTS = "User-agent: *\nDisallow: /\n";
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (pathname === MCP_PATH)
-      return handleMcp(request, { apps, news, journal: () => journal(env) });
+      return handleMcp(
+        request,
+        { apps, news, journal: () => journal(env) },
+        {
+          allow: () => withinRate(request, env),
+          onCall: (call) => console.log(JSON.stringify({ event: "mcp.tool", ...call })),
+        },
+      );
     if (pathname === "/robots.txt")
       return new Response(ROBOTS, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
     if (pathname === "/" || pathname === "/health")

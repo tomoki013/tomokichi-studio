@@ -13,6 +13,12 @@ export default defineConfig({
       enabled: true,
     },
     env: {
+      // Per address. Chat services share addresses between their users, so this
+      // stops floods, not ordinary use.
+      MCP_LIMITER: bindings.rateLimit({
+        namespace: "2006",
+        simple: { limit: 120, period: 60 },
+      }),
       MAIN: bindings.worker({ worker: "tomokichi-main" }),
     },
   },
