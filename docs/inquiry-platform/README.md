@@ -4,12 +4,19 @@
 
 お問い合わせ・通報・運営 API（`admin.tmkch.io`）は、公開 OSS の [tomoki013/inquiry-platform](https://github.com/tomoki013/inquiry-platform) を Tomokichi の設定でデプロイしたものです。基盤は API とセキュリティの共通部分だけを提供し、Studio の管理画面 UI はこの Repository の `apps/admin` にあります。基盤には Tomokichi 固有の値は無く、それらはすべてこの Repository に置いています（ADR-023）。
 
+## v0.36.0: 入口の一本化とメール受信の権限縮小（2026-12-27）
+
+- 共有コードを読めるのは `https://inquiry-mcp.tmkch.io/mcp` だけ。Gateway の `/inquiry-mcp`、日記の operator MCP の `read_approved_inquiry`、`mcp.zakkary.app` は廃止した（Zakkary の本番反映はその Repository の次のデプロイ）。
+- `tomokichi-mail-ingress` は Core 全体（`AdminCore`）ではなく、受信の保存だけができる `MailIngress` を呼ぶ（binding `MAIL_CORE`）。
+- 共有キーの Resend には送信記録の照会をしない（権限が無く 401 が続いていた）。
+- 反映順は Core → mail-ingress → Gateway → share-mcp。migration は無い。戻すときは `release.json` と `mail-ingress.config.ts` を一緒に戻す。
+
 ## v0.35.0: AI への共有の入口を1つに（2026-12-27）
 
 - 共有コードは今までどおり各管理画面（Studio・日記・Zakkary）で作る。AI は `https://inquiry-mcp.tmkch.io/mcp` の1つをつなげば、どのプロダクトのコードも読める。
 - Worker は `tomokichi-inquiry-share-mcp`（`deploy/inquiry-platform/share-mcp.config.ts`）。Core の `InquiryShares` だけに bind し、できるのはコードの引き換えだけ。Access アプリ「Inquiry share MCP」は Owner だけを通し、Managed OAuth で接続する。Worker も Access の JWT を検証する。
 - 共有の発行と引き換えが監査ログに残る（`inquiry_share.created`、`inquiry_share.redeemed`）。コードと文章は残さない。
-- 以前の入口（`admin.tmkch.io/inquiry-mcp`、`mcp.zakkary.app/mcp`、日記の operator MCP の `read_approved_inquiry`）は、共通の入口で実際に読めることを確認するまで残す。
+- 以前の入口は v0.36.0 で廃止した。
 - 反映順は Core → share-mcp → 各管理画面。migration は無い。戻すときは `release.json` を v0.34.0 に戻し、share-mcp の Worker を外す。
 
 ## v0.34.0: AI への共有と外部メールを各プロダクトへ（2026-12-27）
