@@ -160,7 +160,7 @@ const operatorMail = {
   "zakkary-api": {
     mailbox: "mail-zakkary",
     services: {
-      "zakkary-ops": { events: ["*"], publisher: "zakkaya-api", label: "Zakkary 運営" },
+      "zakkary-ops": { events: ["*"], publisher: "zakkary-api", label: "Zakkary 運営" },
     },
   },
   // Zakkary's automatic search limits. Usage itself is tomokichi-status's to watch.
