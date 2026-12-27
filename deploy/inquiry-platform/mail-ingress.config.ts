@@ -1,11 +1,11 @@
 // Tomokichi's deployment of inquiry-platform's mail Worker (apps/mail-ingress).
 // Paths are relative to apps/<app>/ of the pinned inquiry-platform release
 // (deploy/inquiry-platform/run.mjs → scripts/deploy.mjs). Secrets are not here:
-// set them with `cf workers secrets update <NAME> --worker tomokichi-mail-ingress --type secret_text`.
+// set them with `cf workers secrets update <NAME> --worker inquiry-mail --type secret_text`.
 export default ({ bindings, defineConfig }) =>
   defineConfig({
     worker: {
-      name: "tomokichi-mail-ingress",
+      name: "inquiry-mail",
       compatibilityDate: "2026-07-23",
       compatibilityFlags: ["nodejs_compat"],
       entrypoint: "src/index.ts",
@@ -19,8 +19,8 @@ export default ({ bindings, defineConfig }) =>
         ),
         MAX_STORED_BYTES: bindings.text("5242880"),
         MAIL_IMPORT_TRUST_CLOUDFLARE_MX: bindings.text("true"),
-        MAIL_CORE: bindings.worker({ worker: "tomokichi-admin-core", exportName: "MailIngress" }),
-        PRIVATE_FILES: bindings.r2({ name: "tomokichi-admin-files" }),
+        MAIL_CORE: bindings.worker({ worker: "inquiry-core", exportName: "MailIngress" }),
+        PRIVATE_FILES: bindings.r2({ name: "inquiry-files" }),
       },
     },
   });

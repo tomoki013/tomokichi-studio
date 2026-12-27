@@ -31,7 +31,7 @@ if (!/^[0-9a-f]{40}$/.test(commit)) {
 // Production resources. None of these are secrets; the secrets are
 // TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, DISCORD_BOT_TOKEN and the EMAIL_* pairs
 // on the Worker.
-const CORE_D1 = "303d025d-51a8-4a90-9a19-97a08d715ec3";
+const CORE_D1 = "a9be323d-d2b6-48e7-a762-743b2997c2e3";
 const env = {
   ...process.env,
   NOTIFICATION_WORKER_NAME: "tomokichi-notification",

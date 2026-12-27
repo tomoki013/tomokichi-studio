@@ -45,7 +45,7 @@ export default defineConfig({
       // app the support form offers; `src/inquiry-binding.test.ts` holds it to that.
       // Requires a platform deployment that has `Intake` (inquiry-platform PR #2).
       INQUIRY: bindings.worker({
-        worker: "tomokichi-admin-core",
+        worker: "inquiry-core",
         exportName: "Intake",
         props: {
           caller: "tomokichi-api",

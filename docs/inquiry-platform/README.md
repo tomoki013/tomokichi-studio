@@ -7,7 +7,7 @@
 ## v0.36.0: 入口の一本化とメール受信の権限縮小（2026-12-27）
 
 - 共有コードを読めるのは `https://inquiry-mcp.tmkch.io/mcp` だけ。Gateway の `/inquiry-mcp`、日記の operator MCP の `read_approved_inquiry`、`mcp.zakkary.app` は廃止した（Zakkary の本番反映はその Repository の次のデプロイ）。
-- `tomokichi-mail-ingress` は Core 全体（`AdminCore`）ではなく、受信の保存だけができる `MailIngress` を呼ぶ（binding `MAIL_CORE`）。
+- `inquiry-mail` は Core 全体（`AdminCore`）ではなく、受信の保存だけができる `MailIngress` を呼ぶ（binding `MAIL_CORE`）。
 - 共有キーの Resend には送信記録の照会をしない（権限が無く 401 が続いていた）。
 - 反映順は Core → mail-ingress → Gateway → share-mcp。migration は無い。戻すときは `release.json` と `mail-ingress.config.ts` を一緒に戻す。
 
@@ -127,17 +127,17 @@ Studio・Remeet・Colorvia・Yohaku の問い合わせは、受付アドレス `
 | パス | 何か |
 |---|---|
 | `apps/api/package.json` の `@inquiry-platform/sdk` | 使う release tag（例 `#v0.2.0`）。SDK とデプロイする Worker の版をこの 1 行で決める |
-| `deploy/inquiry-platform/api.config.ts` | Core（`tomokichi-admin-core`）。D1 `tomokichi-admin`、R2 `tomokichi-admin-files`、アドレス、`BRANDING`、`SIGNED_MODERATION`、Project ごとのメール配信設定（Diary のロゴ・結び・Resend key を含む） |
-| `deploy/inquiry-platform/admin.config.ts` | API Gateway（`tomokichi-admin-web`、Access の JWT 検証）。route を持たず、`apps/admin` から Service Binding で呼ばれる。UI の assets は設定しない |
+| `deploy/inquiry-platform/api.config.ts` | Core（`inquiry-core`）。D1 `inquiry-core`、R2 `inquiry-files`、アドレス、`BRANDING`、`SIGNED_MODERATION`、Project ごとのメール配信設定（Diary のロゴ・結び・Resend key を含む） |
+| `deploy/inquiry-platform/admin.config.ts` | API Gateway（`inquiry-gateway`、Access の JWT 検証）。route を持たず、`apps/admin` から Service Binding で呼ばれる。UI の assets は設定しない |
 | `apps/admin` | Studio の運営画面（Worker `tomokichi-admin`、`admin.tmkch.io`）。React SPA を配信し、`/api/*` をそのまま Gateway へ渡す |
-| `deploy/inquiry-platform/mail-ingress.config.ts` | 受信メール（`tomokichi-mail-ingress`）。`contact@tomokichidiary.com` は `tomokichi-diary` のチケットに保存 |
+| `deploy/inquiry-platform/mail-ingress.config.ts` | 受信メール（`inquiry-mail`）。`contact@tomokichidiary.com` は `tomokichi-diary` のチケットに保存 |
 | `deploy/inquiry-platform/share-mcp.config.ts` | AI への共有の共通 MCP（`tomokichi-inquiry-share-mcp`、`inquiry-mcp.tmkch.io`） |
 | `deploy/inquiry-platform/seed.ts`, `seed/` | アプリ・定型文・署名、`studio` service と既定値 |
 | `deploy/inquiry-platform/run.mjs` | 指定 tag を `.cache/inquiry-platform/<tag>` に取得し、基盤の `scripts/deploy.mjs` を実行 |
 
 Secret（`HASH_PEPPER`、`MAIL_API_KEY`、`MAIL_API_KEY_ZAKKARY`、`MAIL_API_KEY_TOMOKICHI_DIARY`、`NOTIFICATION_EMAIL`、`SUPPORT_FORWARD_EMAIL`）は各 Worker に設定し、Repository には置かない。
 
-Diary の管理画面返信は `contact@tomokichidiary.com` から送り、Web のお問い合わせ通知は Diary API から `noreply@tomokichidiary.com` で送る。どちらも Resend のドメイン送信キーを使い、Core と Diary API の各 Worker に `MAIL_API_KEY_TOMOKICHI_DIARY` を Secret として設定する。`contact@` 宛ての受信メールは Cloudflare Email Routing から `tomokichi-mail-ingress` へ渡し、このファイルの `APP_MAIL_ROUTES` が Diary の Project に割り当てる。`noreply@` は送信専用。通常のフォーム通知はチケット番号と管理画面リンクだけで、基盤に登録できなかった場合だけお問い合わせ本文を固定受信箱へ送る。
+Diary の管理画面返信は `contact@tomokichidiary.com` から送り、Web のお問い合わせ通知は Diary API から `noreply@tomokichidiary.com` で送る。どちらも Resend のドメイン送信キーを使い、Core と Diary API の各 Worker に `MAIL_API_KEY_TOMOKICHI_DIARY` を Secret として設定する。`contact@` 宛ての受信メールは Cloudflare Email Routing から `inquiry-mail` へ渡し、このファイルの `APP_MAIL_ROUTES` が Diary の Project に割り当てる。`noreply@` は送信専用。通常のフォーム通知はチケット番号と管理画面リンクだけで、基盤に登録できなかった場合だけお問い合わせ本文を固定受信箱へ送る。
 
 ## コマンド
 
@@ -162,7 +162,7 @@ pnpm deploy:inquiry deploy all            # api → admin → mail-ingress → s
 
 ## 運営画面（apps/admin）
 
-`admin.tmkch.io` は Worker `tomokichi-admin`（`apps/admin`）が持つ。Access application はこの hostname に付いたまま。`/api/*` は Service Binding `GATEWAY` で `tomokichi-admin-web` へ request をそのまま渡すので、Access の JWT（`Cf-Access-Jwt-Assertion` / cookie）と `Origin: https://admin.tmkch.io` が Gateway に届き、認証・権限・CSRF は従来どおり Gateway が判定する。それ以外は `dist/` の SPA（deep link は `index.html`）に CSP などの header を付けて返す。UI は inquiry-platform v0.1.0 の画面を基にしている。
+`admin.tmkch.io` は Worker `tomokichi-admin`（`apps/admin`）が持つ。Access application はこの hostname に付いたまま。`/api/*` は Service Binding `GATEWAY` で `inquiry-gateway` へ request をそのまま渡すので、Access の JWT（`Cf-Access-Jwt-Assertion` / cookie）と `Origin: https://admin.tmkch.io` が Gateway に届き、認証・権限・CSRF は従来どおり Gateway が判定する。それ以外は `dist/` の SPA（deep link は `index.html`）に CSP などの header を付けて返す。UI は inquiry-platform v0.1.0 の画面を基にしている。
 
 表示範囲: Studio のブランド（Remeet・Colorvia・Yohaku と、アプリ指定なしの問い合わせが入る `tmkch-io` service）だけ。`admin.config.ts` の `ADMIN_CORE` binding の `props.scope.services` で指定し、inquiry-platform v0.4.0 以降の Core が一覧・件数・ダッシュボード・監査を絞り、範囲外の Ticket・通報・問い合わせ・アプリは `NOT_FOUND` にする（Zakkary・ともきちの旅行日記はそれぞれの管理画面で扱う）。新しい Studio アプリを登録したら slug をこの配列に足す。通知（メール・Push）は範囲と無関係にデプロイ単位のまま。
 
@@ -179,7 +179,7 @@ pnpm --filter @tomokichi/admin run deploy # tomokichi-admin が admin.tmkch.io �
 
 ## v0.3.1 への移行（2026-09-29）
 
-v0.3.0（v0.3.1 は operator id の検証修正）は `ProjectOperator` entrypoint と migration `0012_project_ticket_url.sql` を追加する。Project が自分の管理画面（例: `admin.tomokichidiary.com`、`admin.zakkary.app`）から自分のチケットを扱うときは、その Project の API Worker が `tomokichi-admin-core` の `ProjectOperator` に Service Binding する。`admin.tmkch.io`（API gateway）と Access には何も足さない。通知リンクは seed の `mailSettings[].ticketUrlTemplate` で各 Project の管理画面へ向ける。
+v0.3.0（v0.3.1 は operator id の検証修正）は `ProjectOperator` entrypoint と migration `0012_project_ticket_url.sql` を追加する。Project が自分の管理画面（例: `admin.tomokichidiary.com`、`admin.zakkary.app`）から自分のチケットを扱うときは、その Project の API Worker が `inquiry-core` の `ProjectOperator` に Service Binding する。`admin.tmkch.io`（API gateway）と Access には何も足さない。通知リンクは seed の `mailSettings[].ticketUrlTemplate` で各 Project の管理画面へ向ける。
 
 手順は「版を上げる」と同じ: バックアップ → `migrate`（0012 のみ）→ `deploy all` → `seed`。そのあと各 Project の API をデプロイする（Core に `ProjectOperator` が無いと binding を作れない）。
 
@@ -196,12 +196,13 @@ v0.1.0 は migration `0010_default_service_setting.sql` を含む。既存 trigg
 
 ## v0.2.0（2026-09-27 実施済み）
 
-管理画面 UI を基盤から除去し、`tomokichi-admin-web` を Access 付き API Gateway として再デプロイした。HTML、PWA、静的 assets、SPA fallback は提供しない。SDK の tag も `apps/api/package.json` で `v0.2.0` に固定し、PR #83 の main マージ後に `tomokichi-api` も自動デプロイされた。
+管理画面 UI を基盤から除去し、`inquiry-gateway` を Access 付き API Gateway として再デプロイした。HTML、PWA、静的 assets、SPA fallback は提供しない。SDK の tag も `apps/api/package.json` で `v0.2.0` に固定し、PR #83 の main マージ後に `tomokichi-api` も自動デプロイされた。
 
 本番確認: `admin.tmkch.io` と `/api` は Access のログインへ 302、静的 manifest は Gateway の API-only 応答になった。運営画面、CLI、BFF は利用者側で実装する。
 
 ## 記録
 
+- 2026-12-28 名前の変更（v0.36.0 のまま、migration なし）: Worker を `tomokichi-admin-core` → `inquiry-core`、`tomokichi-admin-web` → `inquiry-gateway`、`tomokichi-mail-ingress` → `inquiry-mail` に改名（同じ Worker のまま。Secrets と Durable Object は残る）。D1 と R2 は改名できないので、`inquiry-core` と `inquiry-files` を新しく作り、旧 `tomokichi-admin` と `tomokichi-admin-files` から写して照合した。
 - 2026-12-27 v0.31.2（基盤の migration なし、Core のみ）: 定期処理が 1 回に外部を呼ぶ数を無料プランの上限（50 件）に収めた（inquiry-platform #71）。あわせてテスト用プロジェクト `platform-test` を追加（`storage-migrations/0043`〜`0045`）。core `1707bbe5`（直前 `0213e9a1`、ロールバック先）。
 - 2026-12-27 v0.31.1（migration なし、Core のみ）: チケットの写しを定期処理の最後に移し、受付メールの再送を待たせないようにした（inquiry-platform #70）。`deploy api`: core `4e8fcf8c`（直前 `0601b3dd`、ロールバック先）。
 - 2026-12-27 v0.31.0（migration 0033）: 全 Project のチケットをチケット基盤（`ticket-core`）へ写し、1 時間ごとに両方の一覧を比べてログ `ticket_mirror.compared` に出す（inquiry-platform #69）。この基盤のチケットが正のまま。写しはチケット基盤の画面では閲覧専用。止めるときは `api.config.ts` の `TICKET_PROJECTS` を空にする。`migrate` → `deploy api`: core `0601b3dd`（直前 `17a959dd`、ロールバック先）。

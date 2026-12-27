@@ -3,7 +3,7 @@ import { handleModeration, isModerationPath } from "./moderation";
 /**
  * Tomokichi Studio's operator console on admin.tmkch.io.
  *
- * inquiry-platform's gateway (`tomokichi-admin-web`) is API only by design;
+ * inquiry-platform's gateway (`inquiry-gateway`) is API only by design;
  * the screen is ours to provide. This Worker owns the hostname, serves the
  * built React app, and hands every `/api/*` request to the gateway over a
  * Service Binding — unchanged, so the gateway still sees Access's JWT and the
