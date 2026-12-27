@@ -114,3 +114,26 @@ describe("tomokichi-mcp with the sites' real sources", () => {
     expect((await worker.fetch(new Request("https://mcp.tmkch.io/x"), env)).status).toBe(404);
   });
 });
+
+describe("requests that are refused before the journal is fetched", () => {
+  const unused: Env = {
+    MAIN: {
+      fetch: () => Promise.reject(new Error("tmkch.io must not be asked")),
+    },
+  };
+
+  it.each([
+    ["GET", "/.env", 404],
+    ["GET", "/config.json", 404],
+    ["POST", "/nope", 404],
+    ["GET", "/mcp", 405],
+  ])("%s %s → %i", async (method, path, status) => {
+    const fetch = vi.spyOn(unused.MAIN, "fetch");
+    const response = await worker.fetch(
+      new Request(`https://mcp.tmkch.io${path}`, { method }),
+      unused,
+    );
+    expect(response.status).toBe(status);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
