@@ -4,6 +4,14 @@
 
 お問い合わせ・通報・運営 API（`admin.tmkch.io`）は、公開 OSS の [tomoki013/inquiry-platform](https://github.com/tomoki013/inquiry-platform) を Tomokichi の設定でデプロイしたものです。基盤は API とセキュリティの共通部分だけを提供し、Studio の管理画面 UI はこの Repository の `apps/admin` にあります。基盤には Tomokichi 固有の値は無く、それらはすべてこの Repository に置いています（ADR-023）。
 
+## v0.35.0: AI への共有の入口を1つに（2026-12-27）
+
+- 共有コードは今までどおり各管理画面（Studio・日記・Zakkary）で作る。AI は `https://inquiry-mcp.tmkch.io/mcp` の1つをつなげば、どのプロダクトのコードも読める。
+- Worker は `tomokichi-inquiry-share-mcp`（`deploy/inquiry-platform/share-mcp.config.ts`）。Core の `InquiryShares` だけに bind し、できるのはコードの引き換えだけ。Access アプリ「Inquiry share MCP」は Owner だけを通し、Managed OAuth で接続する。Worker も Access の JWT を検証する。
+- 共有の発行と引き換えが監査ログに残る（`inquiry_share.created`、`inquiry_share.redeemed`）。コードと文章は残さない。
+- 以前の入口（`admin.tmkch.io/inquiry-mcp`、`mcp.zakkary.app/mcp`、日記の operator MCP の `read_approved_inquiry`）は、共通の入口で実際に読めることを確認するまで残す。
+- 反映順は Core → share-mcp → 各管理画面。migration は無い。戻すときは `release.json` を v0.34.0 に戻し、share-mcp の Worker を外す。
+
 ## v0.34.0: AI への共有と外部メールを各プロダクトへ（2026-12-27）
 
 - Zakkary と日記の「AI への共有」、日記の外部メールは、それぞれの管理画面と API が `ProjectOperator`（自分の Project だけ）を直接呼ぶ。`admin.tmkch.io` と Gateway は通らない。
@@ -116,6 +124,7 @@ Studio・Remeet・Colorvia・Yohaku の問い合わせは、受付アドレス `
 | `deploy/inquiry-platform/admin.config.ts` | API Gateway（`tomokichi-admin-web`、Access の JWT 検証）。route を持たず、`apps/admin` から Service Binding で呼ばれる。UI の assets は設定しない |
 | `apps/admin` | Studio の運営画面（Worker `tomokichi-admin`、`admin.tmkch.io`）。React SPA を配信し、`/api/*` をそのまま Gateway へ渡す |
 | `deploy/inquiry-platform/mail-ingress.config.ts` | 受信メール（`tomokichi-mail-ingress`）。`contact@tomokichidiary.com` は `tomokichi-diary` のチケットに保存 |
+| `deploy/inquiry-platform/share-mcp.config.ts` | AI への共有の共通 MCP（`tomokichi-inquiry-share-mcp`、`inquiry-mcp.tmkch.io`） |
 | `deploy/inquiry-platform/seed.ts`, `seed/` | アプリ・定型文・署名、`studio` service と既定値 |
 | `deploy/inquiry-platform/run.mjs` | 指定 tag を `.cache/inquiry-platform/<tag>` に取得し、基盤の `scripts/deploy.mjs` を実行 |
 
@@ -126,10 +135,10 @@ Diary の管理画面返信は `contact@tomokichidiary.com` から送り、Web �
 ## コマンド
 
 ```bash
-pnpm deploy:inquiry check                 # 3 Worker の dry-run（何も変えない）
+pnpm deploy:inquiry check                 # 4 Worker の dry-run（何も変えない）
 pnpm deploy:inquiry migrate               # D1 migration（remote）
 pnpm deploy:inquiry seed --dry-run        # seed の SQL を表示
-pnpm deploy:inquiry deploy all            # api → admin → mail-ingress
+pnpm deploy:inquiry deploy all            # api → admin → mail-ingress → share-mcp
 ```
 
 本番に触るコマンド（`migrate`、`seed`、`deploy`）は Owner が手元で実行する。

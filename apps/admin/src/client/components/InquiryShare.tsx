@@ -120,8 +120,8 @@ export function InquiryShare({ source, endpoint }: { source: ShareMessage[]; end
       {share ? (
         <div className="space-y-2">
           <p className="text-sm">
-            同じアカウントで認証した専用 MCP の <code>read_approved_inquiry</code>{" "}
-            に渡す、10分間・1回限りのコードです。
+            <code>https://inquiry-mcp.tmkch.io/mcp</code> をつないだ AI の{" "}
+            <code>read_approved_inquiry</code> に渡す、10分間・1回限りのコードです。
           </p>
           <input className={inputClass} aria-label="共有コード" value={share.token} readOnly />
           <p className="text-xs">
