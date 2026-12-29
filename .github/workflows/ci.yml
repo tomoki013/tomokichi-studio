@@ -293,3 +293,29 @@ jobs:
       - run: pnpm --filter @tomokichi/mcp check
       - run: pnpm --filter @tomokichi/mcp test
       - run: pnpm --filter @tomokichi/mcp build
+
+  app-validation:
+    name: Affected application checks
+    if: always()
+    needs: [changes, main, remeet, tripory, colorvia, yohaku, quiet-solitaire, pictole, review, api, mcp]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify every selected job
+        env:
+          SUMMARY: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          jq -e '
+            .changes as $change
+            | $change.result == "success" and
+              ($change.outputs.global == "true" or $change.outputs.global == "false") and
+              (del(.changes) | to_entries | all(.[];
+                .key as $app
+                | ($change.outputs[$app] == "true" or $change.outputs[$app] == "false") and
+                  (if $change.outputs.global == "true" or $change.outputs[$app] == "true"
+                   then .value.result == "success"
+                   else .value.result == "skipped" or .value.result == "success"
+                   end)
+              ))
+          ' <<< "$SUMMARY" >/dev/null
