@@ -7,16 +7,9 @@ project:
 repository:
   default_branch: main
 mcp:
-  allowed:
-    - tomokichi-dev-rules-mcp
+  allowed: []
 checks:
-  required:
-    - lint
-    - test
-    - build
-    - secret-scan
-    - dependency-scan
-    - diff
+  required: ["lint", "test", "build", "secret-scan", "dependency-scan", "diff", "typecheck"]
   commands:
     lint: pnpm run lint
     test: pnpm run test
@@ -33,3 +26,5 @@ deployment:
   environments:
     - preview
     - production
+capabilities:
+  mcpProvider: ["public", "webmcp"]
