@@ -7,7 +7,8 @@
 - `/openapi.json` や `/config.json` などを公開するときは、先にそのドメインの `except` に入れて適用し直す。
 - WAF はドメイン単位なので `*.workers.dev` には効かない。
 - `tabide.ai` は Vercel が直接配信し、`nobo.page` は未使用。Cloudflare を通る名前ができたときのための予防で、今の効果はほとんど無い。
-- `zakkary.app` は海外公開が終わってから加える。それまで対象に入れない。
+- `zakkary.app` は `/openapi.json` だけを例外にする（`api.zakkary.app` が公開している）。
+- `zakkary.app` の予算制御は、知らない WAF ルールがあると止まる。`block_scan_paths` を末尾の 1 件だけ許す版の `budget-controller` が動いていることを確かめてから適用する。その版より前へ戻すときは、先にこのルールを `rollback` で外す。
 
 ## 手順
 

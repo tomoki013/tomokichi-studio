@@ -12,8 +12,8 @@
  * `except`: names from EXACT that a zone publishes on purpose.
  * `verify`: read once after applying; the status each must still answer.
  *
- * zakkary.app joins after its overseas release is finished. It will need
- * `except: ["/openapi.json"]`, which api.zakkary.app publishes.
+ * zakkary.app's budget controller (zakkary, supabase/functions/budget-controller)
+ * accepts this rule only as the last one, with this `ref` and `action`.
  */
 export const ZONES = {
   "tmkch.io": {
@@ -33,6 +33,17 @@ export const ZONES = {
       "https://mcp.tomokichidiary.com/health": 200,
       "https://mcp.tomokichidiary.com/.well-known/oauth-protected-resource/operator/mcp": 200,
       "https://admin.tomokichidiary.com/": 302,
+    },
+  },
+  "zakkary.app": {
+    // The public contract of api.zakkary.app.
+    except: ["/openapi.json"],
+    verify: {
+      "https://zakkary.app/": 200,
+      "https://api.zakkary.app/health": 200,
+      "https://api.zakkary.app/openapi.json": 200,
+      "https://admin.zakkary.app/": 200,
+      "https://auth.zakkary.app/login": 200,
     },
   },
   "tomokichi.dev": { verify: { "https://tomokichi.dev/": 200 } },

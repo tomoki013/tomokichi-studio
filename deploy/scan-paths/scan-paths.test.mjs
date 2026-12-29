@@ -55,11 +55,26 @@ test("matches no file of any built site", () => {
   }
 });
 
-test("every zone gets the same rule, within Cloudflare's 4,096 characters", () => {
-  const expressions = new Set(Object.keys(ZONES).map((zone) => ruleFor(zone).expression));
-  assert.equal(expressions.size, 1);
-  assert.ok([...expressions][0].length < 4096);
-  assert.ok(!("zakkary.app" in ZONES));
+test("every zone gets the same rule but for its exceptions, within Cloudflare's 4,096 characters", () => {
+  const { expression: shared, ...rest } = ruleFor("tmkch.io");
+  for (const [zone, { except = [] }] of Object.entries(ZONES)) {
+    const { expression, ...others } = ruleFor(zone);
+    const expected = except.reduce((text, name) => {
+      assert.ok(text.includes(`"${name}"`), `${zone} ${name}`);
+      return text.replace(`"${name}" `, "");
+    }, shared);
+    assert.equal(expression, expected, zone);
+    assert.deepEqual(others, rest);
+    assert.ok(expression.length < 4096);
+  }
+});
+
+test("only zakkary.app has an exception, for its published contract", () => {
+  const exceptions = Object.entries(ZONES).filter(([, { except }]) => except?.length);
+  assert.deepEqual(
+    exceptions.map(([zone, { except }]) => [zone, except]),
+    [["zakkary.app", ["/openapi.json"]]],
+  );
 });
 
 test("an exception lets one published name through and nothing else", () => {
@@ -68,6 +83,6 @@ test("an exception lets one published name through and nothing else", () => {
 });
 
 test("no address used for verification is one the rule blocks", () => {
-  for (const { verify } of Object.values(ZONES))
-    for (const url of Object.keys(verify)) assert.ok(!matches(new URL(url).pathname), url);
+  for (const { verify, except } of Object.values(ZONES))
+    for (const url of Object.keys(verify)) assert.ok(!matches(new URL(url).pathname, except), url);
 });
