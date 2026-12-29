@@ -50,3 +50,9 @@ jobs:
           chmod +x "$binary"
           test -s pnpm-lock.yaml
           "$binary" scan source --lockfile=pnpm-lock.yaml
+      - name: Use the project toolchain
+        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c
+      - name: Install locked dependencies without install scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: lint
+        run: pnpm run lint
