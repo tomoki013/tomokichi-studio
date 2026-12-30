@@ -49,5 +49,5 @@ PRH の Bot は引き継がない。新しいアプリを作る。
 1. Developer Portal で New Application → Bot → Reset Token。
 2. OAuth2 → URL Generator で `bot` と `applications.commands`、権限は View Channels・Send Messages・Change Nickname。その URL で Zakkary サーバーに招待し、`#問い合わせ通知`・`#分析レポート` に Bot の閲覧・送信を許可する。
 3. `deploy/notification/discord-secret.sh` で Token を入れる。1 分以内に通知基盤が表示名と Interactions Endpoint を登録する。
-4. 分析レポート: `run.mjs zakkary-reports` で配信先・ルート・サービスを作り、サービスのキーを分析基盤に渡す（tomokichi-analytics `docs/OPERATIONS.md` の Report notices）。
+4. 分析レポート: `run.mjs zakkary-reports` で配信先・ルート・サービスを作り、`zakkary-reports-key.sh` でサービスのキーを分析基盤に渡す（tomokichi-analytics `docs/OPERATIONS.md` の Report notices）。
 5. 問い合わせ通知: 配信先 `discord-zakkary` を有効にする。
