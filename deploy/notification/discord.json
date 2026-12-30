@@ -2,7 +2,7 @@
   "endpoint": "https://notify.tmkch.io/v1/discord/interactions",
   "guilds": {
     "1554135150508511292": {
-      "nickname": "Zakkary Discord通知 Bot",
+      "nickname": "通知Bot",
       "commands": []
     }
   }
