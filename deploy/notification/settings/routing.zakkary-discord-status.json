@@ -1,0 +1,8 @@
+{
+  "label": "Zakkary の監視を Discord へ",
+  "service": "status-monitor",
+  "event": "*",
+  "destination": "discord-zakkary-monitoring",
+  "variant": "zakkary",
+  "enabled": true
+}

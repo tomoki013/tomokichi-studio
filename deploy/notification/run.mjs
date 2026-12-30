@@ -8,6 +8,7 @@
 //   node deploy/notification/run.mjs copy-from-core     one-off: hub rows from tomokichi-admin
 //   node deploy/notification/run.mjs settings           Zakkary's Discord destination and route
 //   node deploy/notification/run.mjs zakkary-reports    Zakkary's analytics reports to Discord
+//   node deploy/notification/run.mjs zakkary-monitoring Zakkary's monitoring notices to Discord
 //   node deploy/notification/run.mjs operator-mail <on|off> <project>
 //                                                       a project's operator mail through the hub
 //   node deploy/notification/run.mjs admin <command…>   the hub's own CLI (`pnpm admin --remote`)
@@ -297,6 +298,16 @@ switch (command) {
     ])
       admin(["config-put", kind, id, join(here, `settings/${kind}.${id}.json`)]);
     break;
+  case "zakkary-monitoring":
+    // Only the version written for the Zakkary team (`variant`); a notice
+    // without one is not sent there.
+    for (const [kind, id] of [
+      ["providers", "discord-zakkary-monitoring"],
+      ["routing", "zakkary-discord-status"],
+      ["routing", "zakkary-discord-monitor"],
+    ])
+      admin(["config-put", kind, id, join(here, `settings/${kind}.${id}.json`)]);
+    break;
   case "operator-mail":
     setOperatorMail(...rest);
     break;
@@ -341,7 +352,7 @@ switch (command) {
     break;
   default:
     console.error(
-      "Usage: node deploy/notification/run.mjs <check|migrate|deploy|copy-from-core|settings|zakkary-reports|operator-mail|admin …>",
+      "Usage: node deploy/notification/run.mjs <check|migrate|deploy|copy-from-core|settings|zakkary-reports|zakkary-monitoring|operator-mail|admin …>",
     );
     process.exit(1);
 }

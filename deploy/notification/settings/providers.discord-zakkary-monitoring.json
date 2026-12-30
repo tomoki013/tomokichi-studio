@@ -1,0 +1,6 @@
+{
+  "label": "Zakkary #監視通知",
+  "provider": "discord",
+  "address": "1554135150508511292/監視通知",
+  "enabled": true
+}
