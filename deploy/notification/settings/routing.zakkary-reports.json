@@ -1,0 +1,6 @@
+{
+  "label": "Zakkary の分析レポートを Discord へ",
+  "service": "zakkary-reports",
+  "event": "report",
+  "destination": "discord-zakkary-reports"
+}

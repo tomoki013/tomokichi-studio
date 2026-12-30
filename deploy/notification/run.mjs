@@ -7,6 +7,7 @@
 //   node deploy/notification/run.mjs deploy
 //   node deploy/notification/run.mjs copy-from-core     one-off: hub rows from tomokichi-admin
 //   node deploy/notification/run.mjs settings           Zakkary's Discord destination and route
+//   node deploy/notification/run.mjs zakkary-reports    Zakkary's analytics reports to Discord
 //   node deploy/notification/run.mjs operator-mail <on|off> <project>
 //                                                       a project's operator mail through the hub
 //   node deploy/notification/run.mjs admin <command…>   the hub's own CLI (`pnpm admin --remote`)
@@ -41,7 +42,6 @@ const env = {
   NOTIFICATION_HOST: "notify.tmkch.io",
   NOTIFICATION_WORKERS_DEV: "false",
   NOTIFICATION_DISCORD_CONFIG: join(here, "discord.json"),
-  NOTIFICATION_SERVICES: JSON.stringify({ ANALYTICS: "zakkary-analytics#DiscordCommands" }),
 };
 
 function run(cwd, bin, args, options = {}) {
@@ -287,6 +287,16 @@ switch (command) {
       join(here, "settings/routing.zakkary-discord-mail.json"),
     ]);
     break;
+  case "zakkary-reports":
+    // Destination and route first: a registered service without a route would
+    // accept a report and send it nowhere.
+    for (const [kind, id] of [
+      ["providers", "discord-zakkary-reports"],
+      ["routing", "zakkary-reports"],
+      ["services", "zakkary-reports"],
+    ])
+      admin(["config-put", kind, id, join(here, `settings/${kind}.${id}.json`)]);
+    break;
   case "operator-mail":
     setOperatorMail(...rest);
     break;
@@ -331,7 +341,7 @@ switch (command) {
     break;
   default:
     console.error(
-      "Usage: node deploy/notification/run.mjs <check|migrate|deploy|copy-from-core|settings|operator-mail|admin …>",
+      "Usage: node deploy/notification/run.mjs <check|migrate|deploy|copy-from-core|settings|zakkary-reports|operator-mail|admin …>",
     );
     process.exit(1);
 }
