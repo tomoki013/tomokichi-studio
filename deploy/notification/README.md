@@ -3,7 +3,7 @@
 運用者向け通知のハブ。問い合わせ基盤（Core）は `NOTIFICATION_HUB` バインディング（`tomokichi-notification#EventPublisher`、publisher `support-core`）でイベントを渡すだけで、配信・再試行・Telegram/Discord の Bot は通知基盤が持つ。専用 D1 `tomokichi-notification` を使う。
 
 - Telegram: 全体の運用者向け（`/v1/telegram/webhook`）
-- Discord: Zakkary サーバー。問い合わせ通知と既存チケットへの返信（配信先 `discord-zakkary` → `#問い合わせ通知`。返信は inquiry-platform v0.23.0 から）、分析レポート（zakkary-analytics が `DiscordMessages` で `#分析レポート` へ）、`/analytics`・`/ops`（zakkary-analytics へ中継）。設定は `discord.json`
+- Discord: Zakkary サーバー。問い合わせ通知と既存チケットへの返信（配信先 `discord-zakkary` → `#問い合わせ通知`。返信は inquiry-platform v0.23.0 から）、分析レポート（共通の分析基盤 tomokichi-analytics がサービス `zakkary-reports` へ送る → 配信先 `discord-zakkary-reports` → `#分析レポート`）。Zakkary の Discord 通知はすべてこの Bot 1 つから送る。コマンドは置かない（`/analytics`・`/ops` は旧分析 zakkary-analytics とともに 2026-12-30 に外した）。設定は `discord.json`
 
 ```bash
 node deploy/notification/run.mjs check     # dry-run
@@ -48,5 +48,6 @@ PRH の Bot は引き継がない。新しいアプリを作る。
 
 1. Developer Portal で New Application → Bot → Reset Token。
 2. OAuth2 → URL Generator で `bot` と `applications.commands`、権限は View Channels・Send Messages・Change Nickname。その URL で Zakkary サーバーに招待し、`#問い合わせ通知`・`#分析レポート` に Bot の閲覧・送信を許可する。
-3. `deploy/notification/discord-secret.sh` で Token を入れる。1 分以内に通知基盤がコマンドと Interactions Endpoint を登録する。zakkary-analytics は通知基盤の検証を信頼して `DiscordCommands` で受けるので、Discord の鍵は要らない。
-4. zakkary-analytics をデプロイし、PRH を削除する。
+3. `deploy/notification/discord-secret.sh` で Token を入れる。1 分以内に通知基盤が表示名と Interactions Endpoint を登録する。
+4. 分析レポート: `run.mjs zakkary-reports` で配信先・ルート・サービスを作り、サービスのキーを分析基盤に渡す（tomokichi-analytics `docs/OPERATIONS.md` の Report notices）。
+5. 問い合わせ通知: 配信先 `discord-zakkary` を有効にする。
