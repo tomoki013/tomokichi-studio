@@ -13,7 +13,7 @@ Tomokichi Studio は「小さなアプリの集まり」を 1 つの monorepo �
 
 お問い合わせ・通報・返信・通知・運営 API（`admin.tmkch.io`）は **問い合わせ基盤 [tomoki013/inquiry-platform](https://github.com/tomoki013/inquiry-platform)**（public OSS）にあり、Worker `inquiry-core` / `inquiry-gateway` / `inquiry-mail` もそこからデプロイする（ADR-022 / ADR-023）。管理画面 UI は基盤に含めず、この Repository の `apps/admin`（Worker `tomokichi-admin`）が `admin.tmkch.io` で配信し、`/api/*` を Service Binding で Gateway に渡す。Tomokichi Studio は基盤を使う Project の 1 つ。
 
-チケットの状態は**チケット基盤**（非公開、Worker `ticket-core`、tickets.tmkch.io）、通報の証拠・審査・判定は**通報基盤**（非公開、Worker `moderation-core`、URL なし）、運営者への通知は**通知基盤**（[tomokichi-notification](https://github.com/tomoki013/tomokichi-notification)、notify.tmkch.io）が持つ。問い合わせ基盤は受付・メール・返信を持つ（ADR-025）。
+チケットの状態は**チケット基盤**（非公開、Worker `ticket-core`、tickets.tmkch.io）、通報の証拠・審査・判定は**通報基盤**（非公開、Worker `moderation-core`、URL なし）、運営者への通知は**通知基盤**（[tomokichi-notification](https://github.com/tomoki013/tomokichi-notification)、notify.tmkch.io）が持つ。問い合わせ基盤は受付・メール・返信を持つ（ADR-025）。 管理画面の「引き継ぎ・再発時の対応」（`/ticket-desk/`）は、チケット基盤の画面を Studio のアプリだけに限って出す（binding `TICKET_DESK`、`apps/admin/src/worker/ticket-desk.ts`）。返信と審査は今までの画面で行う。
 
 ```mermaid
 flowchart TB

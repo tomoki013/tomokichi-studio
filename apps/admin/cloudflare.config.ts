@@ -36,6 +36,19 @@ export default defineConfig({
           can: ["read", "review"],
         },
       }),
+      // The ticket platform's console for Studio's own apps (src/worker/ticket-desk.ts).
+      // Replies and reviews stay on this admin's screens; only the monitors'
+      // state is read through it. Needs ticket-core with `ProjectConsole`.
+      TICKET_DESK: bindings.worker({
+        worker: "ticket-core",
+        exportName: "ProjectConsole",
+        props: {
+          caller: "tomokichi-admin",
+          projects: ["remeet", "colorvia", "yohaku", "tmkch-io"],
+          can: ["read", "operate", "guide", "source"],
+          sources: ["incident"],
+        },
+      }),
       ASSETS: bindings.assets(),
     },
   },
