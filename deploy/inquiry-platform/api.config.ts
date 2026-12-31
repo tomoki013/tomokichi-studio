@@ -399,6 +399,8 @@ export default ({ bindings, defineConfig, exports, triggers }) =>
           worker: "inquiry-core",
           exportName: "HeldContacts",
         }),
+        // What waits, read by tomokichi-status. A release that does not know it ignores it.
+        METRICS: bindings.analyticsEngineDataset({ name: "tomokichi_app_signals" }),
         DB: bindings.d1({ name: "inquiry-core", id: "a9be323d-d2b6-48e7-a762-743b2997c2e3" }),
         PRIVATE_FILES: bindings.r2({ name: "inquiry-files" }),
       },

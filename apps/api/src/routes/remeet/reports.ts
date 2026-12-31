@@ -8,6 +8,7 @@ import {
   validateImage,
 } from "../../services/remeet/report-service";
 import type { RateLimiter, RemeetInviteBindings } from "../../services/remeet/types";
+import { recordIntake, type SignalBindings } from "../../services/signals";
 import type { SupportBindings } from "../../support/types";
 
 /**
@@ -36,7 +37,8 @@ import type { SupportBindings } from "../../support/types";
  */
 export type ReportBindings = SupportBindings &
   RemeetInviteBindings &
-  AdminBridgeBindings & {
+  AdminBridgeBindings &
+  SignalBindings & {
     /** Reported photos and the report outbox, private, with a lifecycle rule
      * that deletes photos after `IMAGE_RETENTION_DAYS`. Acceptance depends on
      * it: with nowhere durable to put a report, the request is refused. */
@@ -52,6 +54,11 @@ const ROUTE = "/remeet/v1/reports";
 const MAX_METADATA_BYTES = 32 * 1024;
 
 export function registerRemeetReportRoutes(app: ReportApp): void {
+  app.use(ROUTE, async (c, next) => {
+    const startedAt = Date.now();
+    await next();
+    if (c.req.method === "POST") recordIntake(c.env, "report", c.res.status, startedAt);
+  });
   app.post(ROUTE, async (c) => {
     if (!fromRemeet(c)) return json(c, 403, { error: "FORBIDDEN" });
     if (!(await withinRateLimit(c))) return json(c, 429, { error: "RATE_LIMITED" });

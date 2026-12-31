@@ -36,6 +36,8 @@ const env = {
   MODERATION_TICKETS_WORKER: "ticket-core",
   MODERATION_HUB_WORKER: "tomokichi-notification",
   MODERATION_MAIL_WORKER: "inquiry-core",
+  // Read by tomokichi-status. A release without this setting ignores it.
+  MODERATION_METRICS_DATASET: "tomokichi_app_signals",
 };
 
 function run(cwd, bin, args) {

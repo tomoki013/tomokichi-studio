@@ -42,6 +42,8 @@ const env = {
   NOTIFICATION_QUEUE: "tomokichi-notification-jobs",
   NOTIFICATION_HOST: "notify.tmkch.io",
   NOTIFICATION_WORKERS_DEV: "false",
+  // Read by tomokichi-status. A release without this setting ignores it.
+  NOTIFICATION_METRICS_DATASET: "tomokichi_app_signals",
   NOTIFICATION_DISCORD_CONFIG: join(here, "discord.json"),
 };
 
