@@ -4,6 +4,7 @@ import AppHeroChrome from "@tomokichi/app-site/AppHeroChrome.astro";
 import { appApplicationGraph, jsonLd as serializeJsonLd } from "@tomokichi/app-site/seo";
 import { appSiteUrl } from "@tomokichi/app-site/urls";
 import onboardingCouple from "../assets/screens/onboarding-couple-clean.png";
+import { APP_STORE_URL } from "../lib/links";
 import AppScreen from "./AppScreen.astro";
 import AppShell from "./AppShell.astro";
 
@@ -15,8 +16,8 @@ const c = ja
   ? {
       title: "再会までの時間を、特別な思い出に。",
       body: "大切な人と次に会える日までをカウントダウン。\n離れている日々の写真や気持ち、\n会ったらやりたいことを、自分の記録として残せます。",
-      store: "App Storeで近日公開",
-      notice: "Remeet公式ブランドサイトを公開しました",
+      store: "App Storeでダウンロード",
+      notice: "Remeetを、App Storeでリリースしました",
       features: "Remeetの特徴",
       featureSub: "距離を、やさしくつなぐ機能たち。",
       howTitle: "使い方はかんたん、4ステップ",
@@ -30,15 +31,15 @@ const c = ja
       storyBody: "会えない時間は、さみしいだけじゃない。\n思い出を重ねる時間でもある。\nRemeetは、大切な人との再会を待つ日々を\nそっと支える小さなきっかけになりますように。",
       cta: "再会の日を、もっと楽しみに。",
       ctaSub: "Remeetをはじめて、待つ時間も物語の一部に。",
-      description: "Remeetは、再会までをカウントダウンし、待っている日々を記録して、1人のパートナーとも共有できるiPhoneアプリです。個人利用と最初の共有は無料。",
-      env: "iPhone・iOS 26以降に対応",
-      envNote: "現在のバージョンはiPhone向けです。iPadに最適化されたレイアウトは今後対応予定です。",
+      description: "Remeetは、再会までをカウントダウンし、待っている日々を記録して、1人のパートナーとも共有できるiPhone・iPadアプリです。個人利用と最初の共有は無料。",
+      env: "iPhone・iPad（iOS 26・iPadOS 26以降）に対応",
+      envNote: "iPadでは、画面の広さに合わせたレイアウトで表示します。",
     }
   : {
       title: "Make the wait part of your story.",
       body: "Count down to the day you meet someone important again.\nKeep photos, thoughts, and things you want to do\nwhile the distance slowly becomes smaller.",
-      store: "Coming soon on the App Store",
-      notice: "The official Remeet brand site is now live",
+      store: "Download on the App Store",
+      notice: "Remeet is now available on the App Store",
       features: "Remeet features",
       featureSub: "Thoughtful ways to stay close across the distance.",
       howTitle: "Simple to use in four steps",
@@ -53,8 +54,8 @@ const c = ja
       cta: "Make the reunion worth the wait.",
       ctaSub: "Start with Remeet and let the waiting days become part of the story.",
       description: "Remeet counts down to your next reunion, keeps the waiting days, and can share one reunion with one partner. Personal use and the first shared reunion are free.",
-      env: "Requires an iPhone running iOS 26 or later.",
-      envNote: "The current version is designed for iPhone. An iPad-optimized layout is planned for a future update.",
+      env: "Requires an iPhone or iPad running iOS 26 or iPadOS 26 or later.",
+      envNote: "On iPad, the layout adapts to the wider screen.",
     };
 
 const features = ja
@@ -97,9 +98,11 @@ const jsonLd = serializeJsonLd(
     name: "Remeet",
     description: c.description,
     applicationCategory: "LifestyleApplication",
-    operatingSystem: "iOS 26 or later",
+    operatingSystem: "iOS 26 or later, iPadOS 26 or later",
     path: base || "/",
     image: "/assets/og.png",
+    appStoreUrl: APP_STORE_URL,
+    offers: [{ price: "0", priceCurrency: "JPY" }],
   }),
 );
 ---
@@ -108,7 +111,7 @@ const jsonLd = serializeJsonLd(
   <section class="new-home">
     <img class="home-sky" src="/assets/sky-vase.png" alt="" width="1122" height="1402" decoding="async" />
     <div class="home-stack">
-      <AppHeroChrome lang={lang} date="2026-08-01" news={c.notice} newsHref={`${base}/news`} />
+      <AppHeroChrome lang={lang} date="2026-10-14" news={c.notice} newsHref={`${base}/news`} />
       <div class="home-copy">
         <p class="hero-concept">DISTANCE · TIME · REUNION</p>
         <h1>{c.title}</h1>
@@ -130,7 +133,7 @@ const jsonLd = serializeJsonLd(
           <span class="distance-line"></span>
         </div>
         <div class="home-actions">
-          <span class="store-soon" aria-disabled="true">{c.store}</span>
+          <a class="store-link" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">{c.store}</a>
           <a class="secondary-link" href={`${base}/how-to`}>{c.howLink}<span aria-hidden="true">→</span></a>
         </div>
       </div>
@@ -235,7 +238,7 @@ const jsonLd = serializeJsonLd(
         </div>
         <p class="env-note"><strong>{c.env}</strong><br />{c.envNote}</p>
         <div class="buttons">
-          <span class="store store-soon" aria-disabled="true">●　{c.store}</span>
+          <a class="store" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">●　{c.store}</a>
           <a class="secondary" href={`${base}/share-pass`}>{ja ? "Share Passについて" : "About Share Pass"} →</a>
         </div>
       </div>

@@ -86,9 +86,9 @@ h3 {
   color: var(--wood);
 }
 
-/* Store badge while the app is not on sale yet ------------------------------ */
+/* App Store button ---------------------------------------------------------- */
 
-.store-soon {
+.store-button {
   display: inline-flex;
   gap: 10px;
   align-items: center;
@@ -99,10 +99,16 @@ h3 {
   background: var(--moss);
   font-size: 14px;
   font-weight: 650;
-  cursor: default;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
 }
 
-.store-soon-dot {
+.store-button:hover,
+.store-button:focus-visible {
+  background: color-mix(in srgb, var(--moss) 86%, #000);
+}
+
+.store-button-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;

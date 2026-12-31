@@ -1,7 +1,7 @@
 ---
 import AppSimpleSteps from "@tomokichi/app-site/AppSimpleSteps.astro";
 import AppStory, { type StoryStep } from "@tomokichi/app-site/AppStory.astro";
-import AppUpdatesPage from "@tomokichi/app-site/AppUpdatesPage.astro";
+import AppUpdatesPage, { type AppRelease } from "@tomokichi/app-site/AppUpdatesPage.astro";
 import NewsFeed from "@tomokichi/app-site/NewsFeed.astro";
 import { jsonLd as serializeJsonLd } from "@tomokichi/app-site/seo";
 import {
@@ -18,7 +18,7 @@ import {
   termsSections,
   titleMap,
 } from "../lib/content";
-import { supportHref } from "../lib/links";
+import { APP_STORE_URL, supportHref } from "../lib/links";
 import { getNewsPosts } from "../lib/news";
 import AppScreen from "./AppScreen.astro";
 import AppShell from "./AppShell.astro";
@@ -268,13 +268,44 @@ const heroEyebrow: Partial<Record<Page, string>> = {
   screenshots: "SCREENSHOTS",
 };
 
-const storeLabel = ja ? "App Storeで近日公開" : "Coming soon on the App Store";
-const envLine = ja ? "iPhone・iOS 26以降に対応" : "Requires an iPhone running iOS 26 or later.";
+const storeLabel = ja ? "App Storeでダウンロード" : "Download on the App Store";
+const envLine = ja ? "iPhone・iPad（iOS 26・iPadOS 26以降）に対応" : "Requires an iPhone or iPad running iOS 26 or iPadOS 26 or later.";
 const envNote = ja
-  ? "現在のバージョンはiPhone向けです。iPadに最適化されたレイアウトは今後対応予定です。"
-  : "The current version is designed for iPhone. An iPad-optimized layout is planned for a future update.";
+  ? "iPadでは、画面の広さに合わせたレイアウトで表示します。"
+  : "On iPad, the layout adapts to the wider screen.";
 
 const newsPosts = getNewsPosts(lang);
+
+// Only what is on sale: 1.0.0. Versions still in development are not listed.
+const releases: AppRelease[] = [
+  {
+    version: "1.0.0",
+    date: "2026.10.14",
+    datetime: "2026-10-14",
+    summary: [
+      "Remeetの最初のバージョンです。次に会える日までを数えながら、待っている日々を残し、最初の再会は無料でパートナーと共有できます。",
+      "The first version of Remeet. Count down to the day you meet again, keep the days in between, and share your first reunion with a partner for free.",
+    ],
+    changes: [
+      [
+        "再会までのカウントダウンと、ふたつの街の現地時刻・天気",
+        "会ったらやりたいこと、待っている間の記録、記念日",
+        "再会の日の写真と振り返りをアルバムに保存",
+        "iCloudを使った再会の共有（最初の再会は無料、2回目以降はShare Pass）",
+        "ホーム画面・ロック画面のウィジェット",
+        "6言語に対応（日本語・英語・スペイン語・フランス語・韓国語・簡体字中国語）",
+      ],
+      [
+        "A countdown to your reunion, with the local time and weather in both cities",
+        "Things to do together, memories from the wait, and anniversaries",
+        "Reunion photos and reflections saved to an album",
+        "Reunion sharing over iCloud (the first is free; later ones use a Share Pass)",
+        "Home Screen and Lock Screen widgets",
+        "Six languages: English, Japanese, Spanish, French, Korean and Simplified Chinese",
+      ],
+    ],
+  },
+];
 ---
 
 <AppShell lang={lang} title={title} page={page} description={description} jsonLd={sharePassJsonLd}>
@@ -322,7 +353,7 @@ const newsPosts = getNewsPosts(lang);
         <p class="env-note feature-env"><strong>{envLine}</strong><br />{envNote}</p>
         <div class="page-actions">
           <a class="orange-cta" href={ja ? "/ja/how-to" : "/how-to"}>{ja ? "使い方を見る" : "See how it works"} →</a>
-          <span class="orange-cta store-soon" aria-disabled="true">{storeLabel}</span>
+          <a class="orange-cta" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">{storeLabel}</a>
         </div>
       </>
     )}
@@ -360,7 +391,7 @@ const newsPosts = getNewsPosts(lang);
           <a href={ja ? "/ja/faq" : "/faq"}>{ja ? "よくある質問へ" : "Go to the FAQ"} →</a>
         </aside>
         <div class="page-actions">
-          <span class="orange-cta store-soon" aria-disabled="true">{storeLabel}</span>
+          <a class="orange-cta" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">{storeLabel}</a>
         </div>
       </>
     )}
@@ -470,7 +501,7 @@ const newsPosts = getNewsPosts(lang);
 
         <p class="env-note"><strong>{envLine}</strong><br />{envNote}</p>
         <div class="page-actions">
-          <span class="orange-cta store-soon" aria-disabled="true">{storeLabel}</span>
+          <a class="orange-cta" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">{storeLabel}</a>
         </div>
       </div>
     )}
@@ -516,7 +547,7 @@ const newsPosts = getNewsPosts(lang);
     )}
 
     {page === "news" && <NewsFeed lang={lang} posts={newsPosts} basePath={ja ? "/ja/news" : "/news"} />}
-    {page === "updates" && <AppUpdatesPage lang={lang} appName="Remeet" newsHref={ja ? "/ja/news" : "/news"} />}
+    {page === "updates" && <AppUpdatesPage lang={lang} appName="Remeet" releases={releases} newsHref={ja ? "/ja/news" : "/news"} />}
   </section>
 </AppShell>
 

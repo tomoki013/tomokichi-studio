@@ -26,7 +26,7 @@ export default defineConfig({
     env: {
       INVITE_API_ORIGIN: bindings.text("https://api.tmkch.io"),
       APPLE_APP_ID: bindings.text("7GU925RQ99.io.tmkch.remeet"),
-      APP_STORE_URL: bindings.text(""),
+      APP_STORE_URL: bindings.text("https://apps.apple.com/app/id6798387704"),
       ASSETS: bindings.assets(),
     },
   },

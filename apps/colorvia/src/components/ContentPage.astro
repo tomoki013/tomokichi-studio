@@ -35,6 +35,56 @@ const newsPosts = getNewsPosts(lang);
 
 const releases = [
   {
+    version: "1.0.2",
+    date: "2026.11.30",
+    datetime: "2026-11-30",
+    summary: [
+      "地域マップへの近道、地図の画面からの問い合わせ、そして応援してくださる方への特典の追加です。",
+      "Quicker ways to reach your regional maps, contact about a map from where you see it, and more for supporters.",
+    ] as [string, string],
+    changes: [
+      [
+        "ホームから、訪れた国の地域マップへすぐ移動できるショートカット",
+        "国の一覧で、地域まで記録できる国に印を表示",
+        "国の詳細や地域マップの画面から、その地図について直接問い合わせできるように",
+        "「広告を削除」で限定マップカラー4色も使えるように",
+        "購入・復元の結果を分かりやすく表示し、ストアにつながらないときは再読み込みできるように",
+      ],
+      [
+        "Shortcuts on Home to the regional maps of countries you've visited",
+        "Countries with regional maps are marked in the country list",
+        "Contact us about a map straight from the country and regional map screens",
+        "“Remove Ads” now also unlocks four supporter map colours",
+        "Clearer purchase and restore messages, with a retry when the store can't be reached",
+      ],
+    ] as [string[], string[]],
+  },
+  {
+    version: "1.0.1",
+    date: "2026.08.31",
+    datetime: "2026-08-31",
+    summary: [
+      "お問い合わせフォームと、アプリに同梱している法務文書まわりの改善です。",
+      "Improvements to the contact form and to the legal documents bundled with the app.",
+    ] as [string, string],
+    changes: [
+      [
+        "お問い合わせフォームを刷新し、種類を選べるように",
+        "返信をご希望の場合のみメールアドレスを伺うように",
+        "同梱のプライバシーポリシーと利用規約をWeb版と同じ内容に更新",
+        "「アップデート情報」の画面を刷新",
+        "細かな表記の修正",
+      ],
+      [
+        "Reworked contact form with a type of enquiry to choose from",
+        "An email address is now asked for only when you want a reply",
+        "The bundled Privacy Policy and Terms now match the website",
+        "A redesigned What's New screen",
+        "Small wording and label corrections",
+      ],
+    ] as [string[], string[]],
+  },
+  {
     version: "1.0.0",
     date: "2026.08.17",
     datetime: "2026-08-17",
@@ -126,7 +176,7 @@ const featureGroups = ja
           "アプリ内問い合わせ",
           "法務文書のオフラインフォールバック",
           "控えめなバナー広告（高さに余裕がある端末）",
-          "買い切りの広告削除",
+          "買い切りの広告削除（限定マップカラー4色つき）",
         ],
       },
     ]
@@ -192,7 +242,7 @@ const featureGroups = ja
           "In-app support",
           "Offline legal fallback",
           "Quiet banner ads on taller screens",
-          "One-time Remove Ads purchase",
+          "One-time Remove Ads purchase, including four exclusive map colours",
         ],
       },
     ];
@@ -375,12 +425,12 @@ const faqs = ja
       ["data", "新しい端末へ復元できますか？", "旧端末で書き出したJSONを、新しい端末のColorviaで読み込むことで、対応する訪問記録を復元できます。"],
       ["data", "JSONには何が含まれますか？", "訪問国、地域の訪問状態、各記録の更新日時などが含まれます。"],
       ["data", "すべてのデータを削除できますか？", "はい。設定のデータ管理から削除できます。"],
-      ["display", "テーマや地図色を変えられますか？", "はい。設定からライト／ダーク／システムと地図色を変更できます。"],
+      ["display", "テーマや地図色を変えられますか？", "はい。設定からライト／ダーク／システムと地図色を変更できます。地図色は4色から選べ、「広告を削除」を購入すると限定の4色（ラベンダー・ローズ・フォレスト・インディゴ）も使えます。"],
       ["display", "共有できますか？", "はい。ホームからは訪問数のテキストを共有できます。フランスなど対応国の地域マップでは共有用画像を作成できます。日本の地域マップはテキスト共有です。"],
       ["net", "オフラインでも使えますか？", "世界地図、訪問国の登録、統計、地域マップ、地名検索、データの書き出し・読み込みなど、主要機能はオフラインで利用できます。"],
       ["net", "通信が必要な操作は？", "広告の取得、広告同意、問い合わせ送信、最新のプライバシーポリシー・利用規約の表示、外部サイトやライセンスページの表示などです。"],
       ["net", "広告は表示されますか？", "はい。Google Mobile Adsによるバナーがホーム下部に出る場合があります。画面高が700pt未満の端末では表示しないことがあります。インタースティシャルやリワード広告はありません。起動時に広告のトラッキング許可（ATT）を求めます。許可しなくても基本機能は使えます。"],
-      ["net", "広告を削除できますか？", "はい。設定の買い切り「広告を削除」でバナーを非表示にできます。同じApple Accountなら復元できます。価格はApp Storeおよびアプリ内の表示を正とします。"],
+      ["net", "広告を削除できますか？", "はい。設定の買い切り「広告を削除」でバナーを非表示にでき、限定マップカラー4色も使えるようになります。同じApple Accountなら復元できます。価格はApp Storeおよびアプリ内の表示を正とします。"],
     ]
   : [
       ["base", "What is Colorvia?", "A travel log that colours the countries you visit on a world map, with regional detail in 11 supported countries."],
@@ -399,12 +449,12 @@ const faqs = ja
       ["data", "Can I restore on a new phone?", "Import the JSON exported from your previous device."],
       ["data", "What does the JSON include?", "Visited countries, regional visit state and update timestamps."],
       ["data", "Can I delete everything?", "Yes, from Data management in Settings."],
-      ["display", "Can I change theme or map colour?", "Yes, in Settings."],
+      ["display", "Can I change theme or map colour?", "Yes, in Settings. Four map colours are free, and the Remove Ads purchase unlocks four more: Lavender, Rose, Forest and Indigo."],
       ["display", "Can I share?", "Yes. Home shares a text summary of visit counts. Most regional maps can make a poster image; Japan shares as text."],
       ["net", "Does it work offline?", "Yes for the world map, visit tracking, statistics, regional maps, place search and JSON import/export."],
       ["net", "What needs a network?", "Loading ads, ad consent, support messages, the latest legal documents, and opening external sites or licences."],
       ["net", "Are there ads?", "Yes—a Google Mobile Ads banner may appear on Home on taller screens. No interstitial or rewarded ads. The app requests App Tracking Transparency; declining does not lock features."],
-      ["net", "Can I remove ads?", "Yes. The one-time Remove Ads purchase in Settings hides the banner. Restore it on the same Apple Account. The App Store display price is authoritative."],
+      ["net", "Can I remove ads?", "Yes. The one-time Remove Ads purchase in Settings hides the banner and unlocks four exclusive map colours. Restore it on the same Apple Account. The App Store display price is authoritative."],
     ];
 
 const faqCats = ja

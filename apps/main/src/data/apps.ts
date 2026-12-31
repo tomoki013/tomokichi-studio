@@ -85,10 +85,11 @@ export const apps: AppItem[] = [
       ja: "会えるまであと何日、と数えていると、あいだの日がぜんぶ「まだ会えていない日」になってしまう。その日々にも何か残ってほしかった。",
       en: "Counting down to the next meeting turned every day in between into “a day we still haven’t met.” I wanted those days to leave something behind.",
     },
-    status: "developing",
-    platform: ["iPhone"],
+    status: "released",
+    platform: ["iPhone", "iPad"],
     iconClass: "remeet",
     url: appSiteUrl("remeet"),
+    appStoreUrl: "https://apps.apple.com/app/id6798387704",
     accent: "#8EB5D4",
     screen: "remeet-home",
     detail: {
@@ -115,8 +116,8 @@ export const apps: AppItem[] = [
         en: "Free, with ads on some screens. The first shared reunion is free; each additional shared reunion uses one ¥500 consumable Share Pass.",
       },
       requirements: {
-        ja: "iPhone・iOS 26以降",
-        en: "iPhone, iOS 26 or later",
+        ja: "iPhone・iPad（iOS 26・iPadOS 26以降）",
+        en: "iPhone and iPad, iOS 26 / iPadOS 26 or later",
       },
       privacy: {
         ja: "端末内に保存。同じApple AccountのiCloudなら個人記録も同期されることがあります。共有した再会はパートナーと同期。独自アカウントは不要です。",
@@ -230,8 +231,8 @@ export const apps: AppItem[] = [
         ],
       },
       pricing: {
-        ja: "無料。ホーム下部にバナー広告が表示される場合があります。買い切りの広告削除あり。",
-        en: "Free. A banner ad may appear at the bottom of the home screen. One-time Remove Ads purchase.",
+        ja: "無料。ホーム下部にバナー広告が表示される場合があります。買い切りの広告削除で、限定マップカラー4色も使えます。",
+        en: "Free. A banner ad may appear at the bottom of the home screen. A one-time Remove Ads purchase also unlocks four exclusive map colours.",
       },
       requirements: {
         ja: "iPhone・iOS 18以降",
@@ -383,8 +384,8 @@ export const apps: AppItem[] = [
       en: "Make more of the time you spend with books.",
     },
     description: {
-      ja: "本棚・読書記録・統計まで。読書体験に寄り添う3つのプランを用意した読書アプリです。",
-      en: "Shelves, reading logs, and stats — a reading app with three plans that stay close to how you read.",
+      ja: "本棚・読書記録・統計まで。記録を端末の中に残す、読書のためのアプリです。",
+      en: "Shelves, reading logs, and stats — a reading app that keeps your records on your device.",
     },
     concept: {
       ja: "読書と本棚",
@@ -402,32 +403,30 @@ export const apps: AppItem[] = [
       highlights: {
         ja: [
           "本棚・読書記録・コレクション・統計",
-          "Free / Standard / Premium の月額プラン",
-          "目標・バックアップ・高度な分析（上位プラン）",
-          "CSV / PDF エクスポート",
-          "読書のヒントを届ける読みものブログ",
+          "巻ごとの所有状態と、抜けている巻の確認",
+          "毎日の読書リマインダー",
+          "JSONバックアップの書き出し・読み込み",
           "11言語対応",
         ],
         en: [
           "Shelves, reading logs, collections, and stats",
-          "Free / Standard / Premium monthly plans",
-          "Goals, backup, and deeper analysis on higher tiers",
-          "CSV / PDF export",
-          "Editorial reading blog",
+          "Track which volumes you own, and spot the missing ones",
+          "Daily reading reminders",
+          "Export and import a JSON backup",
           "11 languages",
         ],
       },
       pricing: {
-        ja: "Free ¥0／Standard ¥600（税込¥660）／Premium ¥1,200（税込¥1,320）／月。",
-        en: "Free ¥0 / Standard ¥600 (¥660 tax incl.) / Premium ¥1,200 (¥1,320 tax incl.) per month.",
+        ja: "無料。広告が表示されます。買い切りの広告削除を用意する予定です。",
+        en: "Free, with ads. A one-time Remove Ads purchase is planned.",
       },
       requirements: {
         ja: "iPhone・iOS 17以降",
         en: "iPhone, iOS 17 or later",
       },
       privacy: {
-        ja: "端末内保存を基本とし、上位プランではクラウドバックアップに対応。",
-        en: "On-device first; higher plans add cloud backup.",
+        ja: "端末内に保存。アカウント登録は不要です。",
+        en: "Stored on your device. No account required.",
       },
       languages: {
         ja: "11言語",
@@ -512,12 +511,13 @@ export const apps: AppItem[] = [
       ja: "撮った写真は、見返されないまま増えていく。1枚をゆっくり組み直して、手元に飾れる形にしたかった。",
       en: "Photos pile up and rarely get looked at again. I wanted a slow way to rebuild one, and keep it somewhere you can see.",
     },
-    status: "developing",
+    status: "released",
     platform: ["iPhone", "iPad"],
     iconClass: "pictole",
     accent: "#5F7A55",
     screen: "pictole-home",
     url: appSiteUrl("pictole"),
+    appStoreUrl: "https://apps.apple.com/app/id6804115611",
     detail: {
       highlights: {
         ja: [

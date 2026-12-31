@@ -33,7 +33,7 @@ const p = (path: string) => (ja ? `/ja${path === "/" ? "" : path}` : path);
 const current = await currentEntry(lang);
 const recent = await recentEntries(lang, 3);
 const allEntries = await journalEntries(lang);
-const available = releasedApps.slice(0, 3);
+const available = releasedApps.slice(0, 4);
 const making = developingApps.slice(0, 5);
 
 /* The hero is the site's thesis drawn as a trail: something noticed on a trip,
