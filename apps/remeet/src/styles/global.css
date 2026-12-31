@@ -1424,21 +1424,6 @@ body:has(.remeet-page) {
   font-size: 14px;
   font-weight: 700;
 }
-.orange-cta.store-soon {
-  background: linear-gradient(135deg, #c9b4a0, #d4c0ad);
-  box-shadow: none;
-  color: #fff;
-  opacity: 0.9;
-}
-.landing-sections .store.store-soon,
-.buttons .store-soon {
-  opacity: 0.72;
-  pointer-events: none;
-  cursor: default;
-}
-.landing-sections .store.store-soon:hover {
-  transform: none;
-}
 .shot-gallery {
   margin: 0;
   padding: 0;
@@ -1495,17 +1480,6 @@ body:has(.remeet-page) {
   margin-top: 28px;
   text-align: center;
 }
-.store-soon {
-  opacity: 0.78;
-  cursor: default;
-  pointer-events: none;
-  user-select: none;
-}
-.store-soon:hover,
-.store-soon:focus-visible {
-  transform: none !important;
-  box-shadow: none;
-}
 .home-stack {
   position: relative;
   z-index: 1;
@@ -1524,8 +1498,7 @@ body:has(.remeet-page) {
   position: relative;
   z-index: 3;
 }
-.home-actions .store-soon,
-.download-badge.store-soon {
+.home-actions .store-link {
   margin-top: 0;
   min-height: 46px;
   padding: 12px 22px;
@@ -1537,7 +1510,11 @@ body:has(.remeet-page) {
   background: #050505;
   font-size: 12px;
   font-weight: 600;
-  opacity: 0.74;
+  transition: background-color 0.24s ease;
+}
+.home-actions .store-link:hover,
+.home-actions .store-link:focus-visible {
+  background: #3a302a;
 }
 .secondary-link {
   min-height: 46px;

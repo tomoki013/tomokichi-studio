@@ -28,6 +28,29 @@ const newsPosts = getNewsPosts(lang);
 
 const releases = [
   {
+    version: "1.0.1",
+    date: "2026.08.31",
+    datetime: "2026-08-31",
+    summary: [
+      "余白の作成画面とお問い合わせフォームの不具合を修正しました。",
+      "Fixes for the new-space screen and the contact form.",
+    ] as [string, string],
+    changes: [
+      [
+        "余白の作成画面で、広告バナーが保存ボタンを隠してしまう不具合を修正",
+        "お問い合わせフォームの不具合を修正",
+        "同梱の利用規約・プライバシーポリシーを修正",
+        "広告の安定性を改善",
+      ],
+      [
+        "Fixed the ad banner covering the save button when creating a new space",
+        "Fixed an issue with the contact form",
+        "Corrected the bundled legal pages",
+        "Improved ad reliability",
+      ],
+    ] as [string[], string[]],
+  },
+  {
     version: "1.0.0",
     date: "2026.08.17",
     datetime: "2026-08-17",

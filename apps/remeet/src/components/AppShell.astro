@@ -1,7 +1,7 @@
 ---
 import AppSiteShell from "@tomokichi/app-site/AppSiteShell.astro";
 import { appSiteUrl, mainSiteUrl } from "@tomokichi/app-site/urls";
-import { supportHref } from "../lib/links";
+import { APP_STORE_URL, supportHref } from "../lib/links";
 
 type Locale = "ja" | "en";
 const { lang, title, page = "", routePath = page, description, jsonLd = "", noindex = false } = Astro.props as {
@@ -56,9 +56,9 @@ const mobileFooterLinks = ja
       { label: "Other apps", href: mainSiteUrl("en", "/products"), external: true },
     ];
 const metaDescription = description ?? (ja
-  ? "Remeetは、再会までをカウントダウンし、待っている日々を記録して、1人のパートナーとも共有できるiPhoneアプリです。基本機能は無料。ふたりで待つためのShare Passがあります。"
+  ? "Remeetは、再会までをカウントダウンし、待っている日々を記録して、1人のパートナーとも共有できるiPhone・iPadアプリです。基本機能は無料。ふたりで待つためのShare Passがあります。"
   : "Remeet counts down to your next reunion, keeps the waiting days, and can share one reunion with one partner. The core features are free; Share Pass is for waiting together.");
-const storeLabel = ja ? "App Storeで近日公開" : "Coming soon on the App Store";
+const storeLabel = ja ? "App Storeでダウンロード" : "Download on the App Store";
 ---
 
 <AppSiteShell
@@ -79,8 +79,7 @@ const storeLabel = ja ? "App Storeで近日公開" : "Coming soon on the App Sto
   footerColumns={footerColumns}
   mobileFooterLinks={mobileFooterLinks}
   appStoreLabel={storeLabel}
-  appStoreHref=""
-  appStoreComingSoon
+  appStoreHref={APP_STORE_URL}
   menuLabel={ja ? "メニュー" : "Menu"}
   menuCloseLabel={ja ? "メニューを閉じる" : "Close menu"}
   pageClass="remeet-page"

@@ -11,6 +11,8 @@ export type Page = "support" | "privacy" | "terms" | "updates";
 
 export const pages: Page[] = ["support", "privacy", "terms", "updates"];
 
+export const APP_STORE_URL = "https://apps.apple.com/app/id6804115611";
+
 export const pick = (ja: boolean, value: [string, string]) => (ja ? value[0] : value[1]);
 
 /** Dates shown on the Privacy Policy and Terms. */

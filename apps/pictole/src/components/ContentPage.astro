@@ -1,5 +1,5 @@
 ---
-import AppUpdatesPage from "@tomokichi/app-site/AppUpdatesPage.astro";
+import AppUpdatesPage, { type AppRelease } from "@tomokichi/app-site/AppUpdatesPage.astro";
 import { OPERATOR } from "@tomokichi/app-site/operator";
 import { supportUrl } from "@tomokichi/app-site/urls";
 import {
@@ -23,6 +23,40 @@ const description = pick(ja, descriptions[page]);
 const subtitle = pick(ja, subtitles[page]);
 const legal = page === "privacy" ? privacySections(ja) : page === "terms" ? termsSections(ja) : [];
 const faqs = faqList(ja);
+
+const releases: AppRelease[] = [
+  {
+    version: "1.0.0",
+    date: "2026.12.07",
+    datetime: "2026-12-07",
+    summary: [
+      "Pictoleの最初のバージョンです。写真をジグソーパズルにして、完成すると立体の箱庭（シャドーボックス）として飾れます。",
+      "The first version of Pictole. Turn a photo into a jigsaw puzzle, then keep the finished picture as a 3D shadow box.",
+    ],
+    changes: [
+      [
+        "選んだ写真、または同梱のサンプルからパズルを作成",
+        "9・16・25ピースの難易度と、ピースの回転モード",
+        "段階的なヒントと、切り替えできる見本表示",
+        "端末内の奥行き推定で、完成した写真を立体の箱庭に",
+        "箱庭にタイトルを付けてガーデンに飾る",
+        "難易度別のベストタイムとクリアバッジ",
+        "途中のパズルを自動保存",
+        "iPhone・iPadに対応",
+      ],
+      [
+        "Make a puzzle from a photo you pick, or from a bundled sample",
+        "9, 16 or 25 pieces, with an optional rotation mode",
+        "Step-by-step hints and a reference picture you can toggle",
+        "On-device depth estimation turns the finished photo into a 3D shadow box",
+        "Give a shadow box a title and place it in your Garden",
+        "Best times and completion badges for each difficulty",
+        "Unfinished puzzles are saved automatically",
+        "Runs on iPhone and iPad",
+      ],
+    ],
+  },
+];
 ---
 
 <AppShell lang={lang} title={title} page={page} description={description}>
@@ -75,7 +109,7 @@ const faqs = faqList(ja);
       </div>
     )}
 
-    {page === "updates" && <AppUpdatesPage lang={lang} appName="Pictole" />}
+    {page === "updates" && <AppUpdatesPage lang={lang} appName="Pictole" releases={releases} />}
 
     {(page === "privacy" || page === "terms") && (
       <article class="legal-copy">

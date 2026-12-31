@@ -571,7 +571,7 @@ export function faqs(ja: boolean) {
         [
           "start",
           "対応している端末とiOSは？",
-          "iPhone・iOS 26以降に対応しています。現在のバージョンはiPhone向けで、iPadに最適化されたレイアウトは今後対応予定です。",
+          "iOS 26以降のiPhoneと、iPadOS 26以降のiPadに対応しています。iPadでは、画面の広さに合わせたレイアウトで表示します。",
         ],
         [
           "start",
@@ -674,7 +674,7 @@ export function faqs(ja: boolean) {
         [
           "start",
           "Which devices and iOS versions are supported?",
-          "Requires an iPhone running iOS 26 or later. The current version is designed for iPhone; an iPad-optimized layout is planned later.",
+          "An iPhone running iOS 26 or later, or an iPad running iPadOS 26 or later. On iPad, the layout adapts to the wider screen.",
         ],
         [
           "start",

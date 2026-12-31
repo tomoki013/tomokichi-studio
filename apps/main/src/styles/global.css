@@ -1102,7 +1102,7 @@ a.station-paper:hover .paper-arrow {
   margin-top: 0;
 }
 .home-apps .app-grid-available {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
 }
 
 /* About — studio concept ---------------------------------------------------- */
@@ -2429,9 +2429,11 @@ a.station-paper:hover .paper-arrow {
 
 /* Responsive -------------------------------------------------------------- */
 @media (max-width: 900px) {
-  .home-apps .app-grid,
-  .home-apps .app-grid-available {
+  .home-apps .app-grid {
     grid-template-columns: repeat(3, 1fr);
+  }
+  .home-apps .app-grid-available {
+    grid-template-columns: repeat(2, 1fr);
   }
   .apps-list-developing,
   .apps-list-concept {

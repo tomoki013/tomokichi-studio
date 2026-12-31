@@ -1,6 +1,6 @@
 # Remeet
 
-> Remeet is an iPhone app (iOS 26 or later) that counts down to the day you meet someone again, keeps photos and notes from the time apart, lists the things you want to do together, and saves each reunion to an album. Made by Tomokichi Studio.
+> Remeet is an iPhone and iPad app (iOS 26 / iPadOS 26 or later) that counts down to the day you meet someone again, keeps photos and notes from the time apart, lists the things you want to do together, and saves each reunion to an album. Made by Tomokichi Studio.
 
 ## Pricing, in one paragraph
 
@@ -23,6 +23,7 @@ Japanese versions live under `/ja/` (for example https://remeet.tmkch.io/ja/shar
 
 ## Facts worth getting right
 
+- Available on the App Store: https://apps.apple.com/app/id6798387704
 - No proprietary account. Personal data stays on the device; a shared reunion syncs through Apple iCloud / CloudKit with the one partner who accepts the invitation.
 - Six languages: Japanese, English, Spanish, French, Korean, Simplified Chinese.
 - Support: https://tmkch.io/support?app=remeet (email support@tmkch.io).
