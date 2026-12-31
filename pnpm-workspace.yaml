@@ -11,11 +11,11 @@ allowBuilds:
 # bundled into a Worker. Remove once pool-workers and wrangler depend on a
 # miniflare that already ships these versions.
 overrides:
-  # Security fixes for advisories published by 2026-12-28; each is a range and
+  # Security fixes for advisories published by 2026-12-31; each is a range and
   # only applies where the parent still asks for an affected version.
   "css-select>domutils": "^4.1.0"
   "css-what@7": "^8.1.0"
-  "miniflare>ws": "^8.23.0"
+  "miniflare>ws": "^8.23.4"
   "jsdom>parse5": "^8.1.1"
   "@vitest/mocker@4": "^4.1.12"
   "miniflare>sharp": "0.35.5"
