@@ -70,6 +70,15 @@ export function Layout() {
               すべてのチケット
             </Item>
             <Item to="/incidents">障害</Item>
+            {/* Not one of this app's pages: the Worker shows the ticket platform's (ticket-desk.ts). */}
+            <li>
+              <a
+                href="/ticket-desk/"
+                className="block rounded-md px-3 py-3 text-sm text-ink-soft transition-colors hover:bg-line-soft hover:text-ink"
+              >
+                引き継ぎ・再発時の対応
+              </a>
+            </li>
             <Item to="/deliveries">処理の失敗</Item>
           </Group>
           <Group label="設定">

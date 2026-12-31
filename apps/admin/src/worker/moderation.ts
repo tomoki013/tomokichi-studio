@@ -42,7 +42,7 @@ const json = (body: unknown, status = 200) =>
     status,
     headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
   });
-const refuse = (code: string, message: string) =>
+export const refuse = (code: string, message: string) =>
   json({ ok: false, error: { code, message } }, STATUS[code] ?? 500);
 const answer = (result: Result<unknown>) =>
   result.ok
@@ -55,9 +55,9 @@ export const isModerationPath = (pathname: string) => pathname.startsWith(PREFIX
  * The signed-in operator, as the gateway answers for this very request. Its
  * answer means that it verified the token, so the subject can be read from it.
  */
-async function operatorOf(
+export async function operatorOf(
   request: Request,
-  env: Env,
+  env: Pick<Env, "GATEWAY">,
 ): Promise<{ id: string; may(permission: string): boolean } | Response> {
   const token = request.headers.get("Cf-Access-Jwt-Assertion");
   if (!token) return refuse("UNAUTHORIZED", "ログインしてください。");
