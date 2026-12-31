@@ -1,8 +1,14 @@
 # inquiry-platform の Tomokichi 環境
 
-最終更新: 2026-12-27。
+最終更新: 2026-12-31。
 
 お問い合わせ・通報・運営 API（`admin.tmkch.io`）は、公開 OSS の [tomoki013/inquiry-platform](https://github.com/tomoki013/inquiry-platform) を Tomokichi の設定でデプロイしたものです。基盤は API とセキュリティの共通部分だけを提供し、Studio の管理画面 UI はこの Repository の `apps/admin` にあります。基盤には Tomokichi 固有の値は無く、それらはすべてこの Repository に置いています（ADR-023）。
+
+## v0.37.0: 添付と、アプリ登録のないサービス（2026-12-31）
+
+- `ProjectOperator` が、やり取りに付いた添付の一覧と中身を、自分の Project の分だけ返す。
+- `apps` に登録のない Studio（`tmkch-io`）の問い合わせも、binding に名前があれば `ProjectOperator` で開ける。チケット基盤の画面が使う。
+- 変わるのは Core だけ。migration と設定の変更は無い。戻すときは `release.json` を v0.36.0 に戻して Core を配信する。
 
 ## v0.36.0: 入口の一本化とメール受信の権限縮小（2026-12-27）
 
