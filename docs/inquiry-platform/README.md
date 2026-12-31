@@ -4,6 +4,12 @@
 
 お問い合わせ・通報・運営 API（`admin.tmkch.io`）は、公開 OSS の [tomoki013/inquiry-platform](https://github.com/tomoki013/inquiry-platform) を Tomokichi の設定でデプロイしたものです。基盤は API とセキュリティの共通部分だけを提供し、Studio の管理画面 UI はこの Repository の `apps/admin` にあります。基盤には Tomokichi 固有の値は無く、それらはすべてこの Repository に置いています（ADR-023）。
 
+## v0.38.0: 滞留の計測（2026-12-31）
+
+- Core が 5 分ごとに、配送と、預かり中の問い合わせの待ち件数・最古の待ち時間・失敗の件数を `METRICS`（Analytics Engine `tomokichi_app_signals`）に書く。読むのは tomokichi-status。Project・宛先・本文は書かない。
+- 変わるのは Core だけ。migration は無い。戻すときは `release.json` を v0.37.0 に戻して Core を配信する。
+- 通報基盤と通知基盤も、同じ計測が入った版に上げた（`deploy/*/release.json`）。
+
 ## v0.37.0: 添付と、アプリ登録のないサービス（2026-12-31）
 
 - `ProjectOperator` が、やり取りに付いた添付の一覧と中身を、自分の Project の分だけ返す。
