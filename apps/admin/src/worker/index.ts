@@ -1,4 +1,5 @@
 import { handleModeration, isModerationPath } from "./moderation";
+import { handleDesk, isDeskPath } from "./ticket-desk";
 
 /**
  * Tomokichi Studio's operator console on admin.tmkch.io.
@@ -9,12 +10,14 @@ import { handleModeration, isModerationPath } from "./moderation";
  * Service Binding — unchanged, so the gateway still sees Access's JWT and the
  * `https://admin.tmkch.io` Origin and does all of its own authentication,
  * authorization and CSRF checks. Reports are the exception: they are decided in
- * the moderation platform, which `./moderation` calls.
+ * the moderation platform, which `./moderation` calls. So are the tickets as a
+ * whole: `./ticket-desk` shows the ticket platform's console.
  *
  * Cloudflare Access sits in front of the hostname; the bundle carries no data
  * and every byte of data comes through the gateway's gate.
  */
-type Env = Pick<Cloudflare.Env, "ASSETS" | "GATEWAY"> & Partial<Pick<Cloudflare.Env, "MODERATION">>;
+type Env = Pick<Cloudflare.Env, "ASSETS" | "GATEWAY"> &
+  Partial<Pick<Cloudflare.Env, "MODERATION" | "TICKET_DESK">>;
 
 const CSP = [
   "default-src 'self'",
@@ -55,6 +58,7 @@ export function withSecurityHeaders(response: Response, pathname: string): Respo
 export async function handle(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
   if (isModerationPath(pathname)) return handleModeration(request, env);
+  if (isDeskPath(pathname)) return handleDesk(request, env);
   if (isApiPath(pathname)) return env.GATEWAY.fetch(request);
   return withSecurityHeaders(await env.ASSETS.fetch(request), pathname);
 }
