@@ -23,6 +23,9 @@ export default defineConfig({
       }),
     ],
     env: {
+      // How contacts and reports ended and what waits, read by tomokichi-status.
+      // No personal data (src/services/signals.ts).
+      SIGNALS: bindings.analyticsEngineDataset({ name: "tomokichi_app_signals" }),
       // Remeet invitations. The public URL is the site's, never this API's.
       REMEET_INVITE_BASE_URL: bindings.text("https://remeet.tmkch.io"),
       REMEET_INVITE_TTL_DAYS: bindings.text("7"),

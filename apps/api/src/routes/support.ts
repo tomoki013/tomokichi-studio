@@ -1,6 +1,7 @@
 import type { Context, Hono } from "hono";
 
 import { type AdminBridgeBindings, recordSupportMessage } from "../services/admin-bridge";
+import { recordIntake, type SignalBindings } from "../services/signals";
 import { verifyTurnstileToken } from "../support/turnstile";
 import type { SupportBindings } from "../support/types";
 import { validateSupportRequest } from "../support/validation";
@@ -9,7 +10,7 @@ const MAX_BODY_BYTES = 20 * 1024;
 const LOCAL_ORIGIN = "http://localhost:4321";
 const SUPPORT_API_PATHS = ["/api/v1/support", "/api/support"];
 
-type SupportRouteBindings = SupportBindings & AdminBridgeBindings;
+type SupportRouteBindings = SupportBindings & AdminBridgeBindings & SignalBindings;
 type SupportApp = Hono<{ Bindings: SupportRouteBindings }>;
 type SupportContext = Context<{ Bindings: SupportRouteBindings }>;
 
@@ -65,12 +66,16 @@ function corsHeaders(c: SupportContext): Record<string, string> {
 }
 
 function logResult(
+  env: SignalBindings | undefined,
   request: { requestId: string; source: string; app: string; category: string } | undefined,
   status: number,
   startedAt: number,
   /** Why a request was turned away, when the status alone does not say. */
   reason?: string,
 ): void {
+  // Turnstile itself not answering is no fault of the sender's.
+  const ours = /^(?:timeout|unreachable|http-\d+)$/.test(reason ?? "");
+  recordIntake(env, "contact", status, startedAt, ours);
   console.log(
     JSON.stringify({
       requestId: request?.requestId,
@@ -111,7 +116,7 @@ export function registerSupportRoute(
     const startedAt = Date.now();
     const origin = c.req.header("Origin");
     if (origin && !allowedOrigins(c.env).has(origin)) {
-      logResult(undefined, 403, startedAt);
+      logResult(c.env, undefined, 403, startedAt);
       return c.json(
         { ok: false, code: "ORIGIN_NOT_ALLOWED", message: "Origin is not allowed." },
         403,
@@ -121,7 +126,7 @@ export function registerSupportRoute(
 
     const declaredLength = Number(c.req.header("Content-Length") ?? "0");
     if (declaredLength > MAX_BODY_BYTES) {
-      logResult(undefined, 400, startedAt);
+      logResult(c.env, undefined, 400, startedAt);
       return c.json(
         {
           ok: false,
@@ -143,7 +148,7 @@ export function registerSupportRoute(
       input = JSON.parse(rawBody);
     } catch (error) {
       const tooLarge = error instanceof RangeError;
-      logResult(undefined, 400, startedAt);
+      logResult(c.env, undefined, 400, startedAt);
       return c.json(
         tooLarge
           ? {
@@ -160,7 +165,7 @@ export function registerSupportRoute(
 
     const validation = validateSupportRequest(input);
     if (!validation.ok) {
-      logResult(undefined, 400, startedAt);
+      logResult(c.env, undefined, 400, startedAt);
       return c.json(
         {
           ok: false,
@@ -175,7 +180,7 @@ export function registerSupportRoute(
     const request = validation.value;
 
     if (request.website) {
-      logResult(request, 200, startedAt);
+      logResult(c.env, request, 200, startedAt);
       return c.json({ ok: true, requestId: request.requestId }, 200, corsHeaders(c));
     }
 
@@ -187,7 +192,7 @@ export function registerSupportRoute(
       ? await dependencies.rateLimit(rateLimitKey, c.env)
       : (await c.env.SUPPORT_RATE_LIMITER.limit({ key: rateLimitKey })).success;
     if (!withinLimit) {
-      logResult(request, 429, startedAt);
+      logResult(c.env, request, 429, startedAt);
       return c.json(
         { ok: false, code: "RATE_LIMITED", message: errorMessages.RATE_LIMITED },
         429,
@@ -196,7 +201,7 @@ export function registerSupportRoute(
     }
 
     if (!fromKnownClient(c, request.source)) {
-      logResult(request, 403, startedAt, "client-key");
+      logResult(c.env, request, 403, startedAt, "client-key");
       return c.json(
         { ok: false, code: "CLIENT_NOT_ALLOWED", message: errorMessages.CLIENT_NOT_ALLOWED },
         403,
@@ -219,7 +224,7 @@ export function registerSupportRoute(
       if (!verification.ok) {
         // The sender is told to try again, not why they failed; the codes go
         // to the log, for whoever is looking at abuse.
-        logResult(request, 403, startedAt, verification.errorCodes?.join(","));
+        logResult(c.env, request, 403, startedAt, verification.errorCodes?.join(","));
         return c.json(
           { ok: false, code: "TURNSTILE_FAILED", message: errorMessages.TURNSTILE_FAILED },
           403,
@@ -249,7 +254,7 @@ export function registerSupportRoute(
       source: request.source,
     });
     if (!recorded) {
-      logResult(request, 502, startedAt);
+      logResult(c.env, request, 502, startedAt);
       return c.json(
         { ok: false, code: "DELIVERY_FAILED", message: errorMessages.DELIVERY_FAILED },
         502,
@@ -257,7 +262,7 @@ export function registerSupportRoute(
       );
     }
 
-    logResult(request, 200, startedAt);
+    logResult(c.env, request, 200, startedAt);
     // `receiptId` is the 受付ID the platform's receipt mail quotes. A form
     // that shows the sender a number shows this one; `requestId` stays the
     // echo the caller checks its own request against.

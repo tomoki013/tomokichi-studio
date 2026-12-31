@@ -13,7 +13,11 @@ import { cleanUpExpiredInvites } from "./services/remeet/invite-service";
 import { D1InviteStore } from "./services/remeet/invite-store";
 import { daysUntilManifestExpiry } from "./services/remeet/moderation-service";
 import { D1ModerationStore } from "./services/remeet/moderation-store";
-import { type ReportOutboxBindings, retryReportOutbox } from "./services/remeet/report-outbox";
+import {
+  measureReportOutbox,
+  type ReportOutboxBindings,
+  retryReportOutbox,
+} from "./services/remeet/report-outbox";
 
 type ApiBindings = InviteApiBindings & ReportOutboxBindings;
 
@@ -125,6 +129,9 @@ export default {
       retryReportOutbox(env),
       nightly ? nightlyWork(env) : undefined,
     ]);
+    await measureReportOutbox(env).catch(() =>
+      console.error(JSON.stringify({ event: "report_outbox.measure_failed" })),
+    );
     const failed = runs.find((run) => run.status === "rejected");
     if (failed) throw failed.reason;
   },

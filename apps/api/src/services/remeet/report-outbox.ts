@@ -1,6 +1,8 @@
 import { type AdminBridgeBindings, type MirroredReport, mirrorReport } from "../admin-bridge";
+import { recordOutbox, type SignalBindings } from "../signals";
 
-export type ReportOutboxBindings = AdminBridgeBindings & { REMEET_REPORTS_BUCKET?: R2Bucket };
+export type ReportOutboxBindings = AdminBridgeBindings &
+  SignalBindings & { REMEET_REPORTS_BUCKET?: R2Bucket };
 const PREFIX = "report-outbox/";
 interface PendingReport {
   report: MirroredReport;
@@ -57,4 +59,24 @@ export async function retryReportOutbox(env: ReportOutboxBindings): Promise<void
     for (const entry of page.objects) await deliverPendingReport(env, entry.key);
     cursor = page.truncated ? page.cursor : undefined;
   } while (cursor);
+}
+
+/** What a run left behind, for the status platform. */
+export async function measureReportOutbox(
+  env: ReportOutboxBindings,
+  now = Date.now(),
+): Promise<void> {
+  const bucket = env.REMEET_REPORTS_BUCKET;
+  if (!bucket || !env.INQUIRY || !env.SIGNALS) return;
+  let waiting = 0;
+  let since: number | null = null;
+  let cursor: string | undefined;
+  do {
+    const page = await bucket.list({ prefix: PREFIX, cursor });
+    waiting += page.objects.length;
+    for (const { uploaded } of page.objects)
+      since = Math.min(since ?? uploaded.getTime(), uploaded.getTime());
+    cursor = page.truncated ? page.cursor : undefined;
+  } while (cursor);
+  recordOutbox(env, waiting, since, now);
 }
