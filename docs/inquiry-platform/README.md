@@ -1,8 +1,13 @@
 # inquiry-platform の Tomokichi 環境
 
-最終更新: 2026-12-31。
+最終更新: 2027-01-02。
 
 お問い合わせ・通報・運営 API（`admin.tmkch.io`）は、公開 OSS の [tomoki013/inquiry-platform](https://github.com/tomoki013/inquiry-platform) を Tomokichi の設定でデプロイしたものです。基盤は API とセキュリティの共通部分だけを提供し、Studio の管理画面 UI はこの Repository の `apps/admin` にあります。基盤には Tomokichi 固有の値は無く、それらはすべてこの Repository に置いています（ADR-023）。
+
+## v0.38.1: 対外メールの配送結果を受け取る（2027-01-02）
+
+- 管理画面から送った対外メールの配送結果（sent / delivered）が、Message-ID の食い違いで毎回断られていた（Core が 409、Project の受け口が 503）。配送結果が運ぶ転送側の Message-ID で、送信時の仮の ID を置き換えて記録する。相手の返信もヘッダで同じ会話につながる。
+- 変わるのは Core だけ。migration は無い。戻すときは `release.json` を v0.38.0 に戻して Core を配信する。
 
 ## v0.38.0: 滞留の計測（2026-12-31）
 
